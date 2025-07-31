@@ -75,6 +75,21 @@ export default function StaffAdmin() {
   }, [isAuthenticated, user, navigate]);
 
   const renderContent = () => {
+    // Check if user has permission to access this section
+    if (!canAccessSection(user?.role || "admin", activeSection)) {
+      return (
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="h-8 w-8 text-red-500" />
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Access Denied</h3>
+            <p className="text-gray-600">You don't have permission to access this section.</p>
+          </div>
+        </div>
+      );
+    }
+
     switch (activeSection) {
       case "dashboard":
         return <AdminDashboardSummary />;
