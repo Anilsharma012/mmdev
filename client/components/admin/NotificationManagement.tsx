@@ -117,7 +117,7 @@ export default function NotificationManagement() {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setNotifications(data.data || []);
+          setNotifications(data.data?.notifications || []);
         } else {
           setError(data.error || 'Failed to fetch notifications');
         }
@@ -128,6 +128,29 @@ export default function NotificationManagement() {
       setError('Network error while fetching notifications');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchUsers = async () => {
+    if (!token) return;
+
+    try {
+      const params = new URLSearchParams();
+      if (userType !== 'all') params.append('userType', userType);
+      if (userSearch) params.append('search', userSearch);
+
+      const response = await fetch(`/api/admin/notifications/users?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setUsers(data.data || []);
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching users:', err);
     }
   };
 
