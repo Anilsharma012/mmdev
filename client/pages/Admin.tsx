@@ -348,9 +348,14 @@ export default function Admin() {
         <div className="flex items-center space-x-4">
           <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
           <div className="flex items-center space-x-2">
-            <div className={`w-3 h-3 rounded-full ${offlineMode || apiErrors.length > 0 ? 'bg-yellow-500' : 'bg-green-500'}`}></div>
+            <div className={`w-3 h-3 rounded-full ${
+              forceOfflineMode ? 'bg-blue-500' :
+              (offlineMode || apiErrors.length > 0 ? 'bg-yellow-500' : 'bg-green-500')
+            }`}></div>
             <span className="text-sm text-gray-600">
-              {offlineMode ? 'Offline Mode' : apiErrors.length > 0 ? 'Limited Connectivity' : 'Online'}
+              {forceOfflineMode ? 'Force Offline (Mock Data)' :
+               offlineMode ? 'Offline Mode' :
+               apiErrors.length > 0 ? 'Limited Connectivity' : 'Online'}
             </span>
           </div>
         </div>
