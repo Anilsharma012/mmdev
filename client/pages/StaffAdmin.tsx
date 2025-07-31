@@ -75,16 +75,16 @@ export default function StaffAdmin() {
     switch (activeSection) {
       case "dashboard":
         return <AdminDashboardSummary />;
-      
+
       // Page Management
       case "content-management":
         return <ContentManagement />;
       case "static-pages":
-        return <StaticPages />;
+        return <ContentManagement />;
       case "pages":
-        return <StaticPages />;
-      
-      // Advertisement Management  
+        return <ContentManagement />;
+
+      // Advertisement Management
       case "ads-listing":
         return <CompletePropertyManagement />;
       case "categories":
@@ -92,16 +92,16 @@ export default function StaffAdmin() {
       case "custom-fields":
         return <CustomFieldsManagement />;
       case "ad-management":
-        return <AdManagement />;
+        return <PropertyManagement />;
       case "ad-requested":
-        return <AdRequested />;
+        return <PropertyManagement />;
       case "pending-approval":
-        return <PendingApprovals />;
+        return <PropertyManagement />;
       case "premium-approvals":
         return <PremiumListingApprovals />;
       case "ad-tips":
-        return <AdTips />;
-      
+        return <ContentManagement />;
+
       // Package Management
       case "package-management":
         return <PackageManagement />;
@@ -109,7 +109,7 @@ export default function StaffAdmin() {
         return <AdvertisementListingPackage />;
       case "feature-package":
         return <FeatureAdvertisementPackage />;
-      
+
       // Payment Management
       case "transactions":
         return <PaymentTransactions />;
@@ -117,78 +117,78 @@ export default function StaffAdmin() {
         return <ManualPaymentApproval />;
       case "bank-transfer":
         return <BankTransferManagement />;
-      
+
       // User Management
       case "all-users":
         return <AllUsersManagement />;
       case "user-analytics":
         return <UserAnalytics />;
-      
+
       // Seller Management
       case "seller-management":
-        return <SellerManagement />;
+        return <UserManagement />;
       case "verification-fields":
         return <SellerVerificationFields />;
       case "seller-verification":
-        return <SellerVerification />;
+        return <SellerVerificationManagement />;
       case "seller-review":
-        return <SellerReview />;
+        return <UserManagement />;
       case "seller-review-report":
-        return <SellerReviewReport />;
-      
+        return <ReportsManagement />;
+
       // Home Screen Management
       case "slider":
-        return <SliderManagement />;
+        return <ContentManagement />;
       case "feature-section":
-        return <FeatureSectionManagement />;
-      
+        return <ContentManagement />;
+
       // Location Management
       case "countries":
-        return <CountryManagement />;
+        return <CategoryManagement />;
       case "states":
-        return <StateManagement />;
+        return <CategoryManagement />;
       case "cities":
-        return <CityManagement />;
+        return <CategoryManagement />;
       case "areas":
-        return <AreaManagement />;
-      
+        return <CategoryManagement />;
+
       // Reports Management
       case "report-reasons":
-        return <ReportReasonsManagement />;
+        return <ReportsManagement />;
       case "user-reports":
-        return <UserReports />;
-      
+        return <ReportsManagement />;
+
       // Promotional Management
       case "send-notification":
-        return <SendNotification />;
+        return <NotificationManagement />;
       case "customers":
-        return <CustomerManagement />;
-      
+        return <UserManagement />;
+
       // Staff Management
       case "role":
-        return <RoleManagement />;
+        return <StaffManagement />;
       case "staff-management":
         return <StaffManagement />;
-      
+
       // Content Management
       case "footer-management":
         return <FooterManagement />;
       case "blog-management":
-        return <BlogManagement />;
+        return <ContentManagement />;
       case "blogs":
-        return <BlogList />;
+        return <ContentManagement />;
       case "faq":
-        return <FAQ />;
+        return <FAQManagement />;
       case "faqs":
-        return <FAQList />;
+        return <FAQManagement />;
       case "web-queries":
-        return <WebUserQueries />;
-      
+        return <UserManagement />;
+
       // System Settings
       case "system-status":
         return <SystemStatus />;
       case "login-test":
-        return <LoginTestSuite />;
+        return <SystemStatus />;
       case "settings":
         return <AdminSettings />;
       case "system-update":
