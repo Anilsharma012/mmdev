@@ -197,16 +197,14 @@ const menuItems: MenuItem[] = [
   },
   {
     id: "content",
-    label: "Content Management",
+    label: "Page Management",
     icon: FileText,
     children: [
-      { id: "content-management", label: "Create Pages", icon: FileText },
+      { id: "content-management", label: "Create New Page", icon: Plus },
       { id: "static-pages", label: "All Pages", icon: FileText },
-      { id: "footer-management", label: "Footer Links", icon: Globe },
+      { id: "footer-management", label: "Footer Settings", icon: Globe },
       { id: "blog-management", label: "Blog Management", icon: FileText },
-      { id: "blogs", label: "Blogs", icon: FileText },
-      { id: "faq", label: "FAQ", icon: HelpCircle },
-      { id: "faqs", label: "FAQs", icon: HelpCircle },
+      { id: "faq", label: "FAQ Management", icon: HelpCircle },
       {
         id: "web-queries",
         label: "Web User Queries",
