@@ -20,42 +20,30 @@ interface StaffMember {
 }
 
 const rolePermissions = {
-  super_admin: ["*"],
+  super_admin: [
+    "dashboard.view", "content.manage", "content.create", "content.view",
+    "ads.manage", "ads.view", "ads.approve", "categories.manage",
+    "packages.manage", "payments.manage", "payments.view", "payments.approve",
+    "users.manage", "users.view", "sellers.manage", "sellers.verify", "sellers.view",
+    "locations.manage", "reports.manage", "reports.view", "promotions.manage",
+    "notifications.send", "staff.manage", "roles.manage", "blog.manage", "blog.view",
+    "support.view", "system.manage", "system.view", "system.test", "system.update", "system.debug",
+    "analytics.view"
+  ],
   content_manager: [
-    "content.view",
-    "content.create", 
-    "content.edit",
-    "content.delete",
-    "categories.view",
-    "categories.edit",
-    "faq.view",
-    "faq.edit",
+    "dashboard.view", "content.manage", "content.create", "content.view",
+    "blog.manage", "blog.view", "ads.view", "support.view"
   ],
   sales_manager: [
-    "properties.view",
-    "properties.edit",
-    "properties.approve",
-    "users.view",
-    "analytics.view",
-    "packages.view",
-    "transactions.view",
+    "dashboard.view", "users.view", "sellers.manage", "sellers.verify", "sellers.view",
+    "payments.view", "packages.manage", "ads.view", "analytics.view"
   ],
   support_executive: [
-    "users.view",
-    "users.support",
-    "reports.view",
-    "reports.resolve",
-    "chat.view",
-    "chat.manage",
-    "faq.view",
+    "dashboard.view", "users.view", "support.view", "reports.view", "content.view"
   ],
   admin: [
-    "properties.view",
-    "properties.edit",
-    "users.view",
-    "categories.view",
-    "analytics.view",
-  ],
+    "dashboard.view", "content.view", "users.view", "ads.view", "analytics.view"
+  ]
 };
 
 // Get all staff members
