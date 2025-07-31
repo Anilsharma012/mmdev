@@ -160,6 +160,11 @@ export default function NotificationManagement() {
       return;
     }
 
+    if (audience === 'specific' && selectedUsers.length === 0) {
+      setError('Please select at least one user for specific targeting');
+      return;
+    }
+
     try {
       setSending(true);
       setError('');
@@ -170,6 +175,7 @@ export default function NotificationManagement() {
         message: message.trim(),
         type,
         audience,
+        specificUsers: audience === 'specific' ? selectedUsers.map(u => u._id) : undefined,
         scheduledTime: scheduleNotification ? scheduledTime : undefined,
       };
 
