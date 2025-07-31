@@ -214,6 +214,12 @@ import {
   getRolesAndPermissions,
 } from "./routes/staff";
 
+// Sample data routes (for testing)
+import {
+  createSampleTransactions,
+  clearAllTransactions,
+} from "./routes/sample-transactions";
+
 export function createServer() {
   const app = express();
 
