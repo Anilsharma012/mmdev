@@ -222,6 +222,21 @@ import {
   getNotificationById,
 } from "./routes/notifications";
 
+// Seller dashboard routes
+import {
+  getSellerProperties,
+  getSellerNotifications,
+  markNotificationAsRead,
+  deleteSellerNotification,
+  getSellerMessages,
+  getSellerPackages,
+  getSellerPayments,
+  updateSellerProfile,
+  changeSellerPassword,
+  purchasePackage,
+  getSellerStats,
+} from "./routes/seller";
+
 // Sample data routes (for testing)
 import {
   createSampleTransactions,
