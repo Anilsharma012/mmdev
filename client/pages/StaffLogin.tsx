@@ -51,12 +51,8 @@ export default function StaffLogin() {
         // Use the login function from useAuth
         login(data.data.token, data.data.user);
         
-        // Redirect based on user role
-        if (data.data.user.role === "super_admin") {
-          navigate("/admin");
-        } else {
-          navigate("/staff-dashboard");
-        }
+        // Redirect to staff admin panel for all staff members
+        navigate("/staff-admin");
       } else {
         setError(data.error || "Login failed");
       }
