@@ -794,6 +794,19 @@ export function createServer() {
   app.get("/api/admin/notifications/users", authenticateToken, requireAdmin, getUsers);
   app.get("/api/admin/notifications/:notificationId", authenticateToken, requireAdmin, getNotificationById);
 
+  // Seller dashboard routes
+  app.get("/api/seller/properties", authenticateToken, getSellerProperties);
+  app.get("/api/seller/notifications", authenticateToken, getSellerNotifications);
+  app.put("/api/seller/notifications/:notificationId/read", authenticateToken, markNotificationAsRead);
+  app.delete("/api/seller/notifications/:notificationId", authenticateToken, deleteSellerNotification);
+  app.get("/api/seller/messages", authenticateToken, getSellerMessages);
+  app.get("/api/seller/packages", authenticateToken, getSellerPackages);
+  app.get("/api/seller/payments", authenticateToken, getSellerPayments);
+  app.put("/api/seller/profile", authenticateToken, updateSellerProfile);
+  app.put("/api/seller/change-password", authenticateToken, changeSellerPassword);
+  app.post("/api/seller/purchase-package", authenticateToken, purchasePackage);
+  app.get("/api/seller/stats", authenticateToken, getSellerStats);
+
   // Sample data routes (for testing)
   app.post("/api/admin/sample-transactions", authenticateToken, requireAdmin, createSampleTransactions);
   app.delete("/api/admin/clear-transactions", authenticateToken, requireAdmin, clearAllTransactions);
