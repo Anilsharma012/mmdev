@@ -592,6 +592,8 @@ export default function Admin() {
         return <ContentManagement />;
       case "static-pages":
         return <ContentManagement />;
+      case "footer-management":
+        return <FooterManagement />;
       case "database-diagnostics":
         return <DatabaseDiagnostics />;
       case "db-test":
