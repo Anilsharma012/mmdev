@@ -456,6 +456,19 @@ export default function Admin() {
         <div className="text-center py-8">
           <div className="animate-spin w-8 h-8 border-2 border-[#C70000] border-t-transparent rounded-full mx-auto mb-4"></div>
           <p className="text-gray-600">Loading dashboard...</p>
+          <div className="mt-6">
+            <Button
+              onClick={() => {
+                setForceOfflineMode(true);
+                loadMockData();
+              }}
+              variant="outline"
+              className="text-blue-600 border-blue-300 hover:bg-blue-50"
+            >
+              Load Dashboard Now (Mock Data)
+            </Button>
+            <p className="text-xs text-gray-500 mt-2">Use this if loading takes too long</p>
+          </div>
         </div>
       ) : offlineMode || apiErrors.length > 2 ? (
         <div className="text-center py-12">
