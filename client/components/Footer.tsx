@@ -77,17 +77,20 @@ export default function Footer() {
   const fetchFooterData = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch footer pages from admin-created content
       const pagesResponse = await fetch("/api/content/pages");
       if (pagesResponse.ok) {
         const pagesData = await pagesResponse.json();
         if (pagesData.success) {
-          setFooterPages(pagesData.data.filter((page: FooterPage) => page.status === 'published'));
+          // All published pages will appear in footer
+          setFooterPages(pagesData.data);
         }
+      } else {
+        console.warn("Could not fetch footer pages:", pagesResponse.status);
       }
 
-      // Fetch custom footer links
+      // Fetch custom footer links (optional)
       try {
         const linksResponse = await fetch("/api/footer/links");
         if (linksResponse.ok) {
@@ -97,6 +100,7 @@ export default function Footer() {
           }
         }
       } catch (error) {
+        console.warn("Footer links API not available:", error);
         // Footer links API might not exist yet, that's okay
         console.log("Footer links API not available, using default links");
       }
