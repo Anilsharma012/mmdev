@@ -12,6 +12,9 @@ import {
   AlertCircle,
   RefreshCw,
   Eye,
+  Search,
+  X,
+  UserPlus,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
