@@ -231,6 +231,13 @@ export default function Admin() {
     }
 
     setApiErrors(errors);
+
+    // Enable offline mode if most APIs are failing
+    if (errors.length >= 2) {
+      setOfflineMode(true);
+      console.log("Enabling offline mode due to API failures");
+    }
+
     setLoading(false);
   };
 
