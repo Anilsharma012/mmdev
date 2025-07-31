@@ -45,6 +45,7 @@ import LoginTestSuite from "../components/admin/LoginTestSuite";
 import AdminSettings from "../components/admin/AdminSettings";
 import SystemUpdate from "../components/admin/SystemUpdate";
 import AuthDebug from "../components/AuthDebug";
+import RoleDebug from "../components/admin/RoleDebug";
 import PackageManagement from "../components/admin/PackageManagement";
 import FeatureAdvertisementPackage from "../components/admin/FeatureAdvertisementPackage";
 import AdManagement from "../components/admin/AdManagement";
