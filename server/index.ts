@@ -773,6 +773,12 @@ export function createServer() {
   app.put("/api/admin/staff/:staffId/password", authenticateToken, requireAdmin, updateStaffPassword);
   app.get("/api/admin/roles", authenticateToken, requireAdmin, getRolesAndPermissions);
 
+  // Notification management routes
+  app.get("/api/admin/notifications", authenticateToken, requireAdmin, getAllNotifications);
+  app.post("/api/admin/notifications/send", authenticateToken, requireAdmin, sendNotification);
+  app.get("/api/admin/notifications/users", authenticateToken, requireAdmin, getUsers);
+  app.get("/api/admin/notifications/:notificationId", authenticateToken, requireAdmin, getNotificationById);
+
   // Sample data routes (for testing)
   app.post("/api/admin/sample-transactions", authenticateToken, requireAdmin, createSampleTransactions);
   app.delete("/api/admin/clear-transactions", authenticateToken, requireAdmin, clearAllTransactions);
