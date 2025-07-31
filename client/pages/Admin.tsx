@@ -317,6 +317,35 @@ export default function Admin() {
           <div className="animate-spin w-8 h-8 border-2 border-[#C70000] border-t-transparent rounded-full mx-auto mb-4"></div>
           <p className="text-gray-600">Loading dashboard...</p>
         </div>
+      ) : apiErrors.length > 2 ? (
+        <div className="text-center py-12">
+          <AlertTriangle className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Admin Dashboard - Safe Mode</h2>
+          <p className="text-gray-600 mb-6">Some services are temporarily unavailable. You can still access admin functions using the sidebar menu.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+            <Button
+              onClick={() => setActiveSection("users")}
+              className="bg-[#C70000] hover:bg-[#A60000] p-6 h-auto flex flex-col"
+            >
+              <Users className="h-8 w-8 mb-2" />
+              <span>Manage Users</span>
+            </Button>
+            <Button
+              onClick={() => setActiveSection("properties")}
+              className="bg-[#C70000] hover:bg-[#A60000] p-6 h-auto flex flex-col"
+            >
+              <Package className="h-8 w-8 mb-2" />
+              <span>Manage Properties</span>
+            </Button>
+            <Button
+              onClick={() => setActiveSection("content-management")}
+              className="bg-[#C70000] hover:bg-[#A60000] p-6 h-auto flex flex-col"
+            >
+              <Edit className="h-8 w-8 mb-2" />
+              <span>Manage Content</span>
+            </Button>
+          </div>
+        </div>
       ) : (
         <>
           {/* Stats Cards */}
