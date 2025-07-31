@@ -514,11 +514,13 @@ export default function NotificationManagement() {
                 </Button>
                 <Button
                   onClick={sendNotification}
-                  disabled={sending || !title.trim() || !message.trim()}
+                  disabled={sending || !title.trim() || !message.trim() || (audience === 'specific' && selectedUsers.length === 0)}
                   className="bg-[#C70000] hover:bg-[#A60000]"
                 >
                   <Send className="h-4 w-4 mr-2" />
-                  {sending ? 'Sending...' : scheduleNotification ? 'Schedule' : 'Send Now'}
+                  {sending ? 'Sending...' : (
+                    scheduleNotification ? 'Schedule' : `Send Now${audience === 'specific' ? ` (${selectedUsers.length})` : ''}`
+                  )}
                 </Button>
               </div>
             </CardContent>
