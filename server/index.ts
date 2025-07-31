@@ -214,6 +214,14 @@ import {
   getRolesAndPermissions,
 } from "./routes/staff";
 
+// Notification management routes
+import {
+  getAllNotifications,
+  sendNotification,
+  getUsers,
+  getNotificationById,
+} from "./routes/notifications";
+
 // Sample data routes (for testing)
 import {
   createSampleTransactions,
