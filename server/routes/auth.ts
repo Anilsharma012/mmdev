@@ -229,7 +229,13 @@ export const loginUser: RequestHandler = async (req, res) => {
     // Build query based on provided fields
     let query: any = {};
 
-    if (email && phone) {
+    // Check if login is by username (for staff) or email/phone
+    const { username } = req.body;
+
+    if (username) {
+      // Staff login by username
+      query = { username };
+    } else if (email && phone) {
       query = { $or: [{ email }, { phone }] };
     } else if (email) {
       query = { email };
@@ -238,16 +244,16 @@ export const loginUser: RequestHandler = async (req, res) => {
     } else {
       return res.status(400).json({
         success: false,
-        error: "Email or phone number is required",
+        error: "Email, phone number, or username is required",
       });
     }
 
-    // Add userType filter if specified (for admin login)
+    // Add userType filter if specified
     if (userType) {
       query = { ...query, userType };
     }
 
-    // Find user by email or phone
+    // Find user by email, phone, or username
     const user = await db.collection("users").findOne(query);
 
     if (!user) {
