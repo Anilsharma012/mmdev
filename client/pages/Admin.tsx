@@ -644,7 +644,8 @@ export default function Admin() {
 
 
   const renderContent = () => {
-    switch (activeSection) {
+    try {
+      switch (activeSection) {
       case "dashboard":
         return renderDashboard();
       case "all-users":
@@ -747,6 +748,22 @@ export default function Admin() {
         return <DatabaseDiagnostics />;
       default:
         return renderDashboard();
+      }
+    } catch (error) {
+      console.error('Error rendering admin section:', error);
+      return (
+        <div className="text-center py-12">
+          <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h2>
+          <p className="text-gray-600 mb-6">There was an error loading this admin section.</p>
+          <Button
+            onClick={() => setActiveSection('dashboard')}
+            className="bg-[#C70000] hover:bg-[#A60000]"
+          >
+            Go to Dashboard
+          </Button>
+        </div>
+      );
     }
   };
 
