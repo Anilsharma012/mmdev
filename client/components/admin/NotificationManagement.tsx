@@ -250,6 +250,20 @@ export default function NotificationManagement() {
     return <Users className="h-4 w-4" />;
   };
 
+  const addUserToSelection = (user: User) => {
+    if (!selectedUsers.find(u => u._id === user._id)) {
+      setSelectedUsers([...selectedUsers, user]);
+    }
+  };
+
+  const removeUserFromSelection = (userId: string) => {
+    setSelectedUsers(selectedUsers.filter(u => u._id !== userId));
+  };
+
+  const clearAllSelectedUsers = () => {
+    setSelectedUsers([]);
+  };
+
   return (
     <div className="space-y-6">
       {error && (
