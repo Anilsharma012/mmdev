@@ -192,12 +192,12 @@ export default function PaymentTransactions() {
   };
 
   const filteredTransactions = transactions.filter(transaction => {
-    const matchesSearch = transaction.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         transaction.userEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         transaction.transactionId.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (transaction.userName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+                         (transaction.userEmail?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+                         (transaction.transactionId?.toLowerCase() || "").includes(searchTerm.toLowerCase());
     const matchesStatus = selectedStatus === "all" || transaction.status === selectedStatus;
     const matchesType = selectedType === "all" || transaction.type === selectedType;
-    
+
     return matchesSearch && matchesStatus && matchesType;
   });
 
