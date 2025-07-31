@@ -102,6 +102,36 @@ export default function Admin() {
   const [skipDataLoading, setSkipDataLoading] = useState(false);
   const [forceOfflineMode, setForceOfflineMode] = useState(false);
 
+  const loadMockData = () => {
+    setStats({
+      totalUsers: 150,
+      totalProperties: 85,
+      activeProperties: 72,
+      usersByType: [
+        { _id: "buyer", count: 80 },
+        { _id: "seller", count: 45 },
+        { _id: "agent", count: 20 },
+        { _id: "admin", count: 5 }
+      ]
+    });
+
+    setUsers([
+      { _id: "1", name: "John Doe", email: "john@example.com", userType: "buyer", status: "active" },
+      { _id: "2", name: "Jane Smith", email: "jane@example.com", userType: "seller", status: "active" },
+      { _id: "3", name: "Mike Johnson", email: "mike@example.com", userType: "agent", status: "active" }
+    ]);
+
+    setProperties([
+      { _id: "1", title: "Modern Apartment", location: { city: "Mumbai" }, price: 5000000, status: "active" },
+      { _id: "2", title: "Villa in Suburbs", location: { city: "Delhi" }, price: 8000000, status: "active" },
+      { _id: "3", title: "Commercial Space", location: { city: "Bangalore" }, price: 12000000, status: "pending" }
+    ]);
+
+    setLoading(false);
+    setOfflineMode(true);
+    setApiErrors([]);
+  };
+
   useEffect(() => {
     // Wait for auth to load
     if (authLoading) {
