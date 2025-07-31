@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import StaffAdminLayout from "../components/StaffAdminLayout";
+import { canAccessSection } from "../utils/permissions";
 
 // Import all admin components
 import AdminDashboardSummary from "../components/admin/AdminDashboardSummary";
