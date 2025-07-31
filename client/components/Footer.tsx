@@ -9,6 +9,10 @@ import {
   Twitter,
   Instagram,
   Youtube,
+  ExternalLink,
+  Calendar,
+  Users,
+  Building,
 } from "lucide-react";
 
 interface FooterPage {
@@ -17,172 +21,382 @@ interface FooterPage {
   slug: string;
   type: string;
   status: string;
+  order?: number;
+  isExternal?: boolean;
+  url?: string;
+  createdAt: string;
+}
+
+interface FooterLink {
+  _id: string;
+  title: string;
+  url: string;
+  section: string;
+  order: number;
+  isActive: boolean;
+  isExternal: boolean;
+}
+
+interface FooterSettings {
+  companyName: string;
+  companyDescription: string;
+  companyLogo: string;
+  socialLinks: {
+    facebook?: string;
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+  };
+  contactInfo: {
+    phone?: string;
+    email?: string;
+    address?: string;
+  };
+  showLocations: boolean;
+  locations: string[];
 }
 
 export default function Footer() {
   const [footerPages, setFooterPages] = useState<FooterPage[]>([]);
+  const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
+  const [footerSettings, setFooterSettings] = useState<FooterSettings>({
+    companyName: "POSTTRR",
+    companyDescription: "Share your unique properties, boost your sales online and connect with verified buyers. It's a community where your control is a priority.",
+    companyLogo: "P",
+    socialLinks: {},
+    contactInfo: {},
+    showLocations: true,
+    locations: ["Kolkata", "Mumbai", "Chennai", "Pune", "Delhi", "Bangalore"]
+  });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchFooterPages();
+    fetchFooterData();
   }, []);
 
-  const fetchFooterPages = async () => {
+  const fetchFooterData = async () => {
     try {
-      const response = await fetch("/api/content/pages");
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          setFooterPages(data.data);
+      setLoading(true);
+      
+      // Fetch footer pages from admin-created content
+      const pagesResponse = await fetch("/api/content/pages");
+      if (pagesResponse.ok) {
+        const pagesData = await pagesResponse.json();
+        if (pagesData.success) {
+          setFooterPages(pagesData.data.filter((page: FooterPage) => page.status === 'published'));
         }
       }
+
+      // Fetch custom footer links (if we implement the API)
+      try {
+        const linksResponse = await fetch("/api/admin/footer-links");
+        if (linksResponse.ok) {
+          const linksData = await linksResponse.json();
+          if (linksData.success) {
+            setFooterLinks(linksData.data);
+          }
+        }
+      } catch (error) {
+        // Footer links API might not exist yet, that's okay
+        console.log("Footer links API not available, using default links");
+      }
+
+      // Fetch footer settings (if we implement the API)
+      try {
+        const settingsResponse = await fetch("/api/admin/footer-settings");
+        if (settingsResponse.ok) {
+          const settingsData = await settingsResponse.json();
+          if (settingsData.success) {
+            setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
+          }
+        }
+      } catch (error) {
+        // Footer settings API might not exist yet, use defaults
+        console.log("Footer settings API not available, using defaults");
+      }
+
     } catch (error) {
-      console.error("Error fetching footer pages:", error);
+      console.error("Error fetching footer data:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Get pages by type for organizing footer sections
+  // Organize pages by type
   const getPagesByType = (type: string) => {
-    return footerPages.filter(page => page.type === type);
+    return footerPages.filter(page => page.type === type).sort((a, b) => (a.order || 0) - (b.order || 0));
   };
 
-  const allPages = footerPages.filter(page => page.status === 'published');
+  const getLinksBySection = (section: string) => {
+    return footerLinks.filter(link => link.section === section && link.isActive).sort((a, b) => a.order - b.order);
+  };
+
+  // Get quick links (policies, terms, etc.)
+  const quickLinks = getPagesByType('policy').concat(getPagesByType('page')).slice(0, 6);
+  
+  // Get legal pages
+  const legalPages = getPagesByType('terms').concat(getPagesByType('faq')).slice(0, 6);
+
+  if (loading) {
+    return (
+      <footer className="bg-gradient-to-r from-[#C70000] to-red-700 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <div className="animate-pulse">Loading footer...</div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
-    <footer className="bg-[#1e40af] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="bg-gradient-to-r from-[#C70000] to-red-700 text-white relative overflow-hidden">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="grid grid-cols-12 gap-4 h-full">
+          {Array.from({ length: 48 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-full w-2 h-2 animate-pulse" style={{
+              animationDelay: `${i * 0.1}s`,
+              animationDuration: '3s'
+            }}></div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          
           {/* Company Info */}
-          <div className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-white rounded flex items-center justify-center">
-                <span className="text-[#1e40af] font-bold text-lg">P</span>
+          <div className="space-y-6">
+            <div className="flex items-center space-x-3">
+              <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg">
+                <span className="text-[#C70000] font-bold text-xl">{footerSettings.companyLogo}</span>
               </div>
-              <h3 className="text-xl font-bold">POSTTRR</h3>
+              <h3 className="text-2xl font-bold">{footerSettings.companyName}</h3>
             </div>
-            <p className="text-blue-100 text-sm leading-relaxed">
-              Share your unique properties, boost your sales online and connect with verified buyers. It's a community where you control is a priority.
+            
+            <p className="text-red-100 text-sm leading-relaxed">
+              {footerSettings.companyDescription}
             </p>
+
+            {/* Social Links */}
             <div className="flex space-x-4">
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-blue-200 hover:text-white transition-colors">
-                <Youtube className="h-5 w-5" />
-              </a>
+              {footerSettings.socialLinks.facebook && (
+                <a 
+                  href={footerSettings.socialLinks.facebook} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
+                >
+                  <Facebook className="h-5 w-5" />
+                </a>
+              )}
+              {footerSettings.socialLinks.twitter && (
+                <a 
+                  href={footerSettings.socialLinks.twitter} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
+                >
+                  <Twitter className="h-5 w-5" />
+                </a>
+              )}
+              {footerSettings.socialLinks.instagram && (
+                <a 
+                  href={footerSettings.socialLinks.instagram} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
+                >
+                  <Instagram className="h-5 w-5" />
+                </a>
+              )}
+              {footerSettings.socialLinks.youtube && (
+                <a 
+                  href={footerSettings.socialLinks.youtube} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110"
+                >
+                  <Youtube className="h-5 w-5" />
+                </a>
+              )}
             </div>
+
+            {/* Contact Info */}
+            {(footerSettings.contactInfo.phone || footerSettings.contactInfo.email) && (
+              <div className="space-y-2 text-sm">
+                {footerSettings.contactInfo.phone && (
+                  <div className="flex items-center space-x-2">
+                    <Phone className="h-4 w-4" />
+                    <span>{footerSettings.contactInfo.phone}</span>
+                  </div>
+                )}
+                {footerSettings.contactInfo.email && (
+                  <div className="flex items-center space-x-2">
+                    <Mail className="h-4 w-4" />
+                    <span>{footerSettings.contactInfo.email}</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Popular Locations */}
+          {footerSettings.showLocations && (
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <MapPin className="h-5 w-5" />
+                <h3 className="text-lg font-semibold">POPULAR LOCATIONS</h3>
+              </div>
+              <ul className="space-y-3">
+                {footerSettings.locations.map((location) => (
+                  <li key={location}>
+                    <Link 
+                      to={`/properties?location=${location.toLowerCase()}`}
+                      className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    >
+                      <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                      <span>{location}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Quick Links - Admin Created Pages */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">POPULAR LOCATIONS</h3>
-            <ul className="space-y-2">
-              {[
-                "Kolkata",
-                "Mumbai", 
-                "Chennai",
-                "Pune"
-              ].map((location) => (
-                <li key={location}>
+            <div className="flex items-center space-x-2">
+              <Building className="h-5 w-5" />
+              <h3 className="text-lg font-semibold">QUICK LINKS</h3>
+            </div>
+            <ul className="space-y-3">
+              {/* Default static links */}
+              <li>
+                <Link 
+                  to="/about-us" 
+                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                >
+                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                  <span>About Us</span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/contact-us" 
+                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                >
+                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                  <span>Contact Us</span>
+                </Link>
+              </li>
+              
+              {/* Dynamic admin-created pages */}
+              {quickLinks.map((page) => (
+                <li key={page._id}>
                   <Link 
-                    to={`/properties?location=${location.toLowerCase()}`}
-                    className="text-blue-100 hover:text-white transition-colors text-sm"
+                    to={page.url || `/${page.slug}`}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={page.isExternal ? "_blank" : "_self"}
+                    rel={page.isExternal ? "noopener noreferrer" : ""}
                   >
-                    {location}
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{page.title}</span>
+                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
+                  </Link>
+                </li>
+              ))}
+
+              {/* Custom footer links */}
+              {getLinksBySection('quick_links').map((link) => (
+                <li key={link._id}>
+                  <Link 
+                    to={link.url}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={link.isExternal ? "_blank" : "_self"}
+                    rel={link.isExternal ? "noopener noreferrer" : ""}
+                  >
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{link.title}</span>
+                    {link.isExternal && <ExternalLink className="h-3 w-3" />}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Quick Links */}
+          {/* Legal & Support */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Quick Links</h3>
-            <ul className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <Users className="h-5 w-5" />
+              <h3 className="text-lg font-semibold">LEGAL & SUPPORT</h3>
+            </div>
+            <ul className="space-y-3">
+              {/* Default legal links */}
               <li>
                 <Link 
-                  to="/about-us" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
+                  to="/privacy-policy" 
+                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
                 >
-                  About Us
+                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                  <span>Privacy Policy</span>
                 </Link>
               </li>
               <li>
                 <Link 
-                  to="/contact-us" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
+                  to="/terms-conditions" 
+                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
                 >
-                  Contact Us
+                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                  <span>Terms & Conditions</span>
                 </Link>
               </li>
-              <li>
-                <Link 
-                  to="/subscription" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
-                >
-                  Subscription
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/blog" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
-                >
-                  Our Blog
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/faq" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
-                >
-                  FAQs
-                </Link>
-              </li>
-            </ul>
-          </div>
 
-          {/* Legal Pages */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Posttrr</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link 
-                  to="/blog" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
-                >
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/help" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
-                >
-                  Help
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/sitemap" 
-                  className="text-blue-100 hover:text-white transition-colors text-sm"
-                >
-                  Sitemap
-                </Link>
-              </li>
-              {/* Dynamic CMS Pages */}
-              {allPages.map((page) => (
+              {/* Dynamic legal pages */}
+              {legalPages.map((page) => (
                 <li key={page._id}>
                   <Link 
-                    to={`/${page.slug}`}
-                    className="text-blue-100 hover:text-white transition-colors text-sm"
+                    to={page.url || `/${page.slug}`}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={page.isExternal ? "_blank" : "_self"}
+                    rel={page.isExternal ? "noopener noreferrer" : ""}
                   >
-                    {page.title}
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{page.title}</span>
+                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
+                  </Link>
+                </li>
+              ))}
+
+              {/* Custom legal links */}
+              {getLinksBySection('legal').map((link) => (
+                <li key={link._id}>
+                  <Link 
+                    to={link.url}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={link.isExternal ? "_blank" : "_self"}
+                    rel={link.isExternal ? "noopener noreferrer" : ""}
+                  >
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{link.title}</span>
+                    {link.isExternal && <ExternalLink className="h-3 w-3" />}
+                  </Link>
+                </li>
+              ))}
+
+              {/* Additional footer pages */}
+              {footerPages.filter(page => !quickLinks.includes(page) && !legalPages.includes(page)).slice(0, 3).map((page) => (
+                <li key={page._id}>
+                  <Link 
+                    to={page.url || `/${page.slug}`}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={page.isExternal ? "_blank" : "_self"}
+                    rel={page.isExternal ? "noopener noreferrer" : ""}
+                  >
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{page.title}</span>
+                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
                   </Link>
                 </li>
               ))}
@@ -191,31 +405,37 @@ export default function Footer() {
         </div>
 
         {/* Bottom Section */}
-        <div className="mt-12 pt-8 border-t border-blue-400/30">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="text-sm text-blue-100">
-              All rights reserved © 2006-2025 Posttrr
+        <div className="mt-12 pt-8 border-t border-red-400/30">
+          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div className="text-sm text-red-100 flex items-center space-x-2">
+              <Calendar className="h-4 w-4" />
+              <span>All rights reserved © 2006-{new Date().getFullYear()} {footerSettings.companyName}</span>
             </div>
-            <div className="flex space-x-6 mt-4 md:mt-0">
+            
+            <div className="flex items-center space-x-6 text-sm">
               <Link 
-                to="/privacy-policy" 
-                className="text-sm text-blue-100 hover:text-white transition-colors"
+                to="/sitemap" 
+                className="text-red-100 hover:text-white transition-colors"
               >
-                Privacy Policy
+                Sitemap
               </Link>
               <Link 
-                to="/terms-conditions" 
-                className="text-sm text-blue-100 hover:text-white transition-colors"
+                to="/help" 
+                className="text-red-100 hover:text-white transition-colors"
               >
-                Terms
+                Help Center
               </Link>
-              <Link 
-                to="/refund-policy" 
-                className="text-sm text-blue-100 hover:text-white transition-colors"
-              >
-                Refund Policy
-              </Link>
+              <span className="text-red-200">
+                {footerPages.length > 0 && `${footerPages.length} pages available`}
+              </span>
             </div>
+          </div>
+
+          {/* Admin Info (visible to admins) */}
+          <div className="mt-4 text-center">
+            <p className="text-xs text-red-200/70">
+              Footer content managed dynamically • Last updated: {new Date().toLocaleDateString()}
+            </p>
           </div>
         </div>
       </div>
