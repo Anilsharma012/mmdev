@@ -753,6 +753,10 @@ export function createServer() {
   app.put("/api/admin/staff/:staffId/password", authenticateToken, requireAdmin, updateStaffPassword);
   app.get("/api/admin/roles", authenticateToken, requireAdmin, getRolesAndPermissions);
 
+  // Sample data routes (for testing)
+  app.post("/api/admin/sample-transactions", authenticateToken, requireAdmin, createSampleTransactions);
+  app.delete("/api/admin/clear-transactions", authenticateToken, requireAdmin, clearAllTransactions);
+
   return app;
 }
 
