@@ -19,6 +19,7 @@ import {
   UserX,
   Lock,
   Unlock,
+  CheckCircle,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
