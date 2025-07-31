@@ -184,11 +184,18 @@ export default function ContentManagement() {
           resetForm();
           setShowEditDialog(false);
           setSelectedPage(null);
+          setSuccessMessage(
+            formData.status === "published"
+              ? "Page updated successfully! Changes are now live on the website."
+              : "Page updated successfully."
+          );
+          setTimeout(() => setSuccessMessage(""), 5000);
         } else {
           setError(data.error || "Failed to update page");
         }
       } else {
-        setError("Failed to update page");
+        const errorData = await response.json();
+        setError(errorData.error || "Failed to update page");
       }
     } catch (error) {
       console.error("Error updating page:", error);
