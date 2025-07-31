@@ -769,6 +769,19 @@ export function createServer() {
   app.post("/api/admin/sample-transactions", authenticateToken, requireAdmin, createSampleTransactions);
   app.delete("/api/admin/clear-transactions", authenticateToken, requireAdmin, clearAllTransactions);
 
+  // Footer management routes
+  app.get("/api/footer/links", getActiveFooterLinks);
+  app.get("/api/admin/footer-links", authenticateToken, requireAdmin, getAllFooterLinks);
+  app.post("/api/admin/footer-links", authenticateToken, requireAdmin, createFooterLink);
+  app.put("/api/admin/footer-links/:linkId", authenticateToken, requireAdmin, updateFooterLink);
+  app.delete("/api/admin/footer-links/:linkId", authenticateToken, requireAdmin, deleteFooterLink);
+
+  app.get("/api/footer/settings", getFooterSettings);
+  app.get("/api/admin/footer-settings", authenticateToken, requireAdmin, getFooterSettings);
+  app.put("/api/admin/footer-settings", authenticateToken, requireAdmin, updateFooterSettings);
+
+  app.post("/api/footer/initialize", initializeFooterData);
+
   return app;
 }
 
