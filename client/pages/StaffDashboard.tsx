@@ -243,10 +243,19 @@ export default function StaffDashboard() {
                   )}
                 </div>
               </div>
-              
-              <div className="text-right">
+
+              <div className="text-right space-y-2">
                 <div className="text-red-100 text-sm">Today</div>
                 <div className="text-2xl font-bold">{new Date().toLocaleDateString()}</div>
+                <Button
+                  onClick={() => navigate("/staff-admin")}
+                  variant="outline"
+                  size="sm"
+                  className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+                >
+                  <Settings className="h-4 w-4 mr-2" />
+                  Admin Panel
+                </Button>
               </div>
             </div>
           </div>
