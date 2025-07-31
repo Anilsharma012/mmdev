@@ -272,30 +272,65 @@ export const loginUser: RequestHandler = async (req, res) => {
       });
     }
 
-    // Generate JWT token
+    // Update last login time
+    await db.collection("users").updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          lastLogin: new Date(),
+          updatedAt: new Date()
+        },
+        $unset: user.isFirstLogin ? { isFirstLogin: 1 } : {}
+      }
+    );
+
+    // Generate JWT token with role information
     const token = jwt.sign(
       {
         userId: user._id.toString(),
         userType: user.userType,
         email: user.email,
+        role: user.role || user.userType, // Include role for staff members
       },
       JWT_SECRET,
       { expiresIn: "7d" },
     );
 
+    // Prepare user response with role information
+    const userResponse: any = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      userType: user.userType,
+    };
+
+    // Add role information for staff members
+    if (user.userType === "staff" || user.role) {
+      userResponse.role = user.role;
+      userResponse.permissions = user.permissions || [];
+      userResponse.isFirstLogin = user.isFirstLogin || false;
+      userResponse.username = user.username;
+
+      // Add role display information
+      const roleInfo = {
+        super_admin: { displayName: "Super Admin", color: "purple" },
+        content_manager: { displayName: "Content Manager", color: "blue" },
+        sales_manager: { displayName: "Sales Manager", color: "green" },
+        support_executive: { displayName: "Support Executive", color: "orange" },
+        admin: { displayName: "Admin", color: "gray" },
+      };
+
+      userResponse.roleInfo = roleInfo[user.role] || { displayName: user.role, color: "gray" };
+    }
+
     const response: ApiResponse<{ token: string; user: any }> = {
       success: true,
       data: {
         token,
-        user: {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          userType: user.userType,
-        },
+        user: userResponse,
       },
-      message: "Login successful",
+      message: user.isFirstLogin ? "First login successful - please change your password" : "Login successful",
     };
 
     res.json(response);
