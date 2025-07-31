@@ -438,6 +438,91 @@ export default function StaffManagement() {
         </div>
       )}
 
+      {success && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <p className="text-green-700">{success}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSuccess("")}
+            className="mt-2"
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
+
+      {/* Generated Credentials Dialog */}
+      {generatedCredentials && (
+        <Dialog open={!!generatedCredentials} onOpenChange={() => setGeneratedCredentials(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center space-x-2">
+                <Shield className="h-5 w-5 text-green-500" />
+                <span>Login Credentials Generated</span>
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <p className="text-green-800 text-sm mb-3">
+                  Staff member has been created successfully! Here are the login credentials:
+                </p>
+
+                <div className="space-y-3">
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Username</label>
+                    <code className="text-sm font-mono text-gray-900">{generatedCredentials.username}</code>
+                  </div>
+
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Password</label>
+                    <code className="text-sm font-mono text-gray-900">{generatedCredentials.password}</code>
+                  </div>
+
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Role</label>
+                    <span className="text-sm capitalize">{generatedCredentials.role.replace('_', ' ')}</span>
+                  </div>
+
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Staff Login URL</label>
+                    <code className="text-sm font-mono text-blue-600">/staff/login</code>
+                  </div>
+                </div>
+
+                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                  <p className="text-yellow-800 text-xs">
+                    ⚠️ <strong>Important:</strong> Please share these credentials securely with the staff member.
+                    They will be required to change their password on first login.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      `POSTTRR Staff Login Credentials\n\nUsername: ${generatedCredentials.username}\nPassword: ${generatedCredentials.password}\nRole: ${generatedCredentials.role}\nLogin URL: ${window.location.origin}/staff/login\n\nPlease change your password after first login.`
+                    );
+                    setSuccess("Credentials copied to clipboard!");
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Copy All Details
+                </Button>
+                <Button
+                  onClick={() => setGeneratedCredentials(null)}
+                  className="flex-1 bg-[#C70000] hover:bg-[#A60000]"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
