@@ -349,19 +349,32 @@ export default function Admin() {
             </Button>
           )}
           {apiErrors.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setSkipDataLoading(true);
-                setOfflineMode(true);
-                setApiErrors([]);
-                setLoading(false);
-              }}
-              className="text-orange-600 border-orange-300 hover:bg-orange-50"
-            >
-              Skip Data Loading
-            </Button>
+            <div className="flex space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setForceOfflineMode(true);
+                  loadMockData();
+                }}
+                className="text-green-600 border-green-300 hover:bg-green-50"
+              >
+                Force Offline Mode
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSkipDataLoading(true);
+                  setOfflineMode(true);
+                  setApiErrors([]);
+                  setLoading(false);
+                }}
+                className="text-orange-600 border-orange-300 hover:bg-orange-50"
+              >
+                Skip Data Loading
+              </Button>
+            </div>
           )}
         </div>
       </div>
