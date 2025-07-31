@@ -211,6 +211,7 @@ const menuItems: MenuItem[] = [
     children: [
       { id: "content-management", label: "Create Pages", icon: FileText },
       { id: "static-pages", label: "All Pages", icon: FileText },
+      { id: "footer-management", label: "Footer Links", icon: Globe },
       { id: "blog-management", label: "Blog Management", icon: FileText },
       { id: "blogs", label: "Blogs", icon: FileText },
       { id: "faq", label: "FAQ", icon: HelpCircle },
