@@ -32,6 +32,7 @@ export const authenticateToken: RequestHandler = (req, res, next) => {
     (req as any).userId = decoded.userId;
     (req as any).userType = decoded.userType;
     (req as any).email = decoded.email;
+    (req as any).role = decoded.role;
     next();
   });
 };
