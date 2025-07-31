@@ -504,6 +504,9 @@ export default function NotificationManagement() {
                     setAudience('all');
                     setScheduleNotification(false);
                     setScheduledTime('');
+                    setSelectedUsers([]);
+                    setUserSearch('');
+                    setUserType('all');
                   }}
                   variant="outline"
                 >
