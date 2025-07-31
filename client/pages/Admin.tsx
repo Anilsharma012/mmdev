@@ -278,6 +278,14 @@ export default function Admin() {
 
     setApiErrors(errors);
 
+    // Auto-enable force offline mode if all APIs are failing
+    if (errors.length >= 3) {
+      console.log("All APIs failing, auto-enabling force offline mode");
+      setForceOfflineMode(true);
+      loadMockData();
+      return;
+    }
+
     // Enable offline mode if most APIs are failing
     if (errors.length >= 2) {
       setOfflineMode(true);
