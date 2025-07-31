@@ -74,6 +74,7 @@ export default function ContentManagement() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedPage, setSelectedPage] = useState<ContentPage | null>(null);
   const [saving, setSaving] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
