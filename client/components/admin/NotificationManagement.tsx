@@ -82,9 +82,16 @@ export default function NotificationManagement() {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [type, setType] = useState<'email' | 'push' | 'both'>('both');
-  const [audience, setAudience] = useState<'all' | 'buyers' | 'sellers' | 'agents'>('all');
+  const [audience, setAudience] = useState<'all' | 'buyers' | 'sellers' | 'agents' | 'specific'>('all');
   const [scheduleNotification, setScheduleNotification] = useState(false);
   const [scheduledTime, setScheduledTime] = useState('');
+
+  // User selection state
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
+  const [userSearch, setUserSearch] = useState('');
+  const [userType, setUserType] = useState<'all' | 'buyer' | 'seller' | 'agent'>('all');
+  const [showUserSelector, setShowUserSelector] = useState(false);
 
   useEffect(() => {
     fetchNotifications();
