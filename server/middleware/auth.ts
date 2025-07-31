@@ -7,6 +7,7 @@ export interface AuthenticatedRequest extends Request {
   userId?: string;
   userType?: string;
   email?: string;
+  role?: string;
 }
 
 export const authenticateToken: RequestHandler = (req, res, next) => {
