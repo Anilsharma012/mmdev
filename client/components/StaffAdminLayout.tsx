@@ -216,33 +216,7 @@ const fullMenuItems: MenuItem[] = [
   },
 ];
 
-// Role-based permission mapping
-const rolePermissions: Record<string, string[]> = {
-  super_admin: [
-    "dashboard.view", "content.manage", "content.create", "content.view", 
-    "ads.manage", "ads.view", "ads.approve", "categories.manage",
-    "packages.manage", "payments.manage", "payments.view", "payments.approve",
-    "users.manage", "users.view", "sellers.manage", "sellers.verify", "sellers.view",
-    "locations.manage", "reports.manage", "reports.view", "promotions.manage",
-    "notifications.send", "staff.manage", "roles.manage", "blog.manage", "blog.view",
-    "support.view", "system.manage", "system.view", "system.test", "system.update", "system.debug",
-    "analytics.view"
-  ],
-  content_manager: [
-    "dashboard.view", "content.manage", "content.create", "content.view",
-    "blog.manage", "blog.view", "ads.view", "support.view"
-  ],
-  sales_manager: [
-    "dashboard.view", "users.view", "sellers.manage", "sellers.verify", "sellers.view",
-    "payments.view", "packages.manage", "ads.view", "analytics.view"
-  ],
-  support_executive: [
-    "dashboard.view", "users.view", "support.view", "reports.view", "content.view"
-  ],
-  admin: [
-    "dashboard.view", "content.view", "users.view", "ads.view", "analytics.view"
-  ]
-};
+
 
 export default function StaffAdminLayout({
   children,
