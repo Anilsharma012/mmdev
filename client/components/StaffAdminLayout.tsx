@@ -279,14 +279,7 @@ export default function StaffAdminLayout({
   };
 
   const getUserRoleDisplay = () => {
-    const roleDisplayNames: Record<string, string> = {
-      super_admin: "Super Admin",
-      content_manager: "Content Manager", 
-      sales_manager: "Sales Manager",
-      support_executive: "Support Executive",
-      admin: "Admin"
-    };
-    return roleDisplayNames[user?.role || "admin"] || "Staff";
+    return getRoleDisplayName(user?.role || "admin");
   };
 
   const renderMenuItem = (item: MenuItem, level = 0) => {
