@@ -55,11 +55,19 @@ interface Notification {
   title: string;
   message: string;
   type: 'email' | 'push' | 'both';
-  audience: 'all' | 'buyers' | 'sellers' | 'agents';
+  audience: 'all' | 'buyers' | 'sellers' | 'agents' | 'specific';
   sentAt: string;
   recipientCount: number;
   deliveredCount: number;
   status: 'sent' | 'failed' | 'pending';
+}
+
+interface User {
+  _id: string;
+  name: string;
+  email: string;
+  userType: 'buyer' | 'seller' | 'agent';
+  createdAt: string;
 }
 
 export default function NotificationManagement() {
