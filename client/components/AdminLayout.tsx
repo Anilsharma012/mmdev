@@ -58,16 +58,7 @@ const menuItems: MenuItem[] = [
     label: "Dashboard",
     icon: LayoutDashboard,
   },
-  {
-    id: "pages",
-    label: "Page Management",
-    icon: FileText,
-    children: [
-      { id: "content-management", label: "Create New Page", icon: Plus },
-      { id: "static-pages", label: "All Pages", icon: FileText },
-      { id: "pages", label: "Manage Pages", icon: Edit },
-    ],
-  },
+
   {
     id: "advertisements",
     label: "Advertisement Management",
