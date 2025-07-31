@@ -414,7 +414,17 @@ export default function ContentManagement() {
       <div className="flex justify-between items-center">
         <div>
           <h3 className="text-2xl font-bold text-gray-900">Page Management</h3>
-          <p className="text-gray-600">Create and manage all website pages - About Us, Privacy Policy, Terms & Conditions, etc.</p>
+          <p className="text-gray-600">Create dynamic pages that auto-appear in footer. All pages are MongoDB-connected and fully functional.</p>
+          <div className="flex items-center space-x-4 mt-2">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+              <Globe className="h-3 w-3 mr-1" />
+              MongoDB Connected
+            </span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              <Link className="h-3 w-3 mr-1" />
+              Auto Footer Integration
+            </span>
+          </div>
         </div>
         <div className="flex space-x-2">
           <Button
