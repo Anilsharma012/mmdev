@@ -203,6 +203,7 @@ export default function NotificationManagement() {
           setAudience('all');
           setScheduleNotification(false);
           setScheduledTime('');
+          setSelectedUsers([]);
           // Refresh notifications list
           fetchNotifications();
         } else {
