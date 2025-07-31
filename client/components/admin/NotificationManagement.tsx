@@ -380,6 +380,108 @@ export default function NotificationManagement() {
                 </div>
               </div>
 
+              {/* Specific User Selection */}
+              {audience === 'specific' && (
+                <div className="space-y-4">
+                  <Label>Select Specific Users</Label>
+
+                  {/* Selected Users Display */}
+                  {selectedUsers.length > 0 && (
+                    <div className="border rounded-lg p-3 bg-blue-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-blue-800">
+                          Selected Users ({selectedUsers.length})
+                        </span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={clearAllSelectedUsers}
+                        >
+                          <X className="h-3 w-3 mr-1" />
+                          Clear All
+                        </Button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedUsers.map((user) => (
+                          <div
+                            key={user._id}
+                            className="flex items-center space-x-1 bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs"
+                          >
+                            <span>{user.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeUserFromSelection(user._id)}
+                              className="hover:bg-blue-200 rounded-full p-0.5"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* User Search and Filter */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <Input
+                        placeholder="Search users by name or email..."
+                        value={userSearch}
+                        onChange={(e) => setUserSearch(e.target.value)}
+                        className="w-full"
+                      />
+                    </div>
+                    <div>
+                      <Select value={userType} onValueChange={(value: any) => setUserType(value)}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All User Types</SelectItem>
+                          <SelectItem value="buyer">Buyers</SelectItem>
+                          <SelectItem value="seller">Sellers</SelectItem>
+                          <SelectItem value="agent">Agents</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* User List */}
+                  <div className="border rounded-lg max-h-48 overflow-y-auto">
+                    <div className="space-y-1 p-2">
+                      {users.map((user) => (
+                        <div
+                          key={user._id}
+                          className="flex items-center justify-between p-2 hover:bg-gray-50 rounded cursor-pointer"
+                          onClick={() => addUserToSelection(user)}
+                        >
+                          <div className="flex-1">
+                            <div className="font-medium text-sm">{user.name}</div>
+                            <div className="text-xs text-gray-500">{user.email}</div>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Badge variant="outline" className="text-xs">
+                              {user.userType}
+                            </Badge>
+                            {selectedUsers.find(u => u._id === user._id) ? (
+                              <CheckCircle className="h-4 w-4 text-green-500" />
+                            ) : (
+                              <UserPlus className="h-4 w-4 text-gray-400" />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      {users.length === 0 && (
+                        <div className="text-center text-gray-500 py-4">
+                          No users found
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {scheduleNotification && (
                 <div>
                   <Label htmlFor="scheduledTime">Scheduled Time</Label>
