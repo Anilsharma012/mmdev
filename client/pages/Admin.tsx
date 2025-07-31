@@ -309,6 +309,21 @@ export default function Admin() {
               Offline Mode
             </Button>
           )}
+          {apiErrors.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSkipDataLoading(true);
+                setOfflineMode(true);
+                setApiErrors([]);
+                setLoading(false);
+              }}
+              className="text-orange-600 border-orange-300 hover:bg-orange-50"
+            >
+              Skip Data Loading
+            </Button>
+          )}
         </div>
       </div>
 
