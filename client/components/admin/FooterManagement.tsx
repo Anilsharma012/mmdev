@@ -10,6 +10,18 @@ import {
   Save,
   X,
   ChevronDown,
+  ExternalLink,
+  RefreshCw,
+  Database,
+  Check,
+  AlertCircle,
+  MapPin,
+  Phone,
+  Mail,
+  Facebook,
+  Twitter,
+  Instagram,
+  Youtube,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -47,10 +59,11 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../ui/collapsible";
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../ui/tabs";
 
 interface FooterLink {
   _id?: string;
@@ -64,23 +77,46 @@ interface FooterLink {
   updatedAt?: string;
 }
 
-interface FooterSection {
-  id: string;
-  name: string;
-  title: string;
-  isActive: boolean;
-  order: number;
+interface FooterSettings {
+  _id?: string;
+  companyName: string;
+  companyDescription: string;
+  companyLogo: string;
+  socialLinks: {
+    facebook?: string;
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+  };
+  contactInfo: {
+    phone?: string;
+    email?: string;
+    address?: string;
+  };
+  showLocations: boolean;
+  locations: string[];
+  updatedAt?: string;
 }
 
 export default function FooterManagement() {
   const { token } = useAuth();
   const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
-  const [footerSections, setFooterSections] = useState<FooterSection[]>([]);
+  const [footerSettings, setFooterSettings] = useState<FooterSettings>({
+    companyName: "POSTTRR",
+    companyDescription: "",
+    companyLogo: "P",
+    socialLinks: {},
+    contactInfo: {},
+    showLocations: true,
+    locations: []
+  });
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>("");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [success, setSuccess] = useState<string>("");
+  const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false);
   const [editingLink, setEditingLink] = useState<FooterLink | null>(null);
-  const [formData, setFormData] = useState<Partial<FooterLink>>({
+  const [linkFormData, setLinkFormData] = useState<Partial<FooterLink>>({
     title: "",
     url: "",
     section: "",
@@ -89,165 +125,211 @@ export default function FooterManagement() {
     isExternal: false,
   });
 
-  // Default footer sections
-  const defaultSections: FooterSection[] = [
-    { id: "company", name: "company", title: "Company Info", isActive: true, order: 1 },
-    { id: "locations", name: "locations", title: "Popular Locations", isActive: true, order: 2 },
-    { id: "quick_links", name: "quick_links", title: "Quick Links", isActive: true, order: 3 },
-    { id: "legal", name: "legal", title: "Legal Pages", isActive: true, order: 4 },
+  const footerSections = [
+    { id: "quick_links", name: "Quick Links", description: "Navigation and important pages" },
+    { id: "legal", name: "Legal Pages", description: "Terms, privacy, policies" },
+    { id: "company", name: "Company Info", description: "About company, contact" },
+    { id: "support", name: "Support", description: "Help, FAQ, customer service" },
   ];
 
   useEffect(() => {
-    setFooterSections(defaultSections);
-    fetchFooterLinks();
+    fetchFooterData();
   }, [token]);
 
-  const fetchFooterLinks = async () => {
+  const fetchFooterData = async () => {
     try {
       setLoading(true);
       setError("");
 
-      // For now, we'll use static data since we don't have a dedicated footer_links API
-      // This would normally fetch from /api/admin/footer-links
-      const staticLinks: FooterLink[] = [
-        {
-          _id: "1",
-          title: "About Us",
-          url: "/about-us",
-          section: "quick_links",
-          order: 1,
-          isActive: true,
-          isExternal: false,
-        },
-        {
-          _id: "2", 
-          title: "Contact Us",
-          url: "/contact-us",
-          section: "quick_links",
-          order: 2,
-          isActive: true,
-          isExternal: false,
-        },
-        {
-          _id: "3",
-          title: "Privacy Policy",
-          url: "/privacy-policy",
-          section: "legal",
-          order: 1,
-          isActive: true,
-          isExternal: false,
-        },
-        {
-          _id: "4",
-          title: "Terms & Conditions",
-          url: "/terms-conditions",
-          section: "legal",
-          order: 2,
-          isActive: true,
-          isExternal: false,
-        },
-        {
-          _id: "5",
-          title: "Kolkata",
-          url: "/properties?location=kolkata",
-          section: "locations",
-          order: 1,
-          isActive: true,
-          isExternal: false,
-        },
-        {
-          _id: "6",
-          title: "Mumbai",
-          url: "/properties?location=mumbai",
-          section: "locations",
-          order: 2,
-          isActive: true,
-          isExternal: false,
-        }
-      ];
+      // Fetch footer links
+      const linksResponse = await fetch("/api/admin/footer-links", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-      setFooterLinks(staticLinks);
+      if (linksResponse.ok) {
+        const linksData = await linksResponse.json();
+        if (linksData.success) {
+          setFooterLinks(linksData.data);
+        }
+      }
+
+      // Fetch footer settings
+      const settingsResponse = await fetch("/api/admin/footer-settings", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (settingsResponse.ok) {
+        const settingsData = await settingsResponse.json();
+        if (settingsData.success) {
+          setFooterSettings(settingsData.data);
+        }
+      }
+
     } catch (error) {
-      console.error("Error fetching footer links:", error);
-      setError("Failed to fetch footer links");
+      console.error("Error fetching footer data:", error);
+      setError("Failed to fetch footer data");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSaveSettings = async () => {
+    try {
+      setSaving(true);
+      setError("");
+
+      const response = await fetch("/api/admin/footer-settings", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(footerSettings),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setSuccess("Footer settings saved successfully!");
+          setTimeout(() => setSuccess(""), 3000);
+        } else {
+          setError(data.error || "Failed to save settings");
+        }
+      } else {
+        setError(`Failed to save settings: ${response.status}`);
+      }
+    } catch (error) {
+      console.error("Error saving footer settings:", error);
+      setError("Failed to save footer settings");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveLink = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.title || !formData.url || !formData.section) {
+    if (!linkFormData.title || !linkFormData.url || !linkFormData.section) {
       setError("Please fill in all required fields");
       return;
     }
 
     try {
+      setSaving(true);
       setError("");
+
+      const url = editingLink 
+        ? `/api/admin/footer-links/${editingLink._id}`
+        : "/api/admin/footer-links";
       
-      // For demo purposes, we'll add to local state
-      // In real implementation, this would POST to /api/admin/footer-links
-      const newLink: FooterLink = {
-        _id: Date.now().toString(),
-        title: formData.title!,
-        url: formData.url!,
-        section: formData.section!,
-        order: formData.order || footerLinks.filter(l => l.section === formData.section).length + 1,
-        isActive: formData.isActive ?? true,
-        isExternal: formData.isExternal ?? false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      const method = editingLink ? "PUT" : "POST";
 
-      if (editingLink) {
-        // Update existing link
-        setFooterLinks(footerLinks.map(link => 
-          link._id === editingLink._id ? { ...newLink, _id: editingLink._id } : link
-        ));
-      } else {
-        // Add new link
-        setFooterLinks([...footerLinks, newLink]);
-      }
-
-      // Reset form
-      setFormData({
-        title: "",
-        url: "",
-        section: "",
-        order: 0,
-        isActive: true,
-        isExternal: false,
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(linkFormData),
       });
-      setEditingLink(null);
-      setIsDialogOpen(false);
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setSuccess(`Footer link ${editingLink ? 'updated' : 'created'} successfully!`);
+          setTimeout(() => setSuccess(""), 3000);
+          
+          // Reset form
+          setLinkFormData({
+            title: "",
+            url: "",
+            section: "",
+            order: 0,
+            isActive: true,
+            isExternal: false,
+          });
+          setEditingLink(null);
+          setIsLinkDialogOpen(false);
+          
+          // Refresh data
+          fetchFooterData();
+        } else {
+          setError(data.error || "Failed to save link");
+        }
+      } else {
+        setError(`Failed to save link: ${response.status}`);
+      }
     } catch (error) {
       console.error("Error saving footer link:", error);
       setError("Failed to save footer link");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleEdit = (link: FooterLink) => {
-    setEditingLink(link);
-    setFormData(link);
-    setIsDialogOpen(true);
-  };
-
-  const handleDelete = async (linkId: string) => {
+  const handleDeleteLink = async (linkId: string) => {
     if (!confirm("Are you sure you want to delete this footer link?")) return;
 
     try {
-      // In real implementation, this would DELETE to /api/admin/footer-links/:id
-      setFooterLinks(footerLinks.filter(link => link._id !== linkId));
+      setSaving(true);
+      setError("");
+
+      const response = await fetch(`/api/admin/footer-links/${linkId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setSuccess("Footer link deleted successfully!");
+          setTimeout(() => setSuccess(""), 3000);
+          fetchFooterData();
+        } else {
+          setError(data.error || "Failed to delete link");
+        }
+      } else {
+        setError(`Failed to delete link: ${response.status}`);
+      }
     } catch (error) {
       console.error("Error deleting footer link:", error);
       setError("Failed to delete footer link");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const getSectionName = (sectionId: string) => {
-    const section = footerSections.find(s => s.id === sectionId);
-    return section ? section.title : sectionId;
+  const handleEditLink = (link: FooterLink) => {
+    setEditingLink(link);
+    setLinkFormData(link);
+    setIsLinkDialogOpen(true);
+  };
+
+  const initializeFooterData = async () => {
+    try {
+      setSaving(true);
+      setError("");
+
+      const response = await fetch("/api/footer/initialize", {
+        method: "POST",
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setSuccess("Footer data initialized successfully!");
+          setTimeout(() => setSuccess(""), 3000);
+          fetchFooterData();
+        } else {
+          setError(data.error || "Failed to initialize footer data");
+        }
+      }
+    } catch (error) {
+      console.error("Error initializing footer data:", error);
+      setError("Failed to initialize footer data");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const getLinksBySection = (sectionId: string) => {
@@ -267,9 +349,13 @@ export default function FooterManagement() {
 
   return (
     <div className="space-y-6">
+      {/* Status Messages */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-red-700">{error}</p>
+          <div className="flex items-center space-x-2">
+            <AlertCircle className="h-5 w-5 text-red-500" />
+            <p className="text-red-700">{error}</p>
+          </div>
           <Button
             variant="outline"
             size="sm"
@@ -281,153 +367,191 @@ export default function FooterManagement() {
         </div>
       )}
 
+      {success && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center space-x-2">
+            <Check className="h-5 w-5 text-green-500" />
+            <p className="text-green-700">{success}</p>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="text-2xl font-bold text-gray-900">Footer Management</h3>
-          <p className="text-gray-600">Manage footer links and sections for your website</p>
+          <h3 className="text-2xl font-bold text-gray-900">Dynamic Footer Management</h3>
+          <p className="text-gray-600">Manage footer content, links, and settings for your website</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button 
-              className="bg-[#C70000] hover:bg-[#A60000]"
-              onClick={() => {
-                setEditingLink(null);
-                setFormData({
-                  title: "",
-                  url: "",
-                  section: "",
-                  order: 0,
-                  isActive: true,
-                  isExternal: false,
-                });
-              }}
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Footer Link
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {editingLink ? "Edit Footer Link" : "Add New Footer Link"}
-              </DialogTitle>
-              <DialogDescription>
-                {editingLink 
-                  ? "Update the footer link details below."
-                  : "Add a new link to your website footer. Choose the appropriate section for better organization."
-                }
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Link Title *</label>
-                <Input
-                  value={formData.title || ""}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g., About Us, Contact"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">URL *</label>
-                <Input
-                  value={formData.url || ""}
-                  onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                  placeholder="e.g., /about-us, https://example.com"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Footer Section *</label>
-                <Select 
-                  value={formData.section || ""} 
-                  onValueChange={(value) => setFormData({ ...formData, section: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select footer section" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {footerSections.map((section) => (
-                      <SelectItem key={section.id} value={section.id}>
-                        {section.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Display Order</label>
-                <Input
-                  type="number"
-                  value={formData.order || 0}
-                  onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
-                  placeholder="1"
-                  min="0"
-                />
-              </div>
-              <div className="flex items-center space-x-4">
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.isActive ?? true}
-                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="rounded border-gray-300"
-                  />
-                  <span className="text-sm">Active</span>
-                </label>
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.isExternal ?? false}
-                    onChange={(e) => setFormData({ ...formData, isExternal: e.target.checked })}
-                    className="rounded border-gray-300"
-                  />
-                  <span className="text-sm">External Link</span>
-                </label>
-              </div>
-            </form>
-            <DialogFooter>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => setIsDialogOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit" 
-                className="bg-[#C70000] hover:bg-[#A60000]"
-                onClick={handleSubmit}
-              >
-                <Save className="h-4 w-4 mr-2" />
-                {editingLink ? "Update" : "Add"} Link
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <div className="flex space-x-2">
+          <Button
+            onClick={initializeFooterData}
+            variant="outline"
+            disabled={saving}
+            className="text-blue-600 border-blue-300 hover:bg-blue-50"
+          >
+            <Database className="h-4 w-4 mr-2" />
+            Initialize Data
+          </Button>
+          <Button
+            onClick={fetchFooterData}
+            variant="outline"
+            disabled={saving}
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
+        </div>
       </div>
 
-      {/* Footer Sections */}
-      <div className="space-y-4">
-        {footerSections.map((section) => {
-          const sectionLinks = getLinksBySection(section.id);
-          return (
-            <Card key={section.id}>
-              <Collapsible defaultOpen>
-                <CardHeader className="pb-3">
-                  <CollapsibleTrigger className="flex items-center justify-between w-full">
-                    <div className="flex items-center space-x-3">
-                      <CardTitle className="text-lg">{section.title}</CardTitle>
+      {/* Tabs for different management sections */}
+      <Tabs defaultValue="links" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="links">Footer Links</TabsTrigger>
+          <TabsTrigger value="settings">Footer Settings</TabsTrigger>
+          <TabsTrigger value="preview">Live Preview</TabsTrigger>
+        </TabsList>
+
+        {/* Footer Links Management */}
+        <TabsContent value="links" className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h4 className="text-lg font-semibold">Manage Footer Links</h4>
+            <Dialog open={isLinkDialogOpen} onOpenChange={setIsLinkDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  className="bg-[#C70000] hover:bg-[#A60000]"
+                  onClick={() => {
+                    setEditingLink(null);
+                    setLinkFormData({
+                      title: "",
+                      url: "",
+                      section: "",
+                      order: 0,
+                      isActive: true,
+                      isExternal: false,
+                    });
+                  }}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Footer Link
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingLink ? "Edit Footer Link" : "Add New Footer Link"}
+                  </DialogTitle>
+                  <DialogDescription>
+                    Create or edit footer links that will appear in your website footer.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSaveLink} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Link Title *</label>
+                    <Input
+                      value={linkFormData.title || ""}
+                      onChange={(e) => setLinkFormData({ ...linkFormData, title: e.target.value })}
+                      placeholder="e.g., About Us, Contact"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">URL *</label>
+                    <Input
+                      value={linkFormData.url || ""}
+                      onChange={(e) => setLinkFormData({ ...linkFormData, url: e.target.value })}
+                      placeholder="e.g., /about-us, https://example.com"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Footer Section *</label>
+                    <Select 
+                      value={linkFormData.section || ""} 
+                      onValueChange={(value) => setLinkFormData({ ...linkFormData, section: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select footer section" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {footerSections.map((section) => (
+                          <SelectItem key={section.id} value={section.id}>
+                            {section.name} - {section.description}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Display Order</label>
+                    <Input
+                      type="number"
+                      value={linkFormData.order || 0}
+                      onChange={(e) => setLinkFormData({ ...linkFormData, order: parseInt(e.target.value) || 0 })}
+                      placeholder="1"
+                      min="0"
+                    />
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <label className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={linkFormData.isActive ?? true}
+                        onChange={(e) => setLinkFormData({ ...linkFormData, isActive: e.target.checked })}
+                        className="rounded border-gray-300"
+                      />
+                      <span className="text-sm">Active</span>
+                    </label>
+                    <label className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={linkFormData.isExternal ?? false}
+                        onChange={(e) => setLinkFormData({ ...linkFormData, isExternal: e.target.checked })}
+                        className="rounded border-gray-300"
+                      />
+                      <span className="text-sm">External Link</span>
+                    </label>
+                  </div>
+                </form>
+                <DialogFooter>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setIsLinkDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit" 
+                    className="bg-[#C70000] hover:bg-[#A60000]"
+                    onClick={handleSaveLink}
+                    disabled={saving}
+                  >
+                    <Save className="h-4 w-4 mr-2" />
+                    {editingLink ? "Update" : "Add"} Link
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {/* Links by Section */}
+          <div className="space-y-4">
+            {footerSections.map((section) => {
+              const sectionLinks = getLinksBySection(section.id);
+              return (
+                <Card key={section.id}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="text-lg">{section.name}</CardTitle>
+                        <CardDescription>{section.description}</CardDescription>
+                      </div>
                       <Badge variant="outline" className="text-xs">
                         {sectionLinks.length} links
                       </Badge>
                     </div>
-                    <ChevronDown className="h-4 w-4" />
-                  </CollapsibleTrigger>
-                </CardHeader>
-                <CollapsibleContent>
-                  <CardContent className="pt-0">
+                  </CardHeader>
+                  <CardContent>
                     {sectionLinks.length > 0 ? (
                       <div className="space-y-2">
                         {sectionLinks.map((link) => (
@@ -438,7 +562,7 @@ export default function FooterManagement() {
                             <div className="flex items-center space-x-3">
                               <div className="flex items-center space-x-2">
                                 {link.isExternal && (
-                                  <Globe className="h-4 w-4 text-blue-500" />
+                                  <ExternalLink className="h-4 w-4 text-blue-500" />
                                 )}
                                 <span className="font-medium">{link.title}</span>
                               </div>
@@ -448,19 +572,20 @@ export default function FooterManagement() {
                               >
                                 {link.isActive ? "Active" : "Inactive"}
                               </Badge>
+                              <span className="text-xs text-gray-500">Order: {link.order}</span>
                             </div>
                             <div className="flex items-center space-x-2">
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => handleEdit(link)}
+                                onClick={() => handleEditLink(link)}
                               >
                                 <Edit className="h-4 w-4" />
                               </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => handleDelete(link._id!)}
+                                onClick={() => handleDeleteLink(link._id!)}
                                 className="text-red-600 hover:text-red-700"
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -478,8 +603,8 @@ export default function FooterManagement() {
                           size="sm"
                           className="mt-2"
                           onClick={() => {
-                            setFormData({ ...formData, section: section.id });
-                            setIsDialogOpen(true);
+                            setLinkFormData({ ...linkFormData, section: section.id });
+                            setIsLinkDialogOpen(true);
                           }}
                         >
                           Add First Link
@@ -487,72 +612,278 @@ export default function FooterManagement() {
                       </div>
                     )}
                   </CardContent>
-                </CollapsibleContent>
-              </Collapsible>
-            </Card>
-          );
-        })}
-      </div>
+                </Card>
+              );
+            })}
+          </div>
+        </TabsContent>
 
-      {/* Footer Preview */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Eye className="h-5 w-5 text-blue-500" />
-            <span>Footer Preview</span>
-          </CardTitle>
-          <CardDescription>
-            This is how your footer will appear on the website
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-[#1e40af] text-white p-6 rounded-lg">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {footerSections.filter(s => s.isActive).map((section) => {
-                const sectionLinks = getLinksBySection(section.id).filter(l => l.isActive);
-                if (sectionLinks.length === 0 && section.id !== 'company') return null;
-                
-                return (
-                  <div key={section.id} className="space-y-3">
-                    <h3 className="text-lg font-semibold">{section.title.toUpperCase()}</h3>
-                    {section.id === 'company' ? (
-                      <div className="space-y-2">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-8 h-8 bg-white rounded flex items-center justify-center">
-                            <span className="text-[#1e40af] font-bold text-lg">P</span>
-                          </div>
-                          <span className="text-xl font-bold">POSTTRR</span>
-                        </div>
-                        <p className="text-blue-100 text-sm">
-                          Share your unique properties, boost your sales online and connect with verified buyers.
-                        </p>
+        {/* Footer Settings */}
+        <TabsContent value="settings" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Footer Settings</CardTitle>
+              <CardDescription>Configure global footer settings and company information</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Company Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Company Name</label>
+                  <Input
+                    value={footerSettings.companyName}
+                    onChange={(e) => setFooterSettings({ ...footerSettings, companyName: e.target.value })}
+                    placeholder="Your Company Name"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Company Logo (Single Letter)</label>
+                  <Input
+                    value={footerSettings.companyLogo}
+                    onChange={(e) => setFooterSettings({ ...footerSettings, companyLogo: e.target.value.charAt(0) })}
+                    placeholder="P"
+                    maxLength={1}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Company Description</label>
+                <Textarea
+                  value={footerSettings.companyDescription}
+                  onChange={(e) => setFooterSettings({ ...footerSettings, companyDescription: e.target.value })}
+                  placeholder="Brief description of your company..."
+                  rows={3}
+                />
+              </div>
+
+              {/* Contact Information */}
+              <div className="space-y-4">
+                <h4 className="text-lg font-semibold flex items-center space-x-2">
+                  <Phone className="h-5 w-5" />
+                  <span>Contact Information</span>
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Phone</label>
+                    <Input
+                      value={footerSettings.contactInfo.phone || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        contactInfo: { ...footerSettings.contactInfo, phone: e.target.value }
+                      })}
+                      placeholder="+91 9876543210"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Email</label>
+                    <Input
+                      value={footerSettings.contactInfo.email || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        contactInfo: { ...footerSettings.contactInfo, email: e.target.value }
+                      })}
+                      placeholder="info@company.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Address</label>
+                    <Input
+                      value={footerSettings.contactInfo.address || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        contactInfo: { ...footerSettings.contactInfo, address: e.target.value }
+                      })}
+                      placeholder="Your address"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Links */}
+              <div className="space-y-4">
+                <h4 className="text-lg font-semibold">Social Media Links</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2 flex items-center space-x-2">
+                      <Facebook className="h-4 w-4" />
+                      <span>Facebook</span>
+                    </label>
+                    <Input
+                      value={footerSettings.socialLinks.facebook || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        socialLinks: { ...footerSettings.socialLinks, facebook: e.target.value }
+                      })}
+                      placeholder="https://facebook.com/yourpage"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2 flex items-center space-x-2">
+                      <Twitter className="h-4 w-4" />
+                      <span>Twitter</span>
+                    </label>
+                    <Input
+                      value={footerSettings.socialLinks.twitter || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        socialLinks: { ...footerSettings.socialLinks, twitter: e.target.value }
+                      })}
+                      placeholder="https://twitter.com/yourpage"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2 flex items-center space-x-2">
+                      <Instagram className="h-4 w-4" />
+                      <span>Instagram</span>
+                    </label>
+                    <Input
+                      value={footerSettings.socialLinks.instagram || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        socialLinks: { ...footerSettings.socialLinks, instagram: e.target.value }
+                      })}
+                      placeholder="https://instagram.com/yourpage"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2 flex items-center space-x-2">
+                      <Youtube className="h-4 w-4" />
+                      <span>YouTube</span>
+                    </label>
+                    <Input
+                      value={footerSettings.socialLinks.youtube || ""}
+                      onChange={(e) => setFooterSettings({ 
+                        ...footerSettings, 
+                        socialLinks: { ...footerSettings.socialLinks, youtube: e.target.value }
+                      })}
+                      placeholder="https://youtube.com/yourchannel"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Locations */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-lg font-semibold flex items-center space-x-2">
+                    <MapPin className="h-5 w-5" />
+                    <span>Popular Locations</span>
+                  </h4>
+                  <label className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      checked={footerSettings.showLocations}
+                      onChange={(e) => setFooterSettings({ ...footerSettings, showLocations: e.target.checked })}
+                      className="rounded border-gray-300"
+                    />
+                    <span className="text-sm">Show locations in footer</span>
+                  </label>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Locations (comma-separated)</label>
+                  <Input
+                    value={footerSettings.locations.join(", ")}
+                    onChange={(e) => setFooterSettings({ 
+                      ...footerSettings, 
+                      locations: e.target.value.split(",").map(loc => loc.trim()).filter(loc => loc)
+                    })}
+                    placeholder="Kolkata, Mumbai, Delhi, Bangalore"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={fetchFooterData}>
+                  Reset Changes
+                </Button>
+                <Button 
+                  onClick={handleSaveSettings}
+                  disabled={saving}
+                  className="bg-[#C70000] hover:bg-[#A60000]"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {saving ? "Saving..." : "Save Settings"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Live Preview */}
+        <TabsContent value="preview" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Eye className="h-5 w-5 text-blue-500" />
+                <span>Live Footer Preview</span>
+              </CardTitle>
+              <CardDescription>
+                This is how your footer will appear on the website with current settings
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {/* Footer Preview */}
+              <div className="bg-gradient-to-r from-[#C70000] to-red-700 text-white p-6 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* Company Info Preview */}
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+                        <span className="text-[#C70000] font-bold text-xl">{footerSettings.companyLogo}</span>
                       </div>
-                    ) : (
+                      <h3 className="text-2xl font-bold">{footerSettings.companyName}</h3>
+                    </div>
+                    <p className="text-red-100 text-sm">{footerSettings.companyDescription}</p>
+                  </div>
+
+                  {/* Locations Preview */}
+                  {footerSettings.showLocations && (
+                    <div className="space-y-3">
+                      <h4 className="text-lg font-semibold">POPULAR LOCATIONS</h4>
                       <ul className="space-y-2">
-                        {sectionLinks.map((link) => (
-                          <li key={link._id}>
-                            <a 
-                              href={link.url}
-                              className="text-blue-100 hover:text-white transition-colors text-sm flex items-center"
-                              target={link.isExternal ? "_blank" : "_self"}
-                              rel={link.isExternal ? "noopener noreferrer" : ""}
-                            >
-                              {link.title}
-                              {link.isExternal && (
-                                <Globe className="h-3 w-3 ml-1" />
-                              )}
-                            </a>
-                          </li>
+                        {footerSettings.locations.slice(0, 6).map((location, index) => (
+                          <li key={index} className="text-red-100 text-sm">• {location}</li>
                         ))}
                       </ul>
-                    )}
+                    </div>
+                  )}
+
+                  {/* Quick Links Preview */}
+                  <div className="space-y-3">
+                    <h4 className="text-lg font-semibold">QUICK LINKS</h4>
+                    <ul className="space-y-2">
+                      {getLinksBySection('quick_links').slice(0, 6).map((link) => (
+                        <li key={link._id} className="text-red-100 text-sm">
+                          • {link.title} {link.isExternal && '↗'}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+
+                  {/* Legal Links Preview */}
+                  <div className="space-y-3">
+                    <h4 className="text-lg font-semibold">LEGAL & SUPPORT</h4>
+                    <ul className="space-y-2">
+                      {getLinksBySection('legal').slice(0, 6).map((link) => (
+                        <li key={link._id} className="text-red-100 text-sm">
+                          • {link.title}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-red-400/30 text-center">
+                  <p className="text-red-100 text-sm">
+                    © {new Date().getFullYear()} {footerSettings.companyName}. All rights reserved.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
