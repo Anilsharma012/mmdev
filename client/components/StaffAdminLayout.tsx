@@ -249,8 +249,8 @@ export default function StaffAdminLayout({
   const filterMenuItems = (items: MenuItem[]): MenuItem[] => {
     return items.filter(item => {
       // Check if user has permission for this item
-      if (!hasPermission(item.permissions)) return false;
-      
+      if (!hasMenuPermission(item.permissions)) return false;
+
       // If item has children, filter them too
       if (item.children) {
         const filteredChildren = filterMenuItems(item.children);
@@ -258,7 +258,7 @@ export default function StaffAdminLayout({
         if (filteredChildren.length === 0) return false;
         item.children = filteredChildren;
       }
-      
+
       return true;
     });
   };
