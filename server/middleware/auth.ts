@@ -41,14 +41,18 @@ export const requireAdmin: RequestHandler = (req, res, next) => {
   const userType = (req as any).userType;
   const role = (req as any).role;
 
+  console.log("🔐 Admin middleware check:", { userType, role, userId: (req as any).userId });
+
   // Allow admin userType or staff userType with any role
   if (userType !== "admin" && userType !== "staff") {
+    console.log("❌ Access denied - not admin or staff");
     return res.status(403).json({
       success: false,
       error: "Admin access required",
     });
   }
 
+  console.log("✅ Admin access granted");
   next();
 };
 
