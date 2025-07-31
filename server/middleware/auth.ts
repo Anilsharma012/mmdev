@@ -39,8 +39,10 @@ export const authenticateToken: RequestHandler = (req, res, next) => {
 
 export const requireAdmin: RequestHandler = (req, res, next) => {
   const userType = (req as any).userType;
+  const role = (req as any).role;
 
-  if (userType !== "admin") {
+  // Allow admin userType or staff userType with any role
+  if (userType !== "admin" && userType !== "staff") {
     return res.status(403).json({
       success: false,
       error: "Admin access required",
