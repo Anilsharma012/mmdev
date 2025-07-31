@@ -97,6 +97,12 @@ export default function NotificationManagement() {
     fetchNotifications();
   }, []);
 
+  useEffect(() => {
+    if (audience === 'specific') {
+      fetchUsers();
+    }
+  }, [audience, userType, userSearch]);
+
   const fetchNotifications = async () => {
     if (!token) return;
 
