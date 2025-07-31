@@ -132,6 +132,16 @@ export default function Admin() {
       return;
     }
 
+    // Check if we can reach the server first
+    try {
+      await fetch("/api/ping");
+    } catch (error) {
+      console.error("Server unreachable:", error);
+      setApiErrors(["Server unreachable - check your connection"]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setError("");
     setApiErrors([]);
