@@ -29,6 +29,8 @@ import AdminLogin from "./pages/AdminLogin";
 import CategoryProperties from "./pages/CategoryProperties";
 import PropertyDetail from "./pages/PropertyDetail";
 import ContentPage from "./pages/ContentPage";
+import StaffLogin from "./pages/StaffLogin";
+import StaffDashboard from "./pages/StaffDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
