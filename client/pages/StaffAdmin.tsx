@@ -3,6 +3,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import StaffAdminLayout from "../components/StaffAdminLayout";
 import { canAccessSection } from "../utils/permissions";
+import { Shield } from "lucide-react";
 
 // Import all admin components
 import AdminDashboardSummary from "../components/admin/AdminDashboardSummary";
