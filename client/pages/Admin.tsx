@@ -278,6 +278,30 @@ export default function Admin() {
           </Button>
         </div>
       )}
+      {apiErrors.length > 0 && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center space-x-2 mb-2">
+            <AlertTriangle className="h-5 w-5 text-yellow-500" />
+            <p className="text-yellow-700 font-medium">Some services are unavailable</p>
+          </div>
+          <ul className="text-sm text-yellow-600 ml-7">
+            {apiErrors.map((err, index) => (
+              <li key={index}>• {err}</li>
+            ))}
+          </ul>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setApiErrors([]);
+              fetchAdminData();
+            }}
+            className="mt-2"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
       {loading ? (
         <div className="text-center py-8">
           <div className="animate-spin w-8 h-8 border-2 border-[#C70000] border-t-transparent rounded-full mx-auto mb-4"></div>
