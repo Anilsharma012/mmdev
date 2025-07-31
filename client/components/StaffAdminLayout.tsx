@@ -61,17 +61,7 @@ const fullMenuItems: MenuItem[] = [
     icon: LayoutDashboard,
     permissions: ["dashboard.view"],
   },
-  {
-    id: "pages",
-    label: "Page Management",
-    icon: FileText,
-    permissions: ["content.manage"],
-    children: [
-      { id: "content-management", label: "Create New Page", icon: Plus, permissions: ["content.create"] },
-      { id: "static-pages", label: "All Pages", icon: FileText, permissions: ["content.view"] },
-      { id: "pages", label: "Manage Pages", icon: Edit, permissions: ["content.manage"] },
-    ],
-  },
+
   {
     id: "advertisements",
     label: "Advertisement Management",
