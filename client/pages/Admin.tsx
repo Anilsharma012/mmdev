@@ -267,6 +267,44 @@ export default function Admin() {
 
   const renderDashboard = () => (
     <div className="space-y-6">
+      {/* Status Header */}
+      <div className="bg-white border rounded-lg p-4 flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+          <div className="flex items-center space-x-2">
+            <div className={`w-3 h-3 rounded-full ${offlineMode || apiErrors.length > 0 ? 'bg-yellow-500' : 'bg-green-500'}`}></div>
+            <span className="text-sm text-gray-600">
+              {offlineMode ? 'Offline Mode' : apiErrors.length > 0 ? 'Limited Connectivity' : 'Online'}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          {offlineMode && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setOfflineMode(false);
+                setApiErrors([]);
+                fetchAdminData();
+              }}
+            >
+              <RefreshCw className="h-4 w-4 mr-1" />
+              Reconnect
+            </Button>
+          )}
+          {!offlineMode && apiErrors.length === 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setOfflineMode(true)}
+            >
+              Offline Mode
+            </Button>
+          )}
+        </div>
+      </div>
+
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
           <div className="flex items-center space-x-2">
