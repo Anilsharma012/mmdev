@@ -107,41 +107,49 @@ export default function StaffDashboard() {
   };
 
   const getQuickActions = (role: string) => {
+    const baseActions = [
+      { icon: Settings, label: "Admin Panel", path: "/staff-admin" },
+    ];
+
     switch (role) {
       case "super_admin":
         return [
-          { icon: Users, label: "Manage Users", path: "/admin/users" },
-          { icon: Settings, label: "System Settings", path: "/admin/settings" },
-          { icon: BarChart3, label: "Analytics", path: "/admin/analytics" },
-          { icon: Shield, label: "Permissions", path: "/admin/permissions" },
+          ...baseActions,
+          { icon: Users, label: "Manage Users", path: "/staff-admin" },
+          { icon: Settings, label: "System Settings", path: "/staff-admin" },
+          { icon: BarChart3, label: "Analytics", path: "/staff-admin" },
+          { icon: Shield, label: "Permissions", path: "/staff-admin" },
         ];
       case "content_manager":
         return [
-          { icon: FileText, label: "Manage Content", path: "/admin/content" },
-          { icon: Edit, label: "Create Page", path: "/admin/content/create" },
-          { icon: FileText, label: "Manage Blog", path: "/admin/blog" },
-          { icon: MessageSquare, label: "FAQs", path: "/admin/faqs" },
+          ...baseActions,
+          { icon: FileText, label: "Manage Content", path: "/staff-admin" },
+          { icon: Edit, label: "Create Page", path: "/staff-admin" },
+          { icon: FileText, label: "Manage Blog", path: "/staff-admin" },
+          { icon: MessageSquare, label: "FAQs", path: "/staff-admin" },
         ];
       case "sales_manager":
         return [
-          { icon: Users, label: "Manage Leads", path: "/admin/leads" },
-          { icon: Package, label: "Properties", path: "/admin/properties" },
-          { icon: BarChart3, label: "Sales Analytics", path: "/admin/sales-analytics" },
-          { icon: CreditCard, label: "Transactions", path: "/admin/transactions" },
+          ...baseActions,
+          { icon: Users, label: "Manage Leads", path: "/staff-admin" },
+          { icon: Package, label: "Properties", path: "/staff-admin" },
+          { icon: BarChart3, label: "Sales Analytics", path: "/staff-admin" },
+          { icon: CreditCard, label: "Transactions", path: "/staff-admin" },
         ];
       case "support_executive":
         return [
-          { icon: MessageSquare, label: "User Queries", path: "/admin/support" },
-          { icon: Users, label: "User Management", path: "/admin/users" },
-          { icon: AlertCircle, label: "Reports", path: "/admin/reports" },
-          { icon: MessageSquare, label: "Live Chat", path: "/admin/chat" },
+          ...baseActions,
+          { icon: MessageSquare, label: "User Queries", path: "/staff-admin" },
+          { icon: Users, label: "User Management", path: "/staff-admin" },
+          { icon: AlertCircle, label: "Reports", path: "/staff-admin" },
+          { icon: MessageSquare, label: "Live Chat", path: "/staff-admin" },
         ];
       default:
         return [
-          { icon: FileText, label: "View Content", path: "/admin/content" },
-          { icon: Users, label: "View Users", path: "/admin/users" },
-          { icon: BarChart3, label: "View Analytics", path: "/admin/analytics" },
-          { icon: Settings, label: "Settings", path: "/admin/settings" },
+          ...baseActions,
+          { icon: FileText, label: "View Content", path: "/staff-admin" },
+          { icon: Users, label: "View Users", path: "/staff-admin" },
+          { icon: BarChart3, label: "View Analytics", path: "/staff-admin" },
         ];
     }
   };
