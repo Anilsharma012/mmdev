@@ -99,6 +99,7 @@ export default function Admin() {
   const [error, setError] = useState<string>("");
   const [apiErrors, setApiErrors] = useState<string[]>([]);
   const [offlineMode, setOfflineMode] = useState(false);
+  const [skipDataLoading, setSkipDataLoading] = useState(false);
 
   useEffect(() => {
     // Wait for auth to load
