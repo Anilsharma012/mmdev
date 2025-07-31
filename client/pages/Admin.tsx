@@ -164,14 +164,36 @@ export default function Admin() {
       return;
     }
 
-    // Fetch admin data only if not in skip mode
-    if (!skipDataLoading) {
-      fetchAdminData();
-    } else {
-      setLoading(false);
-      setOfflineMode(true);
-    }
-  }, [isAuthenticated, user, token, authLoading]);
+    // Quick connectivity test
+    const testConnectivity = async () => {
+      try {
+        // Try a simple fetch with a very short timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
+
+        await fetch('/api/admin/stats', {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        // If we get here, connectivity is working
+        if (!skipDataLoading) {
+          fetchAdminData();
+        } else {
+          setLoading(false);
+          setOfflineMode(true);
+        }
+      } catch (error) {
+        console.log("Connectivity test failed, enabling force offline mode");
+        setForceOfflineMode(true);
+        loadMockData();
+      }
+    };
+
+    testConnectivity();
+  }, [isAuthenticated, user, token, authLoading, forceOfflineMode, skipDataLoading]);
 
   const fetchAdminData = async () => {
     if (!token) {
