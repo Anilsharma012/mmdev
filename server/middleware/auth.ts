@@ -64,3 +64,48 @@ export const requireSellerOrAgent: RequestHandler = (req, res, next) => {
 
   next();
 };
+
+// Role-based permission checking
+export const requirePermission = (permission: string): RequestHandler => {
+  return (req, res, next) => {
+    const userType = (req as any).userType;
+    const role = (req as any).role;
+
+    // Admin always has all permissions
+    if (userType === "admin") {
+      return next();
+    }
+
+    // Staff members need to have specific permissions based on their role
+    if (userType === "staff") {
+      const rolePermissions: Record<string, string[]> = {
+        super_admin: ["*"], // Super admin has all permissions
+        content_manager: [
+          "content.view", "content.create", "content.manage", "blog.manage", "blog.view"
+        ],
+        sales_manager: [
+          "users.view", "sellers.manage", "sellers.verify", "sellers.view",
+          "payments.view", "packages.manage", "ads.view", "analytics.view"
+        ],
+        support_executive: [
+          "users.view", "support.view", "reports.view", "content.view"
+        ],
+        admin: [
+          "content.view", "users.view", "ads.view", "analytics.view"
+        ]
+      };
+
+      const userPermissions = rolePermissions[role] || [];
+
+      // Check if user has the required permission or super admin access
+      if (userPermissions.includes("*") || userPermissions.includes(permission)) {
+        return next();
+      }
+    }
+
+    return res.status(403).json({
+      success: false,
+      error: `Permission required: ${permission}`,
+    });
+  };
+};
