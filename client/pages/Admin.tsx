@@ -86,11 +86,17 @@ import {
 export default function Admin() {
   const { user, token, isAuthenticated, loading: authLoading } = useAuth();
   const [activeSection, setActiveSection] = useState("dashboard");
-  const [stats, setStats] = useState<any>({});
+  const [stats, setStats] = useState<any>({
+    totalUsers: 0,
+    totalProperties: 0,
+    activeProperties: 0,
+    usersByType: []
+  });
   const [users, setUsers] = useState<any[]>([]);
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
+  const [apiErrors, setApiErrors] = useState<string[]>([]);
 
   useEffect(() => {
     // Wait for auth to load
