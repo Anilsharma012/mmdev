@@ -87,9 +87,9 @@ export default function Footer() {
         }
       }
 
-      // Fetch custom footer links (if we implement the API)
+      // Fetch custom footer links
       try {
-        const linksResponse = await fetch("/api/admin/footer-links");
+        const linksResponse = await fetch("/api/footer/links");
         if (linksResponse.ok) {
           const linksData = await linksResponse.json();
           if (linksData.success) {
@@ -101,9 +101,9 @@ export default function Footer() {
         console.log("Footer links API not available, using default links");
       }
 
-      // Fetch footer settings (if we implement the API)
+      // Fetch footer settings
       try {
-        const settingsResponse = await fetch("/api/admin/footer-settings");
+        const settingsResponse = await fetch("/api/footer/settings");
         if (settingsResponse.ok) {
           const settingsData = await settingsResponse.json();
           if (settingsData.success) {
