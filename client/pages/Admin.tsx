@@ -125,8 +125,13 @@ export default function Admin() {
     }
 
     console.log("Admin user authenticated, fetching data");
-    // Fetch admin data
-    fetchAdminData();
+    // Fetch admin data only if not in skip mode
+    if (!skipDataLoading) {
+      fetchAdminData();
+    } else {
+      setLoading(false);
+      setOfflineMode(true);
+    }
   }, [isAuthenticated, user, token, authLoading]);
 
   const fetchAdminData = async () => {
