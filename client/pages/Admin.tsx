@@ -354,7 +354,7 @@ export default function Admin() {
           <div className="animate-spin w-8 h-8 border-2 border-[#C70000] border-t-transparent rounded-full mx-auto mb-4"></div>
           <p className="text-gray-600">Loading dashboard...</p>
         </div>
-      ) : apiErrors.length > 2 ? (
+      ) : offlineMode || apiErrors.length > 2 ? (
         <div className="text-center py-12">
           <AlertTriangle className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Admin Dashboard - Safe Mode</h2>
