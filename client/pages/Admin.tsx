@@ -185,6 +185,7 @@ export default function Admin() {
           setUsers(usersData.data.users);
         } else {
           console.error("Users fetch failed:", usersData.error);
+          errors.push("Users API failed");
         }
       } else {
         console.error(
@@ -192,9 +193,11 @@ export default function Admin() {
           usersResponse.status,
           usersResponse.statusText,
         );
+        errors.push(`Users API error: ${usersResponse.status}`);
       }
     } catch (error) {
       console.error("Error fetching users:", error);
+      errors.push("Users API unreachable");
     }
 
     // Fetch properties with individual error handling
@@ -211,6 +214,7 @@ export default function Admin() {
           setProperties(propertiesData.data.properties);
         } else {
           console.error("Properties fetch failed:", propertiesData.error);
+          errors.push("Properties API failed");
         }
       } else {
         console.error(
@@ -218,11 +222,14 @@ export default function Admin() {
           propertiesResponse.status,
           propertiesResponse.statusText,
         );
+        errors.push(`Properties API error: ${propertiesResponse.status}`);
       }
     } catch (error) {
       console.error("Error fetching properties:", error);
+      errors.push("Properties API unreachable");
     }
 
+    setApiErrors(errors);
     setLoading(false);
   };
 
