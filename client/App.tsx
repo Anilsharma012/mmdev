@@ -70,6 +70,8 @@ const App = () => (
               <Route path="/agent-dashboard" element={<AgentDashboard />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/staff/login" element={<StaffLogin />} />
+              <Route path="/staff-dashboard" element={<StaffDashboard />} />
               {/* Content Pages */}
               <Route path="/about-us" element={<ContentPage />} />
               <Route path="/privacy-policy" element={<ContentPage />} />
