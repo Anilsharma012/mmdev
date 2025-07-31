@@ -368,7 +368,7 @@ export default function PaymentTransactions() {
                       variant="outline"
                       className={getTypeColor(transaction.type)}
                     >
-                      {transaction.type.replace("_", " ")}
+                      {transaction.type ? transaction.type.replace("_", " ") : "Unknown"}
                     </Badge>
                   </TableCell>
                   <TableCell>
