@@ -155,7 +155,15 @@ export default function Admin() {
       return;
     }
 
-    console.log("Admin user authenticated, fetching data");
+    console.log("Admin user authenticated, checking data loading mode");
+
+    // Check if force offline mode is enabled
+    if (forceOfflineMode) {
+      console.log("Force offline mode enabled, loading mock data");
+      loadMockData();
+      return;
+    }
+
     // Fetch admin data only if not in skip mode
     if (!skipDataLoading) {
       fetchAdminData();
