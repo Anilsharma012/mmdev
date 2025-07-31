@@ -126,15 +126,15 @@ export default function Admin() {
       return;
     }
 
-    try {
-      setLoading(true);
-      setError("");
-      console.log(
-        "Fetching admin data with token:",
-        token.substring(0, 20) + "...",
-      );
+    setLoading(true);
+    setError("");
+    console.log(
+      "Fetching admin data with token:",
+      token.substring(0, 20) + "...",
+    );
 
-      // Fetch stats
+    // Fetch stats with individual error handling
+    try {
       console.log("Fetching admin stats...");
       const statsResponse = await fetch("/api/admin/stats", {
         headers: { Authorization: `Bearer ${token}` },
@@ -155,8 +155,12 @@ export default function Admin() {
           statsResponse.statusText,
         );
       }
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+    }
 
-      // Fetch users
+    // Fetch users with individual error handling
+    try {
       console.log("Fetching admin users...");
       const usersResponse = await fetch("/api/admin/users?limit=10", {
         headers: { Authorization: `Bearer ${token}` },
@@ -177,8 +181,12 @@ export default function Admin() {
           usersResponse.statusText,
         );
       }
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
 
-      // Fetch properties
+    // Fetch properties with individual error handling
+    try {
       console.log("Fetching admin properties...");
       const propertiesResponse = await fetch("/api/admin/properties?limit=10", {
         headers: { Authorization: `Bearer ${token}` },
@@ -200,11 +208,10 @@ export default function Admin() {
         );
       }
     } catch (error) {
-      console.error("Error fetching admin data:", error);
-      setError("Failed to load admin data. Please try refreshing the page.");
-    } finally {
-      setLoading(false);
+      console.error("Error fetching properties:", error);
     }
+
+    setLoading(false);
   };
 
   // Show loading while auth is being determined
