@@ -220,6 +220,18 @@ import {
   clearAllTransactions,
 } from "./routes/sample-transactions";
 
+// Footer management routes
+import {
+  getAllFooterLinks,
+  getActiveFooterLinks,
+  createFooterLink,
+  updateFooterLink,
+  deleteFooterLink,
+  getFooterSettings,
+  updateFooterSettings,
+  initializeFooterData,
+} from "./routes/footer";
+
 export function createServer() {
   const app = express();
 
@@ -246,7 +258,7 @@ export function createServer() {
       console.log("✅ MongoDB Atlas connected successfully");
     })
     .catch((error) => {
-      console.error("❌ MongoDB connection failed:", error);
+      console.error("�� MongoDB connection failed:", error);
       console.log("Server will continue with limited functionality");
     });
 
