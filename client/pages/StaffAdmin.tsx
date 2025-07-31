@@ -215,7 +215,9 @@ export default function StaffAdmin() {
         return <SystemUpdate />;
       case "auth-debug":
         return <AuthDebug />;
-      
+      case "role-debug":
+        return <RoleDebug />;
+
       default:
         return <AdminDashboardSummary />;
     }
