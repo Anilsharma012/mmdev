@@ -240,13 +240,10 @@ export default function StaffAdminLayout({
   const [expandedSections, setExpandedSections] = useState<string[]>(["dashboard"]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Get user's permissions based on role
-  const userPermissions = rolePermissions[user?.role || "admin"] || rolePermissions.admin;
-
   // Filter menu items based on permissions
-  const hasPermission = (requiredPermissions?: string[]) => {
+  const hasMenuPermission = (requiredPermissions?: string[]) => {
     if (!requiredPermissions || requiredPermissions.length === 0) return true;
-    return requiredPermissions.some(permission => userPermissions.includes(permission));
+    return hasAnyPermission(user?.role || "admin", requiredPermissions);
   };
 
   const filterMenuItems = (items: MenuItem[]): MenuItem[] => {
