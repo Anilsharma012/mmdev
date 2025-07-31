@@ -368,7 +368,7 @@ export default function StaffManagement() {
     return (
       <Badge className={className}>
         <Icon className="h-3 w-3 mr-1" />
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown'}
       </Badge>
     );
   };
@@ -542,7 +542,7 @@ export default function StaffManagement() {
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-[#C70000] rounded-full flex items-center justify-center">
                           <span className="text-sm font-medium text-white">
-                            {member.name.charAt(0)}
+                            {member.name ? member.name.charAt(0) : 'U'}
                           </span>
                         </div>
                         <div>
