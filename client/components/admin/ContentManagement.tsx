@@ -141,11 +141,18 @@ export default function ContentManagement() {
           fetchPages();
           resetForm();
           setShowCreateDialog(false);
+          setSuccessMessage(
+            formData.status === "published"
+              ? "Page created and published successfully! It's now visible on the website and footer."
+              : "Page created as draft. Publish it to make it visible on the website footer."
+          );
+          setTimeout(() => setSuccessMessage(""), 5000);
         } else {
           setError(data.error || "Failed to create page");
         }
       } else {
-        setError("Failed to create page");
+        const errorData = await response.json();
+        setError(errorData.error || "Failed to create page");
       }
     } catch (error) {
       console.error("Error creating page:", error);
