@@ -134,6 +134,9 @@ export default function Admin() {
 
     setLoading(true);
     setError("");
+    setApiErrors([]);
+    const errors: string[] = [];
+
     console.log(
       "Fetching admin data with token:",
       token.substring(0, 20) + "...",
@@ -153,6 +156,7 @@ export default function Admin() {
           setStats(statsData.data);
         } else {
           console.error("Stats fetch failed:", statsData.error);
+          errors.push("Stats API failed");
         }
       } else {
         console.error(
@@ -160,9 +164,11 @@ export default function Admin() {
           statsResponse.status,
           statsResponse.statusText,
         );
+        errors.push(`Stats API error: ${statsResponse.status}`);
       }
     } catch (error) {
       console.error("Error fetching stats:", error);
+      errors.push("Stats API unreachable");
     }
 
     // Fetch users with individual error handling
