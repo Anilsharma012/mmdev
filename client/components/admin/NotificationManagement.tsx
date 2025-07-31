@@ -361,6 +361,7 @@ export default function NotificationManagement() {
                       <SelectItem value="buyers">Buyers Only</SelectItem>
                       <SelectItem value="sellers">Sellers Only</SelectItem>
                       <SelectItem value="agents">Agents Only</SelectItem>
+                      <SelectItem value="specific">Specific Users</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
