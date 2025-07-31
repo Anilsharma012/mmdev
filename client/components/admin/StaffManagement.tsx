@@ -236,6 +236,11 @@ export default function StaffManagement() {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
+          // Show generated credentials if available
+          if (data.data.loginCredentials) {
+            setGeneratedCredentials(data.data.loginCredentials);
+            setSuccess(data.message || "Staff member created successfully!");
+          }
           fetchStaff();
           resetForm();
           setShowCreateDialog(false);
