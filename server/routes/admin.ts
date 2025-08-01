@@ -1071,6 +1071,8 @@ export const createTestProperty: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
 
+    console.log("🏗️ Creating test property...");
+
     const testProperty = {
       title: "Test Property for Approval - " + new Date().toLocaleString(),
       description: "This is a test property created to test the approval system",
@@ -1080,6 +1082,9 @@ export const createTestProperty: RequestHandler = async (req, res) => {
       subCategory: "2bhk",
       location: {
         sector: "Sector 14",
+        area: "Sector 14",
+        city: "Rohtak",
+        state: "Haryana",
         address: "Sector 14, Rohtak, Haryana",
         coordinates: { lat: 28.8955, lng: 76.6066 }
       },
@@ -1112,13 +1117,36 @@ export const createTestProperty: RequestHandler = async (req, res) => {
     };
 
     const result = await db.collection("properties").insertOne(testProperty);
+    console.log("✅ Test property created with ID:", result.insertedId);
+
+    // Also create a few more test properties for testing
+    const moreTestProperties = [
+      {
+        ...testProperty,
+        title: "Second Test Property - Pending Approval",
+        price: 3500000,
+        subCategory: "3bhk",
+        approvalStatus: "pending"
+      },
+      {
+        ...testProperty,
+        title: "Third Test Property - Already Approved",
+        price: 4500000,
+        subCategory: "4bhk",
+        approvalStatus: "approved",
+        approvedAt: new Date()
+      }
+    ];
+
+    const moreResults = await db.collection("properties").insertMany(moreTestProperties);
+    console.log("✅ Additional test properties created:", moreResults.insertedIds);
 
     res.json({
       success: true,
       data: {
-        message: "Test property created successfully",
-        propertyId: result.insertedId,
-        property: testProperty
+        message: `${moreTestProperties.length + 1} test properties created successfully`,
+        propertyIds: [result.insertedId, ...Object.values(moreResults.insertedIds)],
+        mainProperty: { ...testProperty, _id: result.insertedId }
       }
     });
   } catch (error) {
