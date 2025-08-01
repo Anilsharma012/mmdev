@@ -890,10 +890,50 @@ export default function FooterManagement() {
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-red-400/30 text-center">
-                  <p className="text-red-100 text-sm">
-                    © {new Date().getFullYear()} {footerSettings.companyName}. All rights reserved.
-                  </p>
+                {/* Social Media and Contact Preview */}
+                <div className="mt-6 pt-4 border-t border-red-400/30 space-y-4">
+                  {/* Social Media Links */}
+                  {(footerSettings.socialLinks.facebook || footerSettings.socialLinks.twitter ||
+                    footerSettings.socialLinks.instagram || footerSettings.socialLinks.youtube) && (
+                    <div className="text-center">
+                      <h4 className="text-sm font-semibold mb-2">Follow Us</h4>
+                      <div className="flex justify-center space-x-4">
+                        {footerSettings.socialLinks.facebook && (
+                          <span className="text-red-100 text-xs">📘 Facebook</span>
+                        )}
+                        {footerSettings.socialLinks.twitter && (
+                          <span className="text-red-100 text-xs">🐦 Twitter</span>
+                        )}
+                        {footerSettings.socialLinks.instagram && (
+                          <span className="text-red-100 text-xs">📷 Instagram</span>
+                        )}
+                        {footerSettings.socialLinks.youtube && (
+                          <span className="text-red-100 text-xs">📺 YouTube</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Contact Info */}
+                  {(footerSettings.contactInfo.phone || footerSettings.contactInfo.email) && (
+                    <div className="text-center">
+                      <h4 className="text-sm font-semibold mb-2">Contact Us</h4>
+                      <div className="flex justify-center space-x-4 text-xs text-red-100">
+                        {footerSettings.contactInfo.phone && (
+                          <span>📞 {footerSettings.contactInfo.phone}</span>
+                        )}
+                        {footerSettings.contactInfo.email && (
+                          <span>✉️ {footerSettings.contactInfo.email}</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="text-center">
+                    <p className="text-red-100 text-sm">
+                      © {new Date().getFullYear()} {footerSettings.companyName}. All rights reserved.
+                    </p>
+                  </div>
                 </div>
               </div>
             </CardContent>
