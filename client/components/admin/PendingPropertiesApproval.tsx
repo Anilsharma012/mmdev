@@ -42,7 +42,7 @@ const PendingPropertiesApproval = () => {
         setError("Authentication required");
         return;
       }
-      const response = await api.get("/admin/properties/pending", token);
+      const response = await api.get("admin/properties/pending", token);
       if (response.data.success) {
         setProperties(response.data.data);
       }
