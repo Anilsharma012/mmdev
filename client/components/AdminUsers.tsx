@@ -507,6 +507,104 @@ export default function AdminUsers({ token }: AdminUsersProps) {
           </Button>
         </div>
       )}
+
+      {/* Error Display */}
+      {error && (
+        <div className="fixed top-4 right-4 bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg z-50">
+          <div className="flex items-center space-x-2">
+            <AlertTriangle className="h-5 w-5 text-red-500" />
+            <p className="text-red-700">{error}</p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setError('')}
+              className="text-red-500 hover:text-red-700"
+            >
+              ×
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {confirmDeleteUser && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Delete User</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmDeleteUser(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                ×
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <AlertTriangle className="h-5 w-5 text-red-500" />
+                  <p className="text-red-700 font-medium">Warning: This action cannot be undone!</p>
+                </div>
+                <p className="text-red-600 text-sm mt-2">
+                  Deleting this user will also remove all their properties and associated data.
+                </p>
+              </div>
+
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <p className="font-medium text-gray-900">User to be deleted:</p>
+                <div className="mt-2 flex items-start space-x-3">
+                  <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                    <User className="h-5 w-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold">{confirmDeleteUser.name}</p>
+                    <p className="text-sm text-gray-500">{confirmDeleteUser.email}</p>
+                    <p className="text-sm text-gray-500">{confirmDeleteUser.phone}</p>
+                    <div className="flex items-center space-x-2 mt-1">
+                      <Badge className={getUserTypeColor(confirmDeleteUser.userType)}>
+                        {confirmDeleteUser.userType}
+                      </Badge>
+                      <Badge className={getStatusColor(confirmDeleteUser.status || "active")}>
+                        {confirmDeleteUser.status || "active"}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex space-x-3 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmDeleteUser(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => handleDeleteUser(confirmDeleteUser._id)}
+                  disabled={deletingUserId === confirmDeleteUser._id}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  {deletingUserId === confirmDeleteUser._id ? (
+                    <>
+                      <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete User
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
