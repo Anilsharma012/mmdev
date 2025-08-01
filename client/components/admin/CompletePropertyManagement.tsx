@@ -741,14 +741,14 @@ export default function CompletePropertyManagement() {
                           <Button
                             size="sm"
                             className="bg-green-600 hover:bg-green-700"
-                            onClick={() => updateApprovalStatus(property._id, "approved")}
+                            onClick={() => updateApprovalStatus(property._id || property.id, "approved")}
                           >
                             <Check className="h-4 w-4" />
                           </Button>
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => updateApprovalStatus(property._id, "rejected")}
+                            onClick={() => updateApprovalStatus(property._id || property.id, "rejected")}
                           >
                             <X className="h-4 w-4" />
                           </Button>
