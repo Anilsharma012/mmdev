@@ -146,31 +146,42 @@ export const apiRequest = async (
       { url, ok: response.ok }
     );
 
-    // Read response body safely - only read once
+    // Handle response body reading with proper error handling
     let responseData;
+
     try {
-      // Check if response has a body and can be read
-      if (response.body && !response.bodyUsed) {
+      // Use response.json() directly instead of text() + JSON.parse()
+      if (response.headers.get('content-type')?.includes('application/json')) {
+        responseData = await response.json();
+        console.log('📄 JSON response:', responseData);
+      } else {
+        // For non-JSON responses, try to read as text
         const responseText = await response.text();
-        console.log('📄 Raw response:', responseText);
+        console.log('📄 Text response:', responseText);
 
         if (responseText && responseText.trim()) {
           try {
             responseData = JSON.parse(responseText);
           } catch (jsonError) {
-            console.error('❌ JSON parsing error:', jsonError);
             responseData = { error: 'Invalid JSON format', raw: responseText };
           }
         } else {
-          responseData = {};
+          responseData = { message: 'Empty response' };
         }
-      } else {
-        console.warn('⚠️ Response body is not available or already used');
-        responseData = { error: 'Response body not available' };
       }
     } catch (readError) {
       console.error('❌ Response reading failed:', readError);
-      responseData = { error: 'Failed to read response', details: readError.message };
+
+      // Create a fallback response based on status
+      if (response.ok) {
+        responseData = { success: true, message: 'Operation completed successfully' };
+      } else {
+        responseData = {
+          success: false,
+          error: `HTTP ${response.status}: ${response.statusText}`,
+          details: readError.message
+        };
+      }
     }
 
     // Return structured response
@@ -181,7 +192,7 @@ export const apiRequest = async (
     };
   } catch (error: any) {
     clearTimeout(timeoutId);
-    console.error(`❌ API request failed:`, {
+    console.error(`�� API request failed:`, {
       url,
       error: error.message,
       name: error.name,
