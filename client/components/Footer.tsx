@@ -449,7 +449,7 @@ export default function Footer() {
           {/* Admin Info (visible to admins) */}
           <div className="mt-4 text-center">
             <p className="text-xs text-red-200/70">
-              Footer content managed dynamically • Last updated: {new Date().toLocaleDateString()}
+              Footer content managed dynamically • Last updated: {lastUpdated ? new Date(lastUpdated).toLocaleString() : new Date().toLocaleDateString()}
             </p>
           </div>
         </div>
