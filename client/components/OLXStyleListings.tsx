@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, MapPin, Clock } from "lucide-react";
+import { Heart, MapPin, Clock, MessageCircle } from "lucide-react";
 import PropertyLoadingSkeleton from "./PropertyLoadingSkeleton";
 
 interface Property {
