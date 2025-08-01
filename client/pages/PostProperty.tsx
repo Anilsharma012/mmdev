@@ -1015,28 +1015,49 @@ export default function PostProperty() {
           )}
         </div>
 
-        {/* Navigation Buttons */}
+        {/* Navigation Buttons - Enhanced for better visibility */}
         {currentStep < 6 && (
-          <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 mt-6 -mx-4 mb-0">
-            <div className="flex justify-between items-center max-w-full">
-              <Button
-                onClick={handlePrevStep}
-                disabled={currentStep === 1}
-                variant="outline"
-                className="px-6 py-3 text-base min-w-[100px]"
-              >
-                Previous
-              </Button>
-              <div className="text-sm text-gray-500 hidden sm:block">
-                Step {currentStep} of {stepTitles.length}
+          <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 mt-6 z-50 shadow-lg">
+            <div className="max-w-7xl mx-auto">
+              <div className="flex justify-between items-center w-full">
+                <Button
+                  onClick={handlePrevStep}
+                  disabled={currentStep === 1}
+                  variant="outline"
+                  className="px-6 py-3 text-base min-w-[100px] border-2 hover:bg-gray-50 flex items-center"
+                >
+                  <ChevronLeft className="h-4 w-4 mr-2" />
+                  Previous
+                </Button>
+
+                {/* Enhanced Step indicator - visible on all screens */}
+                <div className="flex flex-col items-center">
+                  <div className="text-sm text-gray-600 font-medium mb-1">
+                    Step {currentStep} of {stepTitles.length}
+                  </div>
+                  <div className="flex space-x-1">
+                    {stepTitles.map((_, index) => (
+                      <div
+                        key={index}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          index + 1 <= currentStep
+                            ? 'bg-[#C70000]'
+                            : 'bg-gray-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleNextStep}
+                  disabled={!validateStep(currentStep)}
+                  className="bg-[#C70000] hover:bg-[#A60000] text-white px-6 py-3 text-base min-w-[100px] flex items-center"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4 ml-2" />
+                </Button>
               </div>
-              <Button
-                onClick={handleNextStep}
-                disabled={!validateStep(currentStep)}
-                className="bg-[#C70000] hover:bg-[#A60000] text-white px-6 py-3 text-base min-w-[100px]"
-              >
-                Next
-              </Button>
             </div>
           </div>
         )}
