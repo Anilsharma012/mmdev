@@ -32,6 +32,10 @@ export const createSampleTransactions: RequestHandler = async (req, res) => {
         paymentMethod: "upi",
         transactionId: `TXN${Date.now()}001`,
         description: "Package purchase - Basic listing upgrade",
+        paymentDetails: {
+          upiId: "testuser@paytm",
+          transactionId: `UPI${Date.now()}001`
+        },
         createdAt: new Date(),
         updatedAt: new Date(),
       },
