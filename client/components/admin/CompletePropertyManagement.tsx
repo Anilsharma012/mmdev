@@ -196,14 +196,22 @@ export default function CompletePropertyManagement() {
       
       const formDataObj = new FormData();
       
-      // Add all form fields
+      // Add all form fields with safe undefined handling
       Object.keys(formData).forEach(key => {
+        const value = formData[key];
+
+        // Skip undefined or null values
+        if (value === undefined || value === null) {
+          return;
+        }
+
         if (key === 'location' || key === 'contactInfo' || key === 'specifications') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else if (key === 'amenities') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else {
-          formDataObj.append(key, formData[key].toString());
+          // Convert to string safely
+          formDataObj.append(key, String(value));
         }
       });
 
@@ -248,14 +256,22 @@ export default function CompletePropertyManagement() {
       
       const formDataObj = new FormData();
       
-      // Add all form fields
+      // Add all form fields with safe undefined handling
       Object.keys(formData).forEach(key => {
+        const value = formData[key];
+
+        // Skip undefined or null values
+        if (value === undefined || value === null) {
+          return;
+        }
+
         if (key === 'location' || key === 'contactInfo' || key === 'specifications') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else if (key === 'amenities') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else {
-          formDataObj.append(key, formData[key].toString());
+          // Convert to string safely
+          formDataObj.append(key, String(value));
         }
       });
 
