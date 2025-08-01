@@ -417,7 +417,7 @@ export function createServer() {
 
   // Admin property approval routes
   app.get("/api/admin/properties/pending", authenticateToken, requireAdmin, getPendingProperties);
-  app.put("/api/admin/properties/:id/approval", authenticateToken, requireAdmin, updatePropertyApproval);
+  app.put("/api/admin/properties/:propertyId/approval", authenticateToken, requireAdmin, updatePropertyApproval);
 
   // Category routes
   app.get("/api/categories", getCategories);
