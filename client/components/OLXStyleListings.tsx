@@ -320,7 +320,7 @@ export default function OLXStyleListings() {
                   </span>
                 </div>
                 
-                <div className="flex items-center justify-between text-xs text-gray-400">
+                <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
                   <div className="flex items-center">
                     <Clock className="h-3 w-3 mr-1" />
                     <span>{getTimeAgo(property.createdAt)}</span>
@@ -329,6 +329,25 @@ export default function OLXStyleListings() {
                     {property.propertyType}
                   </span>
                 </div>
+
+                {/* Chat Button */}
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    // Handle chat functionality
+                    const token = localStorage.getItem('token');
+                    if (token) {
+                      window.location.href = `/chat?propertyId=${property._id}&sellerId=${property.ownerId || property.contactInfo?.name}`;
+                    } else {
+                      window.location.href = `/login?redirect=/property/${property._id}`;
+                    }
+                  }}
+                  className="w-full bg-[#C70000] hover:bg-[#A60000] text-white text-xs py-2 px-3 rounded-md flex items-center justify-center space-x-1 transition-colors"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                  <span>Chat</span>
+                </button>
               </div>
             </div>
           ))}
