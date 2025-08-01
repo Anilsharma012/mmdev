@@ -57,15 +57,19 @@ export const createSampleTransactions: RequestHandler = async (req, res) => {
       {
         userId: users[2]._id.toString(),
         userName: users[2].name || "Sample User 3",
-        userEmail: users[2].email || "user3@example.com", 
+        userEmail: users[2].email || "user3@example.com",
         packageId: packages[0]._id.toString(),
         packageName: packages[0].name || "Standard Package",
         amount: 750,
         type: "listing_fee",
         status: "failed",
-        paymentMethod: "netbanking",
+        paymentMethod: "bank_transfer",
         transactionId: `TXN${Date.now()}003`,
-        description: "Property listing fee payment",
+        description: "Property listing fee payment via bank transfer",
+        paymentDetails: {
+          bankAccount: "9876543210123456",
+          transactionId: `BANK${Date.now()}003`
+        },
         createdAt: new Date(Date.now() - 172800000), // 2 days ago
         updatedAt: new Date(Date.now() - 172800000),
       },
