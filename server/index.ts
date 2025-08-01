@@ -58,6 +58,7 @@ import {
   getUserAnalytics,
   updatePropertyPromotion,
   updatePropertyApproval,
+  createTestProperty,
 } from "./routes/admin";
 
 // Chat routes
