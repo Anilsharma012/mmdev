@@ -155,11 +155,10 @@ export default function AdminUsers({ token }: AdminUsersProps) {
   };
 
   const handleDeleteUser = async (userId: string) => {
-    if (!confirm("Are you sure you want to delete this user?")) {
-      return;
-    }
+    if (!token) return;
 
     try {
+      setDeletingUserId(userId);
       const response = await fetch(`/api/admin/users/${userId}`, {
         method: "DELETE",
         headers: {
@@ -172,13 +171,15 @@ export default function AdminUsers({ token }: AdminUsersProps) {
       if (data.success) {
         fetchUsers();
         fetchUserStats();
-        alert("User deleted successfully!");
+        setConfirmDeleteUser(null);
       } else {
-        alert(data.error || "Failed to delete user");
+        setError(data.error || "Failed to delete user");
       }
     } catch (error) {
       console.error("Error deleting user:", error);
-      alert("Failed to delete user");
+      setError("Failed to delete user");
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
