@@ -59,6 +59,7 @@ import {
   updatePropertyPromotion,
   updatePropertyApproval,
   createTestProperty,
+  debugProperties,
 } from "./routes/admin";
 
 // Chat routes
