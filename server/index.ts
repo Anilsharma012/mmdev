@@ -268,6 +268,7 @@ import {
   updateFooterSettings,
   initializeFooterData,
 } from "./routes/footer";
+import { testFooterData } from "./routes/footerTest";
 
 export function createServer() {
   const app = express();
