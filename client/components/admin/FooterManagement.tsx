@@ -291,6 +291,8 @@ export default function FooterManagement() {
           setSuccess("Footer link deleted successfully!");
           setTimeout(() => setSuccess(""), 3000);
           fetchFooterData();
+          window.dispatchEvent(new CustomEvent('footerRefresh'));
+          console.log("🔄 Footer refresh event dispatched after link delete");
         } else {
           setError(data.error || "Failed to delete link");
         }
