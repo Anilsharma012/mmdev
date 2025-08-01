@@ -233,7 +233,9 @@ export const getAllTransactions: RequestHandler = async (req, res) => {
             userName: { $arrayElemAt: ["$user.name", 0] },
             userEmail: { $arrayElemAt: ["$user.email", 0] },
             packageName: { $arrayElemAt: ["$package.name", 0] },
-            propertyTitle: { $arrayElemAt: ["$property.title", 0] }
+            propertyTitle: { $arrayElemAt: ["$property.title", 0] },
+            // Ensure paymentDetails is preserved in the response
+            paymentDetails: { $ifNull: ["$paymentDetails", {}] }
           }
         },
         { $sort: { createdAt: -1 } },
