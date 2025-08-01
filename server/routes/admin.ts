@@ -370,6 +370,15 @@ export const getAllProperties: RequestHandler = async (req, res) => {
 
     const total = await db.collection("properties").countDocuments(filter);
 
+    console.log(`📊 Found ${properties.length} properties out of ${total} total`);
+    if (properties.length > 0) {
+      console.log(`📊 First property:`, {
+        _id: properties[0]._id,
+        title: properties[0].title,
+        approvalStatus: properties[0].approvalStatus
+      });
+    }
+
     const response: ApiResponse<{
       properties: any[];
       pagination: {
