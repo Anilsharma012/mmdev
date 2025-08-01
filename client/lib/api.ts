@@ -149,17 +149,24 @@ export const apiRequest = async (
     // Read response body once here
     let responseData;
     try {
-      const responseText = await response.text();
+      // Clone the response before reading to avoid "body stream already read" error
+      const responseClone = response.clone();
+      const responseText = await responseClone.text();
       console.log('📄 Raw response:', responseText);
 
-      if (responseText) {
-        responseData = JSON.parse(responseText);
+      if (responseText.trim()) {
+        try {
+          responseData = JSON.parse(responseText);
+        } catch (jsonError) {
+          console.error('❌ JSON parsing error:', jsonError);
+          responseData = { error: 'Invalid JSON format', raw: responseText };
+        }
       } else {
         responseData = {};
       }
-    } catch (parseError) {
-      console.error('❌ JSON parsing failed:', parseError);
-      responseData = { error: 'Invalid response format' };
+    } catch (readError) {
+      console.error('❌ Response reading failed:', readError);
+      responseData = { error: 'Failed to read response' };
     }
 
     // Return structured response
