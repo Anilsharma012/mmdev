@@ -190,8 +190,8 @@ export default function FooterManagement() {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setSuccess("Footer settings saved successfully!");
-          setTimeout(() => setSuccess(""), 3000);
+          setSuccess("Footer settings saved and updated across all website pages!");
+          setTimeout(() => setSuccess(""), 4000);
 
           // Trigger footer refresh on all pages
           window.dispatchEvent(new CustomEvent('footerRefresh'));
