@@ -530,6 +530,7 @@ export function createServer() {
   app.post("/api/admin/initialize", initializeAdmin);
   app.post("/api/admin/test-property", authenticateToken, requireAdmin, createTestProperty);
   app.post("/api/create-test-properties", createTestProperty); // Temporary endpoint without auth for testing
+  app.post("/api/seed-db", seedDatabase); // Temporary endpoint to seed database
 
   // Package routes
   app.get("/api/packages", getAdPackages);
