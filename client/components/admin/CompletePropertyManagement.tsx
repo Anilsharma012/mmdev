@@ -335,9 +335,11 @@ export default function CompletePropertyManagement() {
 
     console.log(`🔄 Updating approval status for property: ${propertyId} -> ${status}`);
     console.log(`🔍 Property object:`, properties.find(p => p._id === propertyId));
+    console.log(`🔗 API endpoint will be: admin/properties/${propertyId}/approval`);
 
     try {
       const { api } = await import('../../lib/api');
+      console.log(`📤 Sending PUT request to: admin/properties/${propertyId}/approval`);
       const response = await api.put(`admin/properties/${propertyId}/approval`,
         { approvalStatus: status },
         token
