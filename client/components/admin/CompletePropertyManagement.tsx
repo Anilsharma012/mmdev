@@ -173,6 +173,8 @@ export default function CompletePropertyManagement() {
       const { api } = await import('../../lib/api');
       const response = await api.get(`admin/properties?${params}`, token);
       if (response.data.success) {
+        console.log("📊 Properties fetched:", response.data.data.properties);
+        console.log("📊 First property structure:", response.data.data.properties[0]);
         setProperties(response.data.data.properties);
         setPagination(response.data.data.pagination);
       } else {
