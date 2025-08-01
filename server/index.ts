@@ -237,6 +237,16 @@ import {
   getSellerStats,
 } from "./routes/seller";
 
+// Chatbot routes
+import {
+  sendChatbotMessage,
+  getAdminChatConversations,
+  getAdminChatMessages,
+  sendAdminMessage,
+  deleteChatConversation,
+  getChatStatistics,
+} from "./routes/chatbot";
+
 // Sample data routes (for testing)
 import {
   createSampleTransactions,
