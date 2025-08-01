@@ -334,6 +334,7 @@ export default function CompletePropertyManagement() {
     }
 
     console.log(`🔄 Updating approval status for property: ${propertyId} -> ${status}`);
+    console.log(`🔍 Property object:`, properties.find(p => p._id === propertyId));
 
     try {
       const { api } = await import('../../lib/api');
