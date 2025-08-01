@@ -59,6 +59,9 @@ export default function AdminUsers({ token }: AdminUsersProps) {
     agents: 0,
     admins: 0,
   });
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState<User | null>(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchUsers();
