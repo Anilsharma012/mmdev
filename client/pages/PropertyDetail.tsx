@@ -128,12 +128,36 @@ export default function PropertyDetail() {
   };
 
   const handleStartChat = () => {
-    // This would open a chat interface or navigate to chat page
-    // For now, we'll use WhatsApp as fallback
-    if (property?.contactInfo.whatsappNumber) {
-      handleWhatsApp(property.contactInfo.whatsappNumber);
-    } else {
-      handleWhatsApp(property.contactInfo.phone);
+    // Try to navigate to chat page first
+    try {
+      // Check if user is logged in
+      const token = localStorage.getItem('token');
+      if (token) {
+        // Navigate to chat page with property context
+        navigate('/chat', {
+          state: {
+            propertyId: property?._id,
+            sellerId: property?.ownerId,
+            propertyTitle: property?.title
+          }
+        });
+      } else {
+        // If not logged in, redirect to login first
+        navigate('/login', {
+          state: {
+            redirectTo: `/property/${id}`,
+            message: 'Please login to start chat'
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error starting chat:', error);
+      // Fallback to WhatsApp
+      if (property?.contactInfo.whatsappNumber) {
+        handleWhatsApp(property.contactInfo.whatsappNumber);
+      } else {
+        handleWhatsApp(property.contactInfo.phone);
+      }
     }
   };
 
