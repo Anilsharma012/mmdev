@@ -85,6 +85,10 @@ export const createSampleTransactions: RequestHandler = async (req, res) => {
         paymentMethod: "upi",
         transactionId: `TXN${Date.now()}004`,
         description: "Refund for cancelled premium upgrade",
+        paymentDetails: {
+          upiId: "anotheruser@gpay",
+          transactionId: `UPI${Date.now()}004`
+        },
         createdAt: new Date(Date.now() - 259200000), // 3 days ago
         updatedAt: new Date(Date.now() - 259200000),
       },
