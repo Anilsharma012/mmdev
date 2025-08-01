@@ -340,6 +340,35 @@ export default function FooterManagement() {
     }
   };
 
+  const testFooterConnection = async () => {
+    try {
+      setSaving(true);
+      setError("");
+
+      const response = await fetch("/api/footer/test");
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          const stats = data.data.stats;
+          setSuccess(
+            `✅ Connection successful! Found ${stats.totalLinks} links (${stats.activeLinks} active), ` +
+            `settings ${stats.hasSettings ? 'configured' : 'missing'}, last updated: ${new Date(stats.lastUpdated).toLocaleString()}`
+          );
+          setTimeout(() => setSuccess(""), 5000);
+        } else {
+          setError(data.error || "Test failed");
+        }
+      } else {
+        setError(`Test failed: ${response.status} ${response.statusText}`);
+      }
+    } catch (error) {
+      console.error("Error testing footer connection:", error);
+      setError("Failed to test footer connection");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const getLinksBySection = (sectionId: string) => {
     return footerLinks
       .filter(link => link.section === sectionId)
