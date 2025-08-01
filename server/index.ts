@@ -863,6 +863,7 @@ export function createServer() {
   app.put("/api/admin/footer-settings", authenticateToken, requireAdmin, updateFooterSettings);
 
   app.post("/api/footer/initialize", initializeFooterData);
+  app.get("/api/footer/test", testFooterData);
 
   return app;
 }
