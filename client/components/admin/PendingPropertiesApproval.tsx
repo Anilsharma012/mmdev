@@ -76,7 +76,7 @@ const PendingPropertiesApproval = () => {
         setError("Authentication required");
         return;
       }
-      const response = await api.put(`/admin/properties/${propertyId}/approval`, payload, token);
+      const response = await api.put(`admin/properties/${propertyId}/approval`, payload, token);
 
       if (response.data.success) {
         setSuccess(`Property ${approvalStatus} successfully`);
