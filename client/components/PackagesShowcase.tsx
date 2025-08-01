@@ -46,19 +46,10 @@ export default function PackagesShowcase() {
       setLoading(true);
       setError(null);
 
-      const response = await fetch("/api/packages?activeOnly=true", {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache'
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
+      // Import api dynamically to avoid circular dependencies
+      const { api } = await import('../lib/api');
+      const response = await api.get("packages?activeOnly=true");
+      const data = response.data;
 
       if (data.success && Array.isArray(data.data)) {
         // Limit to 3 for showcase
