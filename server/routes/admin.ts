@@ -1066,6 +1066,70 @@ export const updatePropertyPromotion: RequestHandler = async (req, res) => {
   }
 };
 
+// Create test property with pending approval
+export const createTestProperty: RequestHandler = async (req, res) => {
+  try {
+    const db = getDatabase();
+
+    const testProperty = {
+      title: "Test Property for Approval - " + new Date().toLocaleString(),
+      description: "This is a test property created to test the approval system",
+      price: 2500000,
+      priceType: "sale",
+      propertyType: "residential",
+      subCategory: "2bhk",
+      location: {
+        sector: "Sector 14",
+        address: "Sector 14, Rohtak, Haryana",
+        coordinates: { lat: 28.8955, lng: 76.6066 }
+      },
+      specifications: {
+        bedrooms: 2,
+        bathrooms: 2,
+        area: 1200,
+        facing: "North",
+        floor: 3,
+        totalFloors: 5,
+        parking: true,
+        furnished: "semi-furnished"
+      },
+      images: ["/placeholder.svg"],
+      amenities: ["Power Backup", "Lift", "Security", "Parking"],
+      ownerId: "687546eb215b93d0cdf0f552", // Admin user ID
+      ownerType: "admin",
+      contactInfo: {
+        name: "Admin Test",
+        phone: "9876543210",
+        email: "admin@rohtakolx.com"
+      },
+      status: "active",
+      featured: false,
+      views: 0,
+      approvalStatus: "pending",
+      approvedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    const result = await db.collection("properties").insertOne(testProperty);
+
+    res.json({
+      success: true,
+      data: {
+        message: "Test property created successfully",
+        propertyId: result.insertedId,
+        property: testProperty
+      }
+    });
+  } catch (error) {
+    console.error("Error creating test property:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to create test property"
+    });
+  }
+};
+
 // Update property approval status
 export const updatePropertyApproval: RequestHandler = async (req, res) => {
   try {
