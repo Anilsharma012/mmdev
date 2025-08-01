@@ -54,6 +54,8 @@ export default function UserManagement() {
   const [error, setError] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUserType, setSelectedUserType] = useState("all");
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState<User | null>(null);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 20,
@@ -130,9 +132,10 @@ export default function UserManagement() {
   };
 
   const deleteUser = async (userId: string) => {
-    if (!token || !confirm("Are you sure you want to delete this user?")) return;
+    if (!token) return;
 
     try {
+      setDeletingUserId(userId);
       const response = await fetch(`/api/admin/users/${userId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
@@ -140,6 +143,7 @@ export default function UserManagement() {
 
       if (response.ok) {
         setUsers(users.filter(user => user._id !== userId));
+        setConfirmDeleteUser(null);
       } else {
         const data = await response.json();
         setError(data.error || "Failed to delete user");
@@ -147,6 +151,8 @@ export default function UserManagement() {
     } catch (error) {
       console.error("Error deleting user:", error);
       setError("Failed to delete user");
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
@@ -357,7 +363,7 @@ export default function UserManagement() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => deleteUser(user._id)}
+                        onClick={() => setConfirmDeleteUser(user)}
                         className="text-red-600 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
