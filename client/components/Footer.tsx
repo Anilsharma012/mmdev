@@ -79,7 +79,18 @@ export default function Footer() {
       fetchFooterData();
     }, 5 * 60 * 1000); // 5 minutes
 
-    return () => clearInterval(interval);
+    // Listen for custom refresh events from admin panel
+    const handleFooterRefresh = () => {
+      console.log("🔄 Footer refresh triggered by admin");
+      fetchFooterData();
+    };
+
+    window.addEventListener('footerRefresh', handleFooterRefresh);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('footerRefresh', handleFooterRefresh);
+    };
   }, []);
 
   const fetchFooterData = async () => {
