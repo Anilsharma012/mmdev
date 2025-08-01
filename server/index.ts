@@ -528,6 +528,24 @@ export function createServer() {
   app.post("/api/create-test-properties", createTestProperty); // Temporary endpoint without auth for testing
   app.post("/api/seed-db", seedDatabase); // Temporary endpoint to seed database
   app.get("/api/debug-properties", debugProperties); // Debug endpoint to check properties
+  app.put("/api/test-property-approval/:propertyId", async (req, res) => {
+    try {
+      console.log("🧪 TEST: Property approval request received:");
+      console.log("📋 URL path:", req.path);
+      console.log("📋 Route params:", req.params);
+      console.log("📋 Property ID:", req.params.propertyId);
+      console.log("📋 Request body:", req.body);
+
+      res.json({
+        success: true,
+        receivedPropertyId: req.params.propertyId,
+        receivedBody: req.body,
+        message: "Test endpoint working"
+      });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }); // Test endpoint for property approval
 
   // Package routes
   app.get("/api/packages", getAdPackages);
