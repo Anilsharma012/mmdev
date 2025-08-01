@@ -61,8 +61,9 @@ export default function OLXStyleCategories() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch("/api/categories");
-      const data = await response.json();
+      const { api } = await import('../lib/api');
+      const response = await api.get("categories");
+      const data = response.data;
 
       if (data.success && data.data.length > 0) {
         setCategories(data.data.slice(0, 10));
