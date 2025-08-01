@@ -321,7 +321,17 @@ export default function CompletePropertyManagement() {
   };
 
   const updateApprovalStatus = async (propertyId: string, status: "approved" | "rejected") => {
-    if (!token) return;
+    if (!token) {
+      setError("Authentication required");
+      return;
+    }
+
+    if (!propertyId) {
+      setError("Property ID is required");
+      return;
+    }
+
+    console.log(`🔄 Updating approval status for property: ${propertyId} -> ${status}`);
 
     try {
       const { api } = await import('../../lib/api');
@@ -330,10 +340,26 @@ export default function CompletePropertyManagement() {
         token
       );
 
+      console.log(`✅ Approval status updated successfully`);
+
+      // Update the local state immediately for better UX
+      setProperties(prevProperties =>
+        prevProperties.map(prop =>
+          prop._id === propertyId
+            ? { ...prop, approvalStatus: status }
+            : prop
+        )
+      );
+
+      // Clear any previous errors
+      setError("");
+
+      // Refresh the full data from server
       fetchProperties();
     } catch (error: any) {
       console.error("Error updating approval status:", error);
-      setError(error.message || "Failed to update approval status");
+      const errorMessage = error.message || "Failed to update approval status";
+      setError(`Failed to ${status} property: ${errorMessage}`);
     }
   };
 
