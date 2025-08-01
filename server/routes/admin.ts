@@ -1075,6 +1075,44 @@ export const updatePropertyPromotion: RequestHandler = async (req, res) => {
   }
 };
 
+// Debug endpoint to check database properties
+export const debugProperties: RequestHandler = async (req, res) => {
+  try {
+    const db = getDatabase();
+
+    console.log("🔍 Debugging database properties...");
+
+    const totalProperties = await db.collection("properties").countDocuments();
+    const properties = await db.collection("properties").find({}).limit(5).toArray();
+
+    console.log(`📊 Total properties in database: ${totalProperties}`);
+    console.log(`📊 Sample properties:`, properties.map(p => ({
+      _id: p._id,
+      title: p.title,
+      approvalStatus: p.approvalStatus
+    })));
+
+    res.json({
+      success: true,
+      data: {
+        totalProperties,
+        sampleProperties: properties.map(p => ({
+          _id: p._id,
+          title: p.title,
+          approvalStatus: p.approvalStatus,
+          hasAllFields: !!(p._id && p.title && p.approvalStatus)
+        }))
+      }
+    });
+  } catch (error) {
+    console.error("Error debugging properties:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to debug properties"
+    });
+  }
+};
+
 // Create test property with pending approval
 export const createTestProperty: RequestHandler = async (req, res) => {
   try {
