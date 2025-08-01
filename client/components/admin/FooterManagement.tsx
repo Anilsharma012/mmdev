@@ -192,6 +192,10 @@ export default function FooterManagement() {
         if (data.success) {
           setSuccess("Footer settings saved successfully!");
           setTimeout(() => setSuccess(""), 3000);
+
+          // Trigger footer refresh on all pages
+          window.dispatchEvent(new CustomEvent('footerRefresh'));
+          console.log("🔄 Footer refresh event dispatched");
         } else {
           setError(data.error || "Failed to save settings");
         }
