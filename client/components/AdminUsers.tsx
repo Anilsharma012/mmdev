@@ -449,7 +449,7 @@ export default function AdminUsers({ token }: AdminUsersProps) {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleDeleteUser(user._id)}
+                  onClick={() => setConfirmDeleteUser(user)}
                   className="text-red-600 border-red-600"
                 >
                   <Trash2 className="h-4 w-4 mr-1" />
