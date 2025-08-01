@@ -40,8 +40,10 @@ export default function PackageSelection({
   const fetchPackages = async () => {
     try {
       setLoading(true);
-      const response = await fetch("/api/packages?activeOnly=true");
-      const data = await response.json();
+      // Import api dynamically to avoid circular dependencies
+      const { api } = await import('../lib/api');
+      const response = await api.get("packages?activeOnly=true");
+      const data = response.data;
 
       if (data.success) {
         setPackages(data.data);
@@ -124,8 +126,9 @@ export default function PackageSelection({
             <Button
               onClick={async () => {
                 try {
-                  const response = await fetch("/api/packages/initialize", { method: "POST" });
-                  const data = await response.json();
+                  const { api } = await import('../lib/api');
+                  const response = await api.post("packages/initialize");
+                  const data = response.data;
                   console.log("Initialize result:", data);
                   if (data.success) {
                     fetchPackages();
