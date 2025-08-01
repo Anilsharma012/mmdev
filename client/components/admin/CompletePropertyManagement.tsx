@@ -170,20 +170,13 @@ export default function CompletePropertyManagement() {
       if (selectedApproval !== "all") params.append("approvalStatus", selectedApproval);
       if (searchTerm) params.append("search", searchTerm);
 
-      const response = await fetch(`/api/admin/properties?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          setProperties(data.data.properties);
-          setPagination(data.data.pagination);
-        } else {
-          setError(data.error || "Failed to fetch properties");
-        }
+      const { api } = await import('../../lib/api');
+      const response = await api.get(`admin/properties?${params}`, token);
+      if (response.data.success) {
+        setProperties(response.data.data.properties);
+        setPagination(response.data.data.pagination);
       } else {
-        setError(`Failed to fetch properties: ${response.status} ${response.statusText}`);
+        setError(response.data.error || "Failed to fetch properties");
       }
     } catch (error) {
       console.error("Error fetching properties:", error);
