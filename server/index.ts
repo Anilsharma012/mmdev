@@ -817,6 +817,14 @@ export function createServer() {
   app.post("/api/seller/purchase-package", authenticateToken, purchasePackage);
   app.get("/api/seller/stats", authenticateToken, getSellerStats);
 
+  // Chatbot routes
+  app.post("/api/chatbot", sendChatbotMessage);
+  app.get("/api/admin/chat/conversations", authenticateToken, requireAdmin, getAdminChatConversations);
+  app.get("/api/admin/chat/conversations/:conversationId/messages", authenticateToken, requireAdmin, getAdminChatMessages);
+  app.post("/api/admin/chat/conversations/:conversationId/messages", authenticateToken, requireAdmin, sendAdminMessage);
+  app.delete("/api/admin/chat/conversations/:conversationId", authenticateToken, requireAdmin, deleteChatConversation);
+  app.get("/api/admin/chat/stats", authenticateToken, requireAdmin, getChatStatistics);
+
   // Sample data routes (for testing)
   app.post("/api/admin/sample-transactions", authenticateToken, requireAdmin, createSampleTransactions);
   app.delete("/api/admin/clear-transactions", authenticateToken, requireAdmin, clearAllTransactions);
