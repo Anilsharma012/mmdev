@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
+import { createServer } from "http";
 import { connectToDatabase, getDatabase } from "./db/mongodb";
 import { authenticateToken, requireAdmin } from "./middleware/auth";
+import { ChatWebSocketServer } from "./websocket";
 
 // Property routes
 import {
