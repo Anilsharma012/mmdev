@@ -538,6 +538,33 @@ export default function CompletePropertyManagement() {
             Debug DB
           </Button>
           <Button
+            onClick={async () => {
+              try {
+                if (properties.length > 0) {
+                  const testPropertyId = properties[0]._id || properties[0].id;
+                  console.log("🧪 Testing approval with property ID:", testPropertyId);
+
+                  const response = await fetch(`/api/test-property-approval/${testPropertyId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approvalStatus: 'approved' })
+                  });
+                  const data = await response.json();
+                  console.log("🧪 Test response:", data);
+                  alert(`Test result: ${JSON.stringify(data)}`);
+                } else {
+                  alert("No properties available for testing");
+                }
+              } catch (error) {
+                console.error("Error testing:", error);
+              }
+            }}
+            variant="outline"
+            className="bg-orange-500 text-white hover:bg-orange-600"
+          >
+            Test Approval
+          </Button>
+          <Button
             onClick={() => setShowCreateDialog(true)}
             className="bg-[#C70000] hover:bg-[#A60000]"
           >
