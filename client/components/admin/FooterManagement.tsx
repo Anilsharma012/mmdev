@@ -389,6 +389,13 @@ export default function FooterManagement() {
         <div>
           <h3 className="text-2xl font-bold text-gray-900">Dynamic Footer Management</h3>
           <p className="text-gray-600">Manage footer content, links, and settings for your website</p>
+          <div className="flex items-center space-x-2 mt-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-sm text-green-600 font-medium">Live Updates Enabled</span>
+            <span className="text-xs text-gray-500">
+              Changes reflect immediately across all pages
+            </span>
+          </div>
         </div>
         <div className="flex space-x-2">
           <Button
