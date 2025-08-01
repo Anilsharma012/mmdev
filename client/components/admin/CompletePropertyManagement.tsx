@@ -494,13 +494,46 @@ export default function CompletePropertyManagement() {
           <h3 className="text-2xl font-bold text-gray-900">Complete Property Management</h3>
           <p className="text-gray-600">Full CRUD operations for all property listings with promotion controls</p>
         </div>
-        <Button 
-          onClick={() => setShowCreateDialog(true)}
-          className="bg-[#C70000] hover:bg-[#A60000]"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Add Property
-        </Button>
+        <div className="flex space-x-2">
+          <Button
+            onClick={async () => {
+              try {
+                const response = await fetch('/api/create-test-properties', { method: 'POST' });
+                const data = await response.json();
+                console.log("Test properties created:", data);
+                fetchProperties();
+              } catch (error) {
+                console.error("Error creating test properties:", error);
+              }
+            }}
+            variant="outline"
+            className="bg-blue-500 text-white hover:bg-blue-600"
+          >
+            Create Test Properties
+          </Button>
+          <Button
+            onClick={async () => {
+              try {
+                const response = await fetch('/api/debug-properties');
+                const data = await response.json();
+                console.log("Database debug:", data);
+                alert(`Total properties: ${data.data.totalProperties}`);
+              } catch (error) {
+                console.error("Error debugging:", error);
+              }
+            }}
+            variant="outline"
+          >
+            Debug DB
+          </Button>
+          <Button
+            onClick={() => setShowCreateDialog(true)}
+            className="bg-[#C70000] hover:bg-[#A60000]"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Property
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
