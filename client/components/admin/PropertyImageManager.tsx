@@ -97,23 +97,12 @@ export default function PropertyImageManager() {
 
       const updatedImages = [...property.images, imageUrl];
 
-      const response = await fetch(`/api/admin/properties/${propertyId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ images: updatedImages }),
-      });
-
-      if (response.ok) {
-        setProperties(properties.map(p => 
-          p._id === propertyId ? { ...p, images: updatedImages } : p
-        ));
-        setNewImageUrl("");
-      } else {
-        setError("Failed to add image");
-      }
+      const { api } = await import('../../lib/api');
+      await api.put(`admin/properties/${propertyId}`, { images: updatedImages }, token);
+      setProperties(properties.map(p =>
+        p._id === propertyId ? { ...p, images: updatedImages } : p
+      ));
+      setNewImageUrl("");
     } catch (error) {
       console.error("Error adding image:", error);
       setError("Failed to add image");
@@ -129,22 +118,11 @@ export default function PropertyImageManager() {
 
       const updatedImages = property.images.filter((_, index) => index !== imageIndex);
 
-      const response = await fetch(`/api/admin/properties/${propertyId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ images: updatedImages }),
-      });
-
-      if (response.ok) {
-        setProperties(properties.map(p => 
-          p._id === propertyId ? { ...p, images: updatedImages } : p
-        ));
-      } else {
-        setError("Failed to remove image");
-      }
+      const { api } = await import('../../lib/api');
+      await api.put(`admin/properties/${propertyId}`, { images: updatedImages }, token);
+      setProperties(properties.map(p =>
+        p._id === propertyId ? { ...p, images: updatedImages } : p
+      ));
     } catch (error) {
       console.error("Error removing image:", error);
       setError("Failed to remove image");
