@@ -24,6 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
+import ChatBot from "../components/ChatBot";
 
 interface Property {
   _id: string;
