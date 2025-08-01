@@ -344,24 +344,16 @@ export default function CompletePropertyManagement() {
     if (!token) return;
 
     try {
-      const response = await fetch(`/api/admin/properties/${propertyId}/approval`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ approvalStatus: status }),
-      });
+      const { api } = await import('../../lib/api');
+      const response = await api.put(`admin/properties/${propertyId}/approval`,
+        { approvalStatus: status },
+        token
+      );
 
-      if (response.ok) {
-        fetchProperties();
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to update approval status");
-      }
-    } catch (error) {
+      fetchProperties();
+    } catch (error: any) {
       console.error("Error updating approval status:", error);
-      setError("Failed to update approval status");
+      setError(error.message || "Failed to update approval status");
     }
   };
 
