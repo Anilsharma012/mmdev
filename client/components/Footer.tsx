@@ -69,9 +69,17 @@ export default function Footer() {
     locations: ["Kolkata", "Mumbai", "Chennai", "Pune", "Delhi", "Bangalore"]
   });
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<string>('');
 
   useEffect(() => {
     fetchFooterData();
+
+    // Auto-refresh footer data every 5 minutes to pick up admin changes
+    const interval = setInterval(() => {
+      fetchFooterData();
+    }, 5 * 60 * 1000); // 5 minutes
+
+    return () => clearInterval(interval);
   }, []);
 
   const fetchFooterData = async () => {
