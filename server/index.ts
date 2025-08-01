@@ -522,12 +522,7 @@ export function createServer() {
     requireAdmin,
     updatePropertyPromotion,
   );
-  app.put(
-    "/api/admin/properties/:propertyId/approval",
-    authenticateToken,
-    requireAdmin,
-    updatePropertyApproval,
-  );
+
   app.post("/api/admin/initialize", initializeAdmin);
   app.post("/api/admin/test-property", authenticateToken, requireAdmin, createTestProperty);
   app.post("/api/create-test-properties", createTestProperty); // Temporary endpoint without auth for testing
