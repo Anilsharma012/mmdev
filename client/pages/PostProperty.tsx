@@ -23,6 +23,8 @@ import {
   IndianRupee,
   Package,
   CheckCircle,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { ROHTAK_AREAS } from "@shared/types";
 
