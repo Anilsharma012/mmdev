@@ -238,6 +238,27 @@ export const getAllTransactions: RequestHandler = async (req, res) => {
             paymentDetails: { $ifNull: ["$paymentDetails", {}] }
           }
         },
+        {
+          $project: {
+            _id: 1,
+            userId: 1,
+            propertyId: 1,
+            packageId: 1,
+            amount: 1,
+            paymentMethod: 1,
+            paymentDetails: 1,
+            status: 1,
+            type: 1,
+            description: 1,
+            transactionId: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            userName: 1,
+            userEmail: 1,
+            packageName: 1,
+            propertyTitle: 1
+          }
+        },
         { $sort: { createdAt: -1 } },
         { $skip: skip },
         { $limit: limitNum },
