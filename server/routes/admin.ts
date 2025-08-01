@@ -1212,7 +1212,11 @@ export const updatePropertyApproval: RequestHandler = async (req, res) => {
     const { propertyId } = req.params;
     const { approvalStatus } = req.body;
 
-    console.log(`🔄 Updating property approval: ${propertyId} -> ${approvalStatus}`);
+    console.log(`🔄 Property approval request received:`);
+    console.log(`📋 URL path: ${req.path}`);
+    console.log(`📋 Route params:`, req.params);
+    console.log(`📋 Property ID: ${propertyId}`);
+    console.log(`📋 Approval status: ${approvalStatus}`);
 
     // Validate propertyId format
     if (!propertyId) {
