@@ -215,10 +215,14 @@ export default function CompletePropertyManagement() {
         }
       });
 
-      // Add images
-      selectedImages.forEach((image, index) => {
-        formDataObj.append(`images`, image);
-      });
+      // Add images safely
+      if (selectedImages && Array.isArray(selectedImages)) {
+        selectedImages.forEach((image, index) => {
+          if (image) {
+            formDataObj.append(`images`, image);
+          }
+        });
+      }
 
       const { createApiUrl } = await import('../../lib/api');
       const url = createApiUrl("admin/properties");
@@ -275,10 +279,14 @@ export default function CompletePropertyManagement() {
         }
       });
 
-      // Add new images
-      selectedImages.forEach((image, index) => {
-        formDataObj.append(`images`, image);
-      });
+      // Add new images safely
+      if (selectedImages && Array.isArray(selectedImages)) {
+        selectedImages.forEach((image, index) => {
+          if (image) {
+            formDataObj.append(`images`, image);
+          }
+        });
+      }
 
       const { createApiUrl } = await import('../../lib/api');
       const url = createApiUrl(`admin/properties/${selectedProperty._id}`);
