@@ -298,20 +298,12 @@ export default function CompletePropertyManagement() {
     if (!token || !confirm("Are you sure you want to delete this property? This action cannot be undone.")) return;
 
     try {
-      const response = await fetch(`/api/admin/properties/${propertyId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        setProperties(properties.filter(prop => prop._id !== propertyId));
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to delete property");
-      }
-    } catch (error) {
+      const { api } = await import('../../lib/api');
+      await api.delete(`admin/properties/${propertyId}`, token);
+      setProperties(properties.filter(prop => prop._id !== propertyId));
+    } catch (error: any) {
       console.error("Error deleting property:", error);
-      setError("Failed to delete property");
+      setError(error.message || "Failed to delete property");
     }
   };
 
