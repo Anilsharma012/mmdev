@@ -1215,6 +1215,14 @@ export const updatePropertyApproval: RequestHandler = async (req, res) => {
     console.log(`🔄 Updating property approval: ${propertyId} -> ${approvalStatus}`);
 
     // Validate propertyId format
+    if (!propertyId) {
+      console.error(`❌ Property ID is missing`);
+      return res.status(400).json({
+        success: false,
+        error: "Property ID is required",
+      });
+    }
+
     if (!ObjectId.isValid(propertyId)) {
       console.error(`❌ Invalid property ID format: ${propertyId}`);
       return res.status(400).json({
