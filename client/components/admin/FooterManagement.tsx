@@ -242,7 +242,7 @@ export default function FooterManagement() {
         if (data.success) {
           setSuccess(`Footer link ${editingLink ? 'updated' : 'created'} successfully!`);
           setTimeout(() => setSuccess(""), 3000);
-          
+
           // Reset form
           setLinkFormData({
             title: "",
@@ -254,9 +254,11 @@ export default function FooterManagement() {
           });
           setEditingLink(null);
           setIsLinkDialogOpen(false);
-          
-          // Refresh data
+
+          // Refresh data and trigger footer refresh
           fetchFooterData();
+          window.dispatchEvent(new CustomEvent('footerRefresh'));
+          console.log("🔄 Footer refresh event dispatched after link save");
         } else {
           setError(data.error || "Failed to save link");
         }
