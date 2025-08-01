@@ -210,7 +210,9 @@ export default function CompletePropertyManagement() {
         formDataObj.append(`images`, image);
       });
 
-      const response = await fetch("/api/admin/properties", {
+      const { createApiUrl } = await import('../../lib/api');
+      const url = createApiUrl("admin/properties");
+      const response = await fetch(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formDataObj,
@@ -260,7 +262,9 @@ export default function CompletePropertyManagement() {
         formDataObj.append(`images`, image);
       });
 
-      const response = await fetch(`/api/admin/properties/${selectedProperty._id}`, {
+      const { createApiUrl } = await import('../../lib/api');
+      const url = createApiUrl(`admin/properties/${selectedProperty._id}`);
+      const response = await fetch(url, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
         body: formDataObj,
