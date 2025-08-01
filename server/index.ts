@@ -528,6 +528,7 @@ export function createServer() {
     updatePropertyApproval,
   );
   app.post("/api/admin/initialize", initializeAdmin);
+  app.post("/api/admin/test-property", authenticateToken, requireAdmin, createTestProperty);
 
   // Package routes
   app.get("/api/packages", getAdPackages);
