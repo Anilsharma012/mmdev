@@ -328,8 +328,17 @@ export default function CompletePropertyManagement() {
       return;
     }
 
-    if (!propertyId) {
+    if (!propertyId || propertyId === 'undefined' || propertyId === 'null') {
+      console.error("❌ Invalid property ID:", propertyId);
       setError("Property ID is required");
+      return;
+    }
+
+    // Find the property to ensure it exists
+    const property = properties.find(p => p._id === propertyId || p.id === propertyId);
+    if (!property) {
+      console.error("❌ Property not found in local state:", propertyId);
+      setError("Property not found");
       return;
     }
 
