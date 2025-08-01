@@ -288,7 +288,7 @@ export default function FooterManagement() {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setSuccess("Footer link deleted successfully!");
+          setSuccess("Footer link deleted and removed from all website pages!");
           setTimeout(() => setSuccess(""), 3000);
           fetchFooterData();
           window.dispatchEvent(new CustomEvent('footerRefresh'));
