@@ -33,8 +33,9 @@ export default function OLXStyleListings() {
 
   const fetchProperties = async () => {
     try {
-      const response = await fetch("/api/properties?limit=20");
-      const data = await response.json();
+      const { api } = await import('../lib/api');
+      const response = await api.get("properties?limit=20");
+      const data = response.data;
 
       if (data.success && data.data.properties && data.data.properties.length > 0) {
         setProperties(data.data.properties);
