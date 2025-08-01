@@ -311,24 +311,15 @@ export default function CompletePropertyManagement() {
     if (!token) return;
 
     try {
-      const response = await fetch(`/api/admin/properties/${propertyId}/promotion`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ [field]: value }),
-      });
-
-      if (response.ok) {
-        fetchProperties();
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to update promotion");
-      }
-    } catch (error) {
+      const { api } = await import('../../lib/api');
+      await api.put(`admin/properties/${propertyId}/promotion`,
+        { [field]: value },
+        token
+      );
+      fetchProperties();
+    } catch (error: any) {
       console.error("Error updating promotion:", error);
-      setError("Failed to update promotion");
+      setError(error.message || "Failed to update promotion");
     }
   };
 
