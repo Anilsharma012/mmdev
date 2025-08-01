@@ -1073,6 +1073,44 @@ export const updatePropertyApproval: RequestHandler = async (req, res) => {
     const { propertyId } = req.params;
     const { approvalStatus } = req.body;
 
+    console.log(`🔄 Updating property approval: ${propertyId} -> ${approvalStatus}`);
+
+    // Validate propertyId format
+    if (!ObjectId.isValid(propertyId)) {
+      console.error(`❌ Invalid property ID format: ${propertyId}`);
+      return res.status(400).json({
+        success: false,
+        error: "Invalid property ID format",
+      });
+    }
+
+    // Validate approvalStatus
+    if (!["approved", "rejected", "pending"].includes(approvalStatus)) {
+      console.error(`❌ Invalid approval status: ${approvalStatus}`);
+      return res.status(400).json({
+        success: false,
+        error: "Invalid approval status",
+      });
+    }
+
+    // First check if property exists
+    const existingProperty = await db
+      .collection("properties")
+      .findOne({ _id: new ObjectId(propertyId) });
+
+    if (!existingProperty) {
+      console.error(`❌ Property not found: ${propertyId}`);
+      console.log(`🔍 Available properties in DB:`,
+        await db.collection("properties").find({}, { projection: { _id: 1, title: 1 } }).limit(5).toArray()
+      );
+      return res.status(404).json({
+        success: false,
+        error: "Property not found",
+      });
+    }
+
+    console.log(`✅ Found property: ${existingProperty.title}`);
+
     const result = await db
       .collection("properties")
       .updateOne(
@@ -1086,12 +1124,7 @@ export const updatePropertyApproval: RequestHandler = async (req, res) => {
         }
       );
 
-    if (result.matchedCount === 0) {
-      return res.status(404).json({
-        success: false,
-        error: "Property not found",
-      });
-    }
+    console.log(`✅ Property approval updated: ${result.modifiedCount} documents modified`);
 
     const response: ApiResponse<{ message: string }> = {
       success: true,
