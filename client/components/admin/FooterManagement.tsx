@@ -240,7 +240,7 @@ export default function FooterManagement() {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setSuccess(`Footer link ${editingLink ? 'updated' : 'created'} successfully!`);
+          setSuccess(`Footer link ${editingLink ? 'updated' : 'created'} and applied to all website pages!`);
           setTimeout(() => setSuccess(""), 3000);
 
           // Reset form
