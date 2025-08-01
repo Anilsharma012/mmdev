@@ -444,6 +444,22 @@ export default function PropertyDetail() {
           </div>
         </div>
       </div>
+
+      {/* ChatBot Integration */}
+      {property && (
+        <ChatBot
+          propertyId={property._id}
+          sellerId={property.userId}
+          sellerName={property.contactInfo.name}
+          propertyTitle={property.title}
+          propertyPrice={property.price}
+          propertyImage={property.images[0]}
+          propertyLocation={property.location.address}
+          position="bottom-right"
+          theme="red"
+          enableHumanHandoff={true}
+        />
+      )}
     </div>
   );
 }
