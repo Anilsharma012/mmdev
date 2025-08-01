@@ -827,7 +827,8 @@ export default function FooterManagement() {
                 <span>Live Footer Preview</span>
               </CardTitle>
               <CardDescription>
-                This is how your footer will appear on the website with current settings
+                This is how your footer will appear on the website with current settings.
+                Changes are applied automatically across all pages in real-time.
               </CardDescription>
             </CardHeader>
             <CardContent>
