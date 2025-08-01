@@ -120,11 +120,14 @@ export default function Footer() {
           const settingsData = await settingsResponse.json();
           if (settingsData.success) {
             setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
+            setLastUpdated(settingsData.data.updatedAt || new Date().toISOString());
+            console.log("✅ Footer settings loaded successfully");
           }
+        } else {
+          console.warn(`Footer settings API returned ${settingsResponse.status}`);
         }
       } catch (error) {
-        // Footer settings API might not exist yet, use defaults
-        console.log("Footer settings API not available, using defaults");
+        console.warn("Footer settings API error:", error);
       }
 
     } catch (error) {
