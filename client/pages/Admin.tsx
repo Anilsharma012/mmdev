@@ -62,7 +62,6 @@ import SystemStatus from "../components/admin/SystemStatus";
 import LoginTestSuite from "../components/LoginTestSuite";
 import SellerVerificationFields from "../components/admin/SellerVerificationFields";
 import PendingPropertiesApproval from "../components/admin/PendingPropertiesApproval";
-import StaffManagement from "../components/admin/StaffManagement";
 import FooterManagement from "../components/admin/FooterManagement";
 import {
   Table,
