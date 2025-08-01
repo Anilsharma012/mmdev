@@ -619,8 +619,14 @@ export default function CompletePropertyManagement() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {properties.map((property) => (
-                <TableRow key={property._id}>
+              {properties.map((property) => {
+                console.log(`🔍 Rendering property:`, {
+                  id: property._id,
+                  title: property.title,
+                  approvalStatus: property.approvalStatus
+                });
+                return (
+                <TableRow key={property._id || property.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-start space-x-3">
                       {property.images.length > 0 && (
@@ -751,7 +757,8 @@ export default function CompletePropertyManagement() {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
