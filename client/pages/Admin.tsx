@@ -794,7 +794,7 @@ export default function Admin() {
       case "seller-review-report":
         return <TestimonialManagement />;
       case "slider":
-        return <PropertyManagement />;
+        return <HomepageSliderManagement />;
       case "feature-section":
         return <PropertyManagement />;
       case "countries":
