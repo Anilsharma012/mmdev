@@ -96,7 +96,8 @@ export default function Footer() {
       }));
     }
 
-    // Set fallback links if none are loaded
+    // Only set fallback links if NO links are loaded from database
+    // This prevents duplicates when admin creates links
     if (footerLinks.length === 0) {
       setFooterLinks([
         {
