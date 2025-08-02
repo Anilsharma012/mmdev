@@ -30,6 +30,7 @@ interface BankTransfer {
 // Get all bank transfers (admin)
 export const getAllBankTransfers: RequestHandler = async (req, res) => {
   try {
+    console.log("🏦 Fetching bank transfers...");
     const db = getDatabase();
     const { page = "1", limit = "50", status, search } = req.query;
 
@@ -52,6 +53,8 @@ export const getAllBankTransfers: RequestHandler = async (req, res) => {
       ];
     }
 
+    console.log("🔍 Filter:", filter);
+
     const transfers = await db
       .collection("bank_transfers")
       .find(filter)
@@ -61,6 +64,8 @@ export const getAllBankTransfers: RequestHandler = async (req, res) => {
       .toArray();
 
     const total = await db.collection("bank_transfers").countDocuments(filter);
+
+    console.log(`📊 Found ${transfers.length} transfers out of ${total} total`);
 
     const response: ApiResponse<{
       transfers: BankTransfer[];
