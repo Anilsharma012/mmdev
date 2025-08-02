@@ -46,6 +46,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <NetworkStatus />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
