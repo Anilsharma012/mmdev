@@ -620,14 +620,20 @@ export default function Footer() {
                 Debug: Links: {footerLinks.length} | Pages: {footerPages.length} |
                 Company: {footerSettings.companyName || 'Not loaded'} | Social: {Object.keys(footerSettings.socialLinks || {}).length}
               </div>
+              <div>
+                Status: {navigator.onLine ? '🌐 Online' : '📴 Offline'} |
+                Page: {document.hidden ? '👁️‍🗨️ Hidden' : '👁️ Visible'} |
+                Updated: {lastUpdated ? new Date(lastUpdated).toLocaleTimeString() : 'Never'}
+              </div>
               <button
                 onClick={() => {
                   console.log("🔄 Manual footer refresh triggered");
                   fetchFooterData();
                 }}
                 className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
+                disabled={!navigator.onLine}
               >
-                Force Refresh Footer
+                {navigator.onLine ? 'Force Refresh Footer' : 'Offline - Can\'t Refresh'}
               </button>
             </div>
           </div>
