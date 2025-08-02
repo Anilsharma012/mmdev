@@ -190,6 +190,7 @@ export default function Footer() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      clearTimeout(initialFetchTimeout);
       clearInterval(interval);
       window.removeEventListener('footerRefresh', handleFooterRefresh);
       window.removeEventListener('online', handleOnline);
