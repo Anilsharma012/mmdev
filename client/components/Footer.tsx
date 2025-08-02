@@ -140,35 +140,30 @@ export default function Footer() {
   };
 
   useEffect(() => {
-    // Initialize fallback data immediately so footer shows up instantly
+    // Initialize fallback data first
     initializeFallbackData();
-    setLoading(false); // Stop loading immediately since we have fallback data
 
-    // Delay the API call to avoid blocking the initial render
-    const initialFetchTimeout = setTimeout(() => {
-      fetchFooterData(true); // Mark as delayed fetch
-    }, 2000); // Wait 2 seconds before trying API calls
+    // Then try to fetch real data
+    fetchFooterData();
 
-    // Auto-refresh footer data every 15 minutes to pick up admin changes (further reduced frequency)
+    // Auto-refresh footer data every 10 minutes to pick up admin changes (reduced frequency)
     const interval = setInterval(() => {
       // Only auto-refresh if online and document is visible
       if (navigator.onLine && !document.hidden) {
         fetchFooterData();
       }
-    }, 15 * 60 * 1000); // 15 minutes
+    }, 10 * 60 * 1000); // 10 minutes
 
     // Listen for custom refresh events from admin panel
     const handleFooterRefresh = () => {
       console.log("🔄 Footer refresh triggered by admin");
-      // Use a small delay to avoid overwhelming the system
-      setTimeout(() => fetchFooterData(), 100);
+      fetchFooterData();
     };
 
     // Listen for online/offline events
     const handleOnline = () => {
       console.log("🌐 Connection restored, refreshing footer data");
-      // Wait a bit for connection to stabilize
-      setTimeout(() => fetchFooterData(), 1000);
+      fetchFooterData();
     };
 
     const handleOffline = () => {
@@ -179,8 +174,7 @@ export default function Footer() {
     const handleVisibilityChange = () => {
       if (!document.hidden && navigator.onLine) {
         console.log("👁️ Page became visible, refreshing footer data");
-        // Small delay to avoid rapid fire calls
-        setTimeout(() => fetchFooterData(), 500);
+        fetchFooterData();
       }
     };
 
@@ -190,7 +184,6 @@ export default function Footer() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      clearTimeout(initialFetchTimeout);
       clearInterval(interval);
       window.removeEventListener('footerRefresh', handleFooterRefresh);
       window.removeEventListener('online', handleOnline);
@@ -292,7 +285,17 @@ export default function Footer() {
   // Get legal pages
   const legalPages = getPagesByType('terms').concat(getPagesByType('faq')).slice(0, 6);
 
-  // Always show the footer - no loading screen needed since we have fallback data
+  if (loading) {
+    return (
+      <footer className="bg-gradient-to-r from-[#C70000] to-red-700 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <div className="animate-pulse">Loading footer...</div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="bg-gradient-to-r from-[#C70000] to-red-700 text-white relative overflow-hidden">
@@ -555,15 +558,10 @@ export default function Footer() {
               <button
                 onClick={() => {
                   console.log("🔄 Manual footer refresh triggered");
-                  if (navigator.onLine) {
-                    fetchFooterData();
-                  } else {
-                    console.warn("📴 Cannot refresh while offline");
-                  }
+                  fetchFooterData();
                 }}
-                className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
                 disabled={!navigator.onLine}
-                title={navigator.onLine ? 'Refresh footer data from server' : 'Cannot refresh while offline'}
               >
                 {navigator.onLine ? 'Force Refresh Footer' : 'Offline - Can\'t Refresh'}
               </button>
