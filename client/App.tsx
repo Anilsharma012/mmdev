@@ -34,6 +34,7 @@ import StaffDashboard from "./pages/StaffDashboard";
 import StaffAdmin from "./pages/StaffAdmin";
 import EnhancedSellerDashboard from "./pages/EnhancedSellerDashboard";
 import NotFound from "./pages/NotFound";
+import FooterTest from "./pages/FooterTest";
 
 const queryClient = new QueryClient();
 
