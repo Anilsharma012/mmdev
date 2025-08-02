@@ -262,7 +262,7 @@ export default function Footer() {
                   <Instagram className="h-5 w-5" />
                 </a>
               )}
-              {footerSettings.socialLinks.youtube && (
+              {footerSettings.socialLinks?.youtube && (
                 <a 
                   href={footerSettings.socialLinks.youtube} 
                   target="_blank" 
