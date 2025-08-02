@@ -225,17 +225,25 @@ export default function Footer() {
       }
     };
 
-    window.addEventListener('footerRefresh', handleFooterRefresh);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    try {
+      window.addEventListener('footerRefresh', handleFooterRefresh);
+      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    } catch (listenerError) {
+      console.warn("❌ Error adding event listeners:", listenerError?.message);
+    }
 
     return () => {
-      clearInterval(interval);
-      window.removeEventListener('footerRefresh', handleFooterRefresh);
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      try {
+        clearInterval(interval);
+        window.removeEventListener('footerRefresh', handleFooterRefresh);
+        window.removeEventListener('online', handleOnline);
+        window.removeEventListener('offline', handleOffline);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      } catch (cleanupError) {
+        console.warn("❌ Error cleaning up event listeners:", cleanupError?.message);
+      }
     };
   }, []);
 
