@@ -72,7 +72,7 @@ const fullMenuItems: MenuItem[] = [
       { id: "categories", label: "Categories", icon: Layers, permissions: ["categories.manage"] },
       { id: "custom-fields", label: "Custom Fields", icon: Settings, permissions: ["ads.manage"] },
       { id: "ad-management", label: "Advertisement Management", icon: Megaphone, permissions: ["ads.manage"] },
-      { id: "ad-requested", label: "Advertisement Requested", icon: Flag, badge: "5", permissions: ["ads.approve"] },
+
       { id: "pending-approval", label: "Pending Approvals", icon: AlertTriangle, badge: "new", permissions: ["ads.approve"] },
       { id: "premium-approvals", label: "Premium Listing Approvals", icon: Crown, badge: "3", permissions: ["ads.approve"] },
       { id: "ad-tips", label: "Advertisement Tips", icon: HelpCircle, permissions: ["content.manage"] },
