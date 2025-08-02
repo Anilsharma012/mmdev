@@ -486,6 +486,15 @@ export default function ContentManagement() {
         </div>
         <div className="flex space-x-2">
           <Button
+            onClick={testApiConnection}
+            variant="outline"
+            disabled={saving}
+            className="text-purple-600 border-purple-300 hover:bg-purple-50"
+          >
+            <Check className="h-4 w-4 mr-2" />
+            Test API
+          </Button>
+          <Button
             onClick={() => setShowCreateDialog(true)}
             className="bg-[#C70000] hover:bg-[#A60000]"
           >
