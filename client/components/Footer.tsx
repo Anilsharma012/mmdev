@@ -242,7 +242,7 @@ export default function Footer() {
                   <Facebook className="h-5 w-5" />
                 </a>
               )}
-              {footerSettings.socialLinks.twitter && (
+              {footerSettings.socialLinks?.twitter && (
                 <a 
                   href={footerSettings.socialLinks.twitter} 
                   target="_blank" 
