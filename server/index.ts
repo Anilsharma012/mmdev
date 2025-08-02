@@ -551,7 +551,7 @@ export function createServer() {
   app.put("/api/test-property-approval/:propertyId", async (req, res) => {
     try {
       console.log("🧪 TEST: Property approval request received:");
-      console.log("📋 URL path:", req.path);
+      console.log("��� URL path:", req.path);
       console.log("📋 Route params:", req.params);
       console.log("📋 Property ID:", req.params.propertyId);
       console.log("📋 Request body:", req.body);
@@ -844,6 +844,17 @@ export function createServer() {
   app.post("/api/admin/notifications/send", authenticateToken, requireAdmin, sendNotification);
   app.get("/api/admin/notifications/users", authenticateToken, requireAdmin, getUsers);
   app.get("/api/admin/notifications/:notificationId", authenticateToken, requireAdmin, getNotificationById);
+
+  // Homepage slider management routes
+  app.get("/api/admin/homepage-sliders", authenticateToken, requireAdmin, getHomepageSliders);
+  app.post("/api/admin/homepage-sliders", authenticateToken, requireAdmin, createHomepageSlider);
+  app.put("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, updateHomepageSlider);
+  app.put("/api/admin/homepage-sliders/:sliderId/toggle", authenticateToken, requireAdmin, toggleSliderStatus);
+  app.delete("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, deleteHomepageSlider);
+  app.post("/api/admin/homepage-sliders/initialize", authenticateToken, requireAdmin, initializeDefaultSlider);
+
+  // Public homepage slider routes
+  app.get("/api/homepage-sliders", getActiveHomepageSliders);
 
   // Seller dashboard routes
   app.get("/api/seller/properties", authenticateToken, getSellerProperties);
