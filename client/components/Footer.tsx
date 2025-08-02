@@ -323,46 +323,10 @@ export default function Footer() {
               <h3 className="text-lg font-semibold">QUICK LINKS</h3>
             </div>
             <ul className="space-y-3">
-              {/* Default static links */}
-              <li>
-                <Link 
-                  to="/about-us" 
-                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                >
-                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                  <span>About Us</span>
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/contact-us" 
-                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                >
-                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                  <span>Contact Us</span>
-                </Link>
-              </li>
-              
-              {/* Dynamic admin-created pages */}
-              {quickLinks.map((page) => (
-                <li key={page._id}>
-                  <Link 
-                    to={page.url || `/${page.slug}`}
-                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                    target={page.isExternal ? "_blank" : "_self"}
-                    rel={page.isExternal ? "noopener noreferrer" : ""}
-                  >
-                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                    <span>{page.title}</span>
-                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
-                  </Link>
-                </li>
-              ))}
-
-              {/* Custom footer links */}
+              {/* Dynamic footer links from admin panel */}
               {getLinksBySection('quick_links').map((link) => (
                 <li key={link._id}>
-                  <Link 
+                  <Link
                     to={link.url}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
                     target={link.isExternal ? "_blank" : "_self"}
@@ -371,6 +335,22 @@ export default function Footer() {
                     <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
                     <span>{link.title}</span>
                     {link.isExternal && <ExternalLink className="h-3 w-3" />}
+                  </Link>
+                </li>
+              ))}
+
+              {/* Dynamic admin-created pages */}
+              {quickLinks.map((page) => (
+                <li key={page._id}>
+                  <Link
+                    to={page.url || `/${page.slug}`}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={page.isExternal ? "_blank" : "_self"}
+                    rel={page.isExternal ? "noopener noreferrer" : ""}
+                  >
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{page.title}</span>
+                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
                   </Link>
                 </li>
               ))}
