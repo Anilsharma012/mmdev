@@ -292,17 +292,7 @@ export default function Footer() {
   // Get legal pages
   const legalPages = getPagesByType('terms').concat(getPagesByType('faq')).slice(0, 6);
 
-  if (loading) {
-    return (
-      <footer className="bg-gradient-to-r from-[#C70000] to-red-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center">
-            <div className="animate-pulse">Loading footer...</div>
-          </div>
-        </div>
-      </footer>
-    );
-  }
+  // Always show the footer - no loading screen needed since we have fallback data
 
   return (
     <footer className="bg-gradient-to-r from-[#C70000] to-red-700 text-white relative overflow-hidden">
