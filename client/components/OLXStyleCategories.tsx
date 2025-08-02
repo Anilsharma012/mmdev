@@ -12,6 +12,7 @@ import {
   Heart,
   Plus,
 } from "lucide-react";
+import { withApiErrorBoundary } from "./ApiErrorBoundary";
 
 const categoryIcons: Record<string, any> = {
   "Cars": Car,
