@@ -125,6 +125,37 @@ export default function BankTransferManagement() {
     }
   };
 
+  const initializeTestData = async () => {
+    if (!token) return;
+
+    try {
+      setLoading(true);
+      const response = await fetch('/api/admin/bank-transfers/init-test-data', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          alert('Test data initialized successfully!');
+          await fetchBankTransfers();
+        } else {
+          alert(data.error || 'Failed to initialize test data');
+        }
+      } else {
+        alert('Failed to initialize test data');
+      }
+    } catch (error) {
+      console.error('Error initializing test data:', error);
+      alert('Failed to initialize test data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const updateTransferStatus = async (transferId: string, status: "verified" | "rejected", remarks: string = "") => {
     if (!token) return;
 
