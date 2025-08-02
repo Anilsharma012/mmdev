@@ -192,152 +192,82 @@ export default function Footer() {
     };
   }, []);
 
-  const fetchFooterData = async () => {
-    let fetchAttempts = 0;
-    const maxRetries = 2;
-    const retryDelay = 1000; // 1 second
+  const fetchFooterData = async (isDelayed = false) => {
+    // If this is a delayed fetch and we already have data, skip it
+    if (isDelayed && footerLinks.length > 0 && footerSettings.companyName) {
+      console.log("📋 Skipping delayed fetch - data already loaded");
+      return;
+    }
 
-    const attemptFetch = async (): Promise<void> => {
-      try {
-        setLoading(true);
-        console.log(`🔄 Starting footer data fetch... (attempt ${fetchAttempts + 1})`);
+    try {
+      setLoading(true);
+      console.log("🔄 Starting safe footer data fetch...");
 
-        // Check if we're online
-        if (!navigator.onLine) {
-          console.warn("❌ No internet connection, using cached data");
-          setLoading(false);
-          return;
-        }
-
-        // Fetch footer pages from admin-created content with timeout
+      // Safely attempt to fetch data with comprehensive error handling
+      const safelyFetchWithTimeout = async (url: string, name: string) => {
         try {
-          console.log("📄 Fetching footer pages...");
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+          const timeoutId = setTimeout(() => controller.abort(), 5000); // Reduced to 5 seconds
 
-          const pagesResponse = await fetch("/api/content/pages", {
+          const response = await fetch(url, {
             signal: controller.signal,
             headers: {
               'Cache-Control': 'no-cache',
               'Pragma': 'no-cache'
             }
           });
+
           clearTimeout(timeoutId);
 
-          console.log(`📄 Pages response status: ${pagesResponse.status}`);
-
-          if (pagesResponse.ok) {
-            const pagesData = await pagesResponse.json();
-            console.log("📄 Pages data:", pagesData);
-            if (pagesData.success) {
-              setFooterPages(pagesData.data || []);
-              console.log(`✅ Loaded ${pagesData.data?.length || 0} footer pages`);
-            }
+          if (response.ok) {
+            const data = await response.json();
+            console.log(`✅ ${name} loaded successfully`);
+            return data;
           } else {
-            console.warn("Could not fetch footer pages:", pagesResponse.status);
+            console.warn(`⚠️ ${name} returned ${response.status}`);
+            return null;
           }
         } catch (error) {
           if (error.name === 'AbortError') {
-            console.warn("⏱️ Footer pages fetch timeout");
+            console.warn(`⏱️ ${name} fetch timeout`);
           } else {
-            console.warn("❌ Error fetching footer pages:", error);
+            console.warn(`❌ ${name} fetch failed:`, error.message);
           }
+          return null;
+        }
+      };
+
+      // Only try API calls if online and not in a problematic state
+      if (navigator.onLine && !document.hidden) {
+        // Try to fetch footer settings
+        const settingsData = await safelyFetchWithTimeout("/api/footer/settings", "Footer settings");
+        if (settingsData && settingsData.success) {
+          setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
+          setLastUpdated(settingsData.data.updatedAt || new Date().toISOString());
         }
 
-        // Fetch custom footer links with timeout
-        try {
-          console.log("🔗 Fetching footer links...");
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-          const linksResponse = await fetch("/api/footer/links", {
-            signal: controller.signal,
-            headers: {
-              'Cache-Control': 'no-cache',
-              'Pragma': 'no-cache'
-            }
-          });
-          clearTimeout(timeoutId);
-
-          console.log(`🔗 Links response status: ${linksResponse.status}`);
-
-          if (linksResponse.ok) {
-            const linksData = await linksResponse.json();
-            console.log("🔗 Links data:", linksData);
-            if (linksData.success) {
-              setFooterLinks(linksData.data || []);
-              console.log(`✅ Loaded ${linksData.data?.length || 0} footer links`);
-            } else {
-              console.warn("Footer links API returned unsuccessful response:", linksData);
-            }
-          } else {
-            console.warn(`Footer links API returned ${linksResponse.status}`);
-          }
-        } catch (error) {
-          if (error.name === 'AbortError') {
-            console.warn("⏱️ Footer links fetch timeout");
-          } else {
-            console.warn("❌ Footer links API error:", error);
-          }
+        // Try to fetch footer links
+        const linksData = await safelyFetchWithTimeout("/api/footer/links", "Footer links");
+        if (linksData && linksData.success) {
+          setFooterLinks(linksData.data || []);
         }
 
-        // Fetch footer settings with timeout
-        try {
-          console.log("⚙️ Fetching footer settings...");
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-          const settingsResponse = await fetch("/api/footer/settings", {
-            signal: controller.signal,
-            headers: {
-              'Cache-Control': 'no-cache',
-              'Pragma': 'no-cache'
-            }
-          });
-          clearTimeout(timeoutId);
-
-          console.log(`⚙️ Settings response status: ${settingsResponse.status}`);
-
-          if (settingsResponse.ok) {
-            const settingsData = await settingsResponse.json();
-            console.log("⚙️ Settings data:", settingsData);
-            if (settingsData.success) {
-              setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
-              setLastUpdated(settingsData.data.updatedAt || new Date().toISOString());
-              console.log("✅ Footer settings loaded successfully");
-            } else {
-              console.warn("Footer settings API returned unsuccessful response:", settingsData);
-            }
-          } else {
-            console.warn(`Footer settings API returned ${settingsResponse.status}`);
-          }
-        } catch (error) {
-          if (error.name === 'AbortError') {
-            console.warn("⏱️ Footer settings fetch timeout");
-          } else {
-            console.warn("❌ Footer settings API error:", error);
-          }
+        // Try to fetch pages
+        const pagesData = await safelyFetchWithTimeout("/api/content/pages", "Footer pages");
+        if (pagesData && pagesData.success) {
+          setFooterPages(pagesData.data || []);
         }
-
-        console.log("🏁 Footer data fetch completed");
-      } catch (error) {
-        console.error(`❌ Error fetching footer data (attempt ${fetchAttempts + 1}):`, error);
-
-        // Retry logic
-        if (fetchAttempts < maxRetries && error.name !== 'AbortError') {
-          fetchAttempts++;
-          console.log(`🔁 Retrying in ${retryDelay}ms... (attempt ${fetchAttempts + 1}/${maxRetries + 1})`);
-          setTimeout(() => attemptFetch(), retryDelay);
-          return;
-        } else {
-          console.error("❌ Max retries reached or fetch aborted, using fallback data");
-        }
-      } finally {
-        setLoading(false);
+      } else {
+        console.log("📴 Skipping API calls - offline or page hidden");
       }
-    };
 
-    await attemptFetch();
+      console.log("🏁 Safe footer data fetch completed");
+    } catch (error) {
+      console.error("❌ Unexpected error in fetchFooterData:", error);
+      // Continue with fallback data - don't let any error break the footer
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Organize pages by type
