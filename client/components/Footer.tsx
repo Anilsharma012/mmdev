@@ -160,13 +160,15 @@ export default function Footer() {
     // Listen for custom refresh events from admin panel
     const handleFooterRefresh = () => {
       console.log("🔄 Footer refresh triggered by admin");
-      fetchFooterData();
+      // Use a small delay to avoid overwhelming the system
+      setTimeout(() => fetchFooterData(), 100);
     };
 
     // Listen for online/offline events
     const handleOnline = () => {
       console.log("🌐 Connection restored, refreshing footer data");
-      fetchFooterData();
+      // Wait a bit for connection to stabilize
+      setTimeout(() => fetchFooterData(), 1000);
     };
 
     const handleOffline = () => {
@@ -177,7 +179,8 @@ export default function Footer() {
     const handleVisibilityChange = () => {
       if (!document.hidden && navigator.onLine) {
         console.log("👁️ Page became visible, refreshing footer data");
-        fetchFooterData();
+        // Small delay to avoid rapid fire calls
+        setTimeout(() => fetchFooterData(), 500);
       }
     };
 
