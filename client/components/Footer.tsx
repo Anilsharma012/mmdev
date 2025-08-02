@@ -271,20 +271,48 @@ export default function Footer() {
     }
   };
 
-  // Organize pages by type
+  // Organize pages by type and remove duplicates
   const getPagesByType = (type: string) => {
-    return footerPages.filter(page => page.type === type).sort((a, b) => (a.order || 0) - (b.order || 0));
+    return footerPages.filter(page => page.type === type && page.status === 'published')
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   };
 
   const getLinksBySection = (section: string) => {
-    return footerLinks.filter(link => link.section === section && link.isActive).sort((a, b) => a.order - b.order);
+    return footerLinks.filter(link => link.section === section && link.isActive)
+      .sort((a, b) => a.order - b.order);
   };
 
-  // Get quick links (policies, terms, etc.)
-  const quickLinks = getPagesByType('policy').concat(getPagesByType('page')).slice(0, 6);
-  
-  // Get legal pages
-  const legalPages = getPagesByType('terms').concat(getPagesByType('faq')).slice(0, 6);
+  // Get unique quick links - avoid duplicates by checking slug/url
+  const getAllQuickLinks = () => {
+    const policyPages = getPagesByType('policy');
+    const pagePages = getPagesByType('page');
+    const allPages = [...policyPages, ...pagePages];
+
+    // Remove duplicates based on slug or url
+    const uniquePages = allPages.filter((page, index, self) =>
+      index === self.findIndex(p => p.slug === page.slug || p.url === page.url)
+    );
+
+    return uniquePages.slice(0, 6);
+  };
+
+  // Get unique legal pages - avoid duplicates
+  const getAllLegalPages = () => {
+    const termsPages = getPagesByType('terms');
+    const faqPages = getPagesByType('faq');
+    const legalTypePages = getPagesByType('legal');
+    const allPages = [...termsPages, ...faqPages, ...legalTypePages];
+
+    // Remove duplicates based on slug or url
+    const uniquePages = allPages.filter((page, index, self) =>
+      index === self.findIndex(p => p.slug === page.slug || p.url === page.url)
+    );
+
+    return uniquePages.slice(0, 6);
+  };
+
+  const quickLinks = getAllQuickLinks();
+  const legalPages = getAllLegalPages();
 
   if (loading) {
     return (
