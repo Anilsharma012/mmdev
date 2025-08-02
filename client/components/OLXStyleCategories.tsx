@@ -73,17 +73,17 @@ export default function OLXStyleCategories() {
 
   const fetchData = async () => {
     try {
-      const { api } = await import('../lib/api');
+      const { enhancedApi } = await import('../lib/api-enhanced');
 
-      // Fetch both categories and sliders in parallel
+      // Fetch both categories and sliders in parallel with enhanced error handling
       const [categoriesResponse, slidersResponse] = await Promise.all([
-        api.get("categories"),
-        fetch("/api/homepage-sliders").then(res => res.json())
+        enhancedApi.get("categories"),
+        enhancedApi.get("homepage-sliders")
       ]);
 
       // Handle categories
       const categoriesData = categoriesResponse.data;
-      if (categoriesData.success && categoriesData.data.length > 0) {
+      if (categoriesData.success && categoriesData.data && categoriesData.data.length > 0) {
         setCategories(categoriesData.data.slice(0, 10));
       } else {
         // Use default categories if API fails
@@ -91,10 +91,11 @@ export default function OLXStyleCategories() {
       }
 
       // Handle sliders
-      if (slidersResponse.success && slidersResponse.data.length > 0) {
-        setSliders(slidersResponse.data);
+      const slidersData = slidersResponse.data;
+      if (slidersData.success && slidersData.data && slidersData.data.length > 0) {
+        setSliders(slidersData.data);
       } else {
-        // Set default slider if no sliders found
+        // Set default slider if no sliders found or API fails
         setSliders([{
           _id: 'default',
           title: 'Find Properties in Rohtak',
@@ -106,10 +107,16 @@ export default function OLXStyleCategories() {
           order: 1
         }]);
       }
+
+      // Show user-friendly message if using fallback data
+      if (categoriesResponse.fromFallback || slidersResponse.fromFallback) {
+        console.warn("🔄 Using offline mode - some content may be limited");
+      }
+
     } catch (error) {
       console.error("Error fetching data:", error);
+      // Fallback to default data
       setCategories(defaultCategories as any);
-      // Set default slider on error
       setSliders([{
         _id: 'default',
         title: 'Find Properties in Rohtak',
