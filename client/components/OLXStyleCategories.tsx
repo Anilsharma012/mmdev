@@ -49,7 +49,7 @@ interface HomepageSlider {
   order: number;
 }
 
-export default function OLXStyleCategories() {
+function OLXStyleCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [sliders, setSliders] = useState<HomepageSlider[]>([]);
   const [loading, setLoading] = useState(true);
