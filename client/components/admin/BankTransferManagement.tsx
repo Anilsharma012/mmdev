@@ -85,77 +85,29 @@ export default function BankTransferManagement() {
       setLoading(true);
       setError("");
 
-      // Mock data for demonstration
-      const mockTransfers: BankTransfer[] = [
-        {
-          _id: "1",
-          userId: "user1",
-          userName: "Rajesh Kumar",
-          userEmail: "rajesh@example.com",
-          amount: 599,
-          referenceNumber: "REF123456789",
-          bankName: "State Bank of India",
-          accountHolderName: "Rajesh Kumar",
-          transactionDate: "2024-01-15T10:30:00Z",
-          status: "pending",
-          proofDocument: "https://example.com/proof1.jpg",
-          createdAt: "2024-01-15T10:30:00Z",
-          updatedAt: "2024-01-15T10:30:00Z",
-        },
-        {
-          _id: "2",
-          userId: "user2",
-          userName: "Priya Sharma",
-          userEmail: "priya@example.com",
-          amount: 299,
-          referenceNumber: "REF123456790",
-          bankName: "HDFC Bank",
-          accountHolderName: "Priya Sharma",
-          transactionDate: "2024-01-14T15:45:00Z",
-          status: "verified",
-          proofDocument: "https://example.com/proof2.jpg",
-          verifiedBy: "Admin",
-          verificationDate: "2024-01-14T16:00:00Z",
-          remarks: "Transaction verified successfully",
-          createdAt: "2024-01-14T15:45:00Z",
-          updatedAt: "2024-01-14T16:00:00Z",
-        },
-        {
-          _id: "3",
-          userId: "user3",
-          userName: "Amit Singh",
-          userEmail: "amit@example.com",
-          amount: 199,
-          referenceNumber: "REF123456791",
-          bankName: "ICICI Bank",
-          accountHolderName: "Amit Singh",
-          transactionDate: "2024-01-13T09:20:00Z",
-          status: "rejected",
-          proofDocument: "https://example.com/proof3.jpg",
-          verifiedBy: "Admin",
-          verificationDate: "2024-01-13T11:00:00Z",
-          remarks: "Insufficient proof or invalid transaction",
-          createdAt: "2024-01-13T09:20:00Z",
-          updatedAt: "2024-01-13T11:00:00Z",
-        },
-        {
-          _id: "4",
-          userId: "user4",
-          userName: "Sunita Devi",
-          userEmail: "sunita@example.com",
-          amount: 999,
-          referenceNumber: "REF123456792",
-          bankName: "Punjab National Bank",
-          accountHolderName: "Sunita Devi",
-          transactionDate: "2024-01-12T14:10:00Z",
-          status: "pending",
-          proofDocument: "https://example.com/proof4.jpg",
-          createdAt: "2024-01-12T14:10:00Z",
-          updatedAt: "2024-01-12T14:10:00Z",
-        }
-      ];
+      const queryParams = new URLSearchParams({
+        page: "1",
+        limit: "50",
+        ...(selectedStatus !== "all" && { status: selectedStatus }),
+        ...(searchTerm && { search: searchTerm }),
+      });
 
-      setTransfers(mockTransfers);
+      const response = await fetch(`/api/admin/bank-transfers?${queryParams}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch bank transfers');
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        setTransfers(data.data.transfers || []);
+      } else {
+        setError(data.error || 'Failed to fetch bank transfers');
+      }
 
     } catch (error) {
       console.error("Error fetching bank transfers:", error);
