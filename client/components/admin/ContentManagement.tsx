@@ -280,6 +280,45 @@ export default function ContentManagement() {
       .trim("-");
   };
 
+  const testApiConnection = async () => {
+    if (!token) {
+      setError("No authentication token found");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      console.log("🧪 Testing API connection...");
+      console.log("🔑 Token:", token.substring(0, 20) + "...");
+
+      // Test getting pages
+      const response = await fetch("/api/admin/content", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      console.log("📡 API Response status:", response.status);
+      console.log("📡 API Response headers:", Object.fromEntries(response.headers.entries()));
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("✅ API Response data:", data);
+        setSuccessMessage(`✅ API Test Successful! Found ${data.data?.length || 0} pages. Status: ${response.status}`);
+        setTimeout(() => setSuccessMessage(""), 5000);
+      } else {
+        const errorText = await response.text();
+        console.error("❌ API Error response:", errorText);
+        setError(`API Test Failed: ${response.status} - ${errorText}`);
+      }
+    } catch (error) {
+      console.error("❌ API Test error:", error);
+      setError(`API Test Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const config = {
       published: { className: "bg-green-100 text-green-800", icon: Check },
