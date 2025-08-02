@@ -488,9 +488,20 @@ export default function Footer() {
               Footer content managed dynamically • Last updated: {lastUpdated ? new Date(lastUpdated).toLocaleString() : new Date().toLocaleDateString()}
             </p>
             {/* Debug info - remove in production */}
-            <div className="text-xs text-red-200/50 mt-2">
-              Debug: Links: {footerLinks.length} | Pages: {footerPages.length} |
-              Company: {footerSettings.companyName || 'Not loaded'} | Social: {Object.keys(footerSettings.socialLinks || {}).length}
+            <div className="text-xs text-red-200/50 mt-2 space-y-2">
+              <div>
+                Debug: Links: {footerLinks.length} | Pages: {footerPages.length} |
+                Company: {footerSettings.companyName || 'Not loaded'} | Social: {Object.keys(footerSettings.socialLinks || {}).length}
+              </div>
+              <button
+                onClick={() => {
+                  console.log("🔄 Manual footer refresh triggered");
+                  fetchFooterData();
+                }}
+                className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
+              >
+                Force Refresh Footer
+              </button>
             </div>
           </div>
         </div>
