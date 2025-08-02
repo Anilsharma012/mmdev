@@ -121,22 +121,29 @@ export default function BankTransferManagement() {
     if (!token) return;
 
     try {
-      // Mock update - in real app, this would call API
-      setTransfers(transfers.map(transfer => 
-        transfer._id === transferId 
-          ? { 
-              ...transfer, 
-              status, 
-              remarks, 
-              verifiedBy: "Admin",
-              verificationDate: new Date().toISOString(),
-              updatedAt: new Date().toISOString()
-            }
-          : transfer
-      ));
-      
-      setVerificationRemarks("");
-      setSelectedTransfer(null);
+      const response = await fetch(`/api/admin/bank-transfers/${transferId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status, remarks }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update transfer status');
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        // Refresh the transfers list
+        await fetchBankTransfers();
+        setVerificationRemarks("");
+        setSelectedTransfer(null);
+        alert(`Bank transfer ${status} successfully!`);
+      } else {
+        setError(data.error || 'Failed to update transfer status');
+      }
     } catch (error) {
       console.error("Error updating transfer status:", error);
       setError("Failed to update transfer status");
