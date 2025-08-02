@@ -243,3 +243,6 @@ export default function OLXStyleCategories() {
     </div>
   );
 }
+-e 
+// Export with API error boundary for better error handling
+export default withApiErrorBoundary(OLXStyleCategories);
