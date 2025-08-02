@@ -361,6 +361,75 @@ const UserDashboard = () => {
           </div>
         )}
 
+        {/* Notifications Section */}
+        {activeTab === 'notifications' && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Bell className="h-5 w-5" />
+                <span>Notifications</span>
+                {stats.unreadNotifications > 0 && (
+                  <Badge className="bg-red-500 text-white">
+                    {stats.unreadNotifications} unread
+                  </Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {notifications.length === 0 ? (
+                <div className="text-center py-8">
+                  <Bell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                  <p className="text-gray-500">No notifications yet</p>
+                  <p className="text-gray-400 text-sm">We'll notify you about important updates</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {notifications.map((notification) => (
+                    <div
+                      key={notification._id}
+                      className={`border rounded-lg p-4 ${
+                        notification.isRead ? 'bg-gray-50' : 'bg-blue-50 border-blue-200'
+                      }`}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className="flex items-start space-x-3 flex-1">
+                          {getNotificationIcon(notification.type)}
+                          <div className="flex-1">
+                            <h4 className="font-medium text-gray-900">{notification.title}</h4>
+                            <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
+                            <p className="text-xs text-gray-400 mt-2">
+                              {new Date(notification.createdAt).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          {!notification.isRead && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => markNotificationAsRead(notification._id)}
+                              className="text-xs"
+                            >
+                              Mark as Read
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => deleteNotification(notification._id)}
+                            className="text-xs text-red-600 hover:text-red-700"
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* My Properties Section */}
         <Card>
