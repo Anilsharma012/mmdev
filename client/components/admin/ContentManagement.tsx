@@ -319,6 +319,61 @@ export default function ContentManagement() {
     }
   };
 
+  const testUpdate = async (page: ContentPage) => {
+    if (!token) {
+      setError("No authentication token found");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      console.log("🧪 Testing direct update for page:", page.title);
+
+      const testData = {
+        title: `${page.title} - Test Update ${new Date().toLocaleTimeString()}`,
+        content: `${page.content}\n\n--- Test update at ${new Date().toLocaleString()} ---`,
+        slug: page.slug,
+        metaTitle: page.metaTitle || "",
+        metaDescription: page.metaDescription || "",
+        status: page.status,
+        type: page.type,
+        featuredImage: page.featuredImage || "",
+      };
+
+      console.log("📤 Test update data:", testData);
+
+      const response = await fetch(`/api/admin/content/${page._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(testData),
+      });
+
+      console.log("📡 Test update response status:", response.status);
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("✅ Test update response data:", data);
+        setSuccessMessage(`✅ Test Update Successful! Page "${page.title}" updated.`);
+        setTimeout(() => setSuccessMessage(""), 5000);
+        fetchPages(); // Refresh the list
+      } else {
+        const errorText = await response.text();
+        console.error("❌ Test update error response:", errorText);
+        setError(`Test Update Failed: ${response.status} - ${errorText}`);
+      }
+    } catch (error) {
+      console.error("❌ Test update error:", error);
+      setError(`Test Update Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const config = {
       published: { className: "bg-green-100 text-green-800", icon: Check },
