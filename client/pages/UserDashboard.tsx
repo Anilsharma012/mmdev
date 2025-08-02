@@ -107,6 +107,48 @@ const UserDashboard = () => {
     }
   };
 
+  const markNotificationAsRead = async (notificationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      await api.put(`/user/notifications/${notificationId}/read`, {}, token);
+      setNotifications(notifications.map(n =>
+        n._id === notificationId ? { ...n, isRead: true } : n
+      ));
+      // Update stats
+      setStats(prev => ({ ...prev, unreadNotifications: prev.unreadNotifications - 1 }));
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    }
+  };
+
+  const deleteNotification = async (notificationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      await api.delete(`/user/notifications/${notificationId}`, token);
+      const deletedNotification = notifications.find(n => n._id === notificationId);
+      setNotifications(notifications.filter(n => n._id !== notificationId));
+      // Update stats if deleted notification was unread
+      if (deletedNotification && !deletedNotification.isRead) {
+        setStats(prev => ({ ...prev, unreadNotifications: prev.unreadNotifications - 1 }));
+      }
+    } catch (error) {
+      console.error('Error deleting notification:', error);
+    }
+  };
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'welcome':
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'property':
+        return <Home className="h-4 w-4 text-blue-500" />;
+      case 'message':
+        return <MessageSquare className="h-4 w-4 text-purple-500" />;
+      default:
+        return <Bell className="h-4 w-4 text-gray-500" />;
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":
