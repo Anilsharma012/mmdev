@@ -147,6 +147,14 @@ export const registerUser: RequestHandler = async (req, res) => {
     const result = await db.collection("users").insertOne(newUser);
     console.log("✅ User inserted successfully:", result.insertedId);
 
+    // Send welcome notification to new user
+    try {
+      await sendWelcomeNotification(result.insertedId.toString(), name, userType);
+    } catch (notificationError) {
+      console.warn("⚠️ Failed to send welcome notification:", notificationError);
+      // Don't fail registration if notification fails
+    }
+
     // Generate JWT token
     console.log("🎟️ Generating JWT token...");
     const token = jwt.sign(
