@@ -881,6 +881,17 @@ export function createServer() {
   app.post("/api/bank-transfers", authenticateToken, createBankTransfer);
   app.get("/api/user/bank-transfers", authenticateToken, getUserBankTransfers);
 
+  // Bank transfer test data route (development)
+  app.post("/api/admin/bank-transfers/init-test-data", authenticateToken, requireAdmin, async (req, res) => {
+    try {
+      await addBankTransferTestData();
+      res.json({ success: true, message: "Bank transfer test data initialized" });
+    } catch (error) {
+      console.error("Error initializing bank transfer test data:", error);
+      res.status(500).json({ success: false, error: "Failed to initialize test data" });
+    }
+  });
+
   // Seller dashboard routes
   app.get("/api/seller/properties", authenticateToken, getSellerProperties);
   app.get("/api/seller/notifications", authenticateToken, getSellerNotifications);
