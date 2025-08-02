@@ -72,12 +72,7 @@ const menuItems: MenuItem[] = [
         label: "Advertisement Management",
         icon: Megaphone,
       },
-      {
-        id: "ad-requested",
-        label: "Advertisement Requested",
-        icon: Flag,
-        badge: "5",
-      },
+
       {
         id: "pending-approval",
         label: "Pending Approvals",
