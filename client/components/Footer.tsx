@@ -364,46 +364,10 @@ export default function Footer() {
               <h3 className="text-lg font-semibold">LEGAL & SUPPORT</h3>
             </div>
             <ul className="space-y-3">
-              {/* Default legal links */}
-              <li>
-                <Link 
-                  to="/privacy-policy" 
-                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                >
-                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                  <span>Privacy Policy</span>
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  to="/terms-conditions" 
-                  className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                >
-                  <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                  <span>Terms & Conditions</span>
-                </Link>
-              </li>
-
-              {/* Dynamic legal pages */}
-              {legalPages.map((page) => (
-                <li key={page._id}>
-                  <Link 
-                    to={page.url || `/${page.slug}`}
-                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                    target={page.isExternal ? "_blank" : "_self"}
-                    rel={page.isExternal ? "noopener noreferrer" : ""}
-                  >
-                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                    <span>{page.title}</span>
-                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
-                  </Link>
-                </li>
-              ))}
-
-              {/* Custom legal links */}
+              {/* Dynamic legal links from admin panel */}
               {getLinksBySection('legal').map((link) => (
                 <li key={link._id}>
-                  <Link 
+                  <Link
                     to={link.url}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
                     target={link.isExternal ? "_blank" : "_self"}
@@ -416,10 +380,26 @@ export default function Footer() {
                 </li>
               ))}
 
+              {/* Dynamic legal pages from admin */}
+              {legalPages.map((page) => (
+                <li key={page._id}>
+                  <Link
+                    to={page.url || `/${page.slug}`}
+                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
+                    target={page.isExternal ? "_blank" : "_self"}
+                    rel={page.isExternal ? "noopener noreferrer" : ""}
+                  >
+                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
+                    <span>{page.title}</span>
+                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
+                  </Link>
+                </li>
+              ))}
+
               {/* Additional footer pages */}
               {footerPages.filter(page => !quickLinks.includes(page) && !legalPages.includes(page)).slice(0, 3).map((page) => (
                 <li key={page._id}>
-                  <Link 
+                  <Link
                     to={page.url || `/${page.slug}`}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
                     target={page.isExternal ? "_blank" : "_self"}
