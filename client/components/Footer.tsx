@@ -167,33 +167,61 @@ export default function Footer() {
 
     // Auto-refresh footer data every 10 minutes to pick up admin changes (reduced frequency)
     const interval = setInterval(() => {
-      // Only auto-refresh if online and document is visible
-      if (navigator.onLine && !document.hidden) {
-        fetchFooterData();
+      try {
+        // Only auto-refresh if online and document is visible
+        if (navigator.onLine && !document.hidden) {
+          fetchFooterData().catch(error => {
+            console.warn("🚨 Interval fetch failed:", error?.message);
+          });
+        }
+      } catch (intervalError) {
+        console.warn("❌ Interval callback error:", intervalError?.message);
       }
     }, 10 * 60 * 1000); // 10 minutes
 
     // Listen for custom refresh events from admin panel
     const handleFooterRefresh = () => {
-      console.log("🔄 Footer refresh triggered by admin");
-      fetchFooterData();
+      try {
+        console.log("🔄 Footer refresh triggered by admin");
+        fetchFooterData().catch(error => {
+          console.warn("🚨 Admin refresh fetch failed:", error?.message);
+        });
+      } catch (refreshError) {
+        console.warn("❌ Footer refresh handler error:", refreshError?.message);
+      }
     };
 
     // Listen for online/offline events
     const handleOnline = () => {
-      console.log("🌐 Connection restored, refreshing footer data");
-      fetchFooterData();
+      try {
+        console.log("🌐 Connection restored, refreshing footer data");
+        fetchFooterData().catch(error => {
+          console.warn("🚨 Online fetch failed:", error?.message);
+        });
+      } catch (onlineError) {
+        console.warn("❌ Online handler error:", onlineError?.message);
+      }
     };
 
     const handleOffline = () => {
-      console.log("📴 Connection lost, footer will use cached data");
+      try {
+        console.log("📴 Connection lost, footer will use cached data");
+      } catch (offlineError) {
+        console.warn("❌ Offline handler error:", offlineError?.message);
+      }
     };
 
     // Listen for visibility change to refresh when page becomes visible
     const handleVisibilityChange = () => {
-      if (!document.hidden && navigator.onLine) {
-        console.log("👁️ Page became visible, refreshing footer data");
-        fetchFooterData();
+      try {
+        if (!document.hidden && navigator.onLine) {
+          console.log("👁️ Page became visible, refreshing footer data");
+          fetchFooterData().catch(error => {
+            console.warn("🚨 Visibility change fetch failed:", error?.message);
+          });
+        }
+      } catch (visibilityError) {
+        console.warn("❌ Visibility change handler error:", visibilityError?.message);
       }
     };
 
