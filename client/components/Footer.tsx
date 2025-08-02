@@ -487,6 +487,11 @@ export default function Footer() {
             <p className="text-xs text-red-200/70">
               Footer content managed dynamically • Last updated: {lastUpdated ? new Date(lastUpdated).toLocaleString() : new Date().toLocaleDateString()}
             </p>
+            {/* Debug info - remove in production */}
+            <div className="text-xs text-red-200/50 mt-2">
+              Debug: Links: {footerLinks.length} | Pages: {footerPages.length} |
+              Company: {footerSettings.companyName} | Social: {Object.keys(footerSettings.socialLinks).length}
+            </div>
           </div>
         </div>
       </div>
