@@ -86,6 +86,7 @@ const UserDashboard = () => {
           premiumApproved: userProperties.filter(p => p.premium && p.premiumApprovalStatus === "approved").length,
           totalViews,
           totalInquiries,
+          unreadNotifications,
         });
       }
     } catch (error: any) {
