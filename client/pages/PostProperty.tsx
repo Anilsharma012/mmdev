@@ -544,9 +544,13 @@ export default function PostProperty() {
                     handleInputChange("description", e.target.value)
                   }
                   placeholder="Describe your property in detail..."
+                  className={!formData.description.trim() ? "border-red-300" : ""}
                   rows={4}
                   required
                 />
+                {!formData.description.trim() && (
+                  <p className="text-red-500 text-xs mt-1">Property description is required</p>
+                )}
               </div>
             </div>
           )}
