@@ -249,8 +249,9 @@ export default function Footer() {
 
         // Try to fetch footer links
         const linksData = await safelyFetchWithTimeout("/api/footer/links", "Footer links");
-        if (linksData && linksData.success) {
-          setFooterLinks(linksData.data || []);
+        if (linksData && linksData.success && linksData.data && linksData.data.length > 0) {
+          // Replace fallback links with real data to prevent duplicates
+          setFooterLinks(linksData.data);
         }
 
         // Try to fetch pages
