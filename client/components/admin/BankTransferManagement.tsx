@@ -78,6 +78,14 @@ export default function BankTransferManagement() {
     fetchBankTransfers();
   }, [token]);
 
+  useEffect(() => {
+    const debounceTimer = setTimeout(() => {
+      fetchBankTransfers();
+    }, 500);
+
+    return () => clearTimeout(debounceTimer);
+  }, [searchTerm, selectedStatus]);
+
   const fetchBankTransfers = async () => {
     if (!token) return;
 
