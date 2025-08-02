@@ -442,7 +442,7 @@ export default function Footer() {
             </div>
           )}
 
-          {/* Quick Links - Admin Created Pages */}
+          {/* Quick Links - Combined Admin Links and Pages */}
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
               <Building className="h-5 w-5" />
@@ -451,7 +451,7 @@ export default function Footer() {
             <ul className="space-y-3">
               {/* Dynamic footer links from admin panel */}
               {getLinksBySection('quick_links').map((link) => (
-                <li key={link._id}>
+                <li key={`link-${link._id}`}>
                   <Link
                     to={link.url}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
@@ -465,9 +465,16 @@ export default function Footer() {
                 </li>
               ))}
 
-              {/* Dynamic admin-created pages */}
-              {quickLinks.map((page) => (
-                <li key={page._id}>
+              {/* Dynamic admin-created pages (only if not already covered by links) */}
+              {quickLinks.filter(page => {
+                // Only show pages that don't conflict with existing links
+                const existingLinks = getLinksBySection('quick_links');
+                return !existingLinks.some(link =>
+                  link.url === (page.url || `/${page.slug}`) ||
+                  link.title.toLowerCase() === page.title.toLowerCase()
+                );
+              }).map((page) => (
+                <li key={`page-${page._id}`}>
                   <Link
                     to={page.url || `/${page.slug}`}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
