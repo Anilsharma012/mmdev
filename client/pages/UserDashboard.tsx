@@ -271,7 +271,7 @@ const UserDashboard = () => {
         </div>
 
         {/* Basic Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
           <Card>
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-[#C70000] mb-1">{stats.totalProperties}</div>
