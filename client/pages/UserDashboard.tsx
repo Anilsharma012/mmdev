@@ -23,7 +23,9 @@ const UserDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [properties, setProperties] = useState<Property[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [stats, setStats] = useState({
     totalProperties: 0,
     pendingApproval: 0,
@@ -34,6 +36,7 @@ const UserDashboard = () => {
     premiumApproved: 0,
     totalViews: 0,
     totalInquiries: 0,
+    unreadNotifications: 0,
   });
 
   useEffect(() => {
