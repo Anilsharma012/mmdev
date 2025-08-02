@@ -77,8 +77,8 @@ const environment = detectEnvironment();
 
 export const API_CONFIG = {
   baseUrl: API_BASE_URL,
-  timeout: environment === "development" ? 10000 : 20000, // Longer timeout for production
-  retryAttempts: 3,
+  timeout: environment === "development" ? 8000 : 15000, // Reduced timeout for faster fallback
+  retryAttempts: 2, // Reduced retry attempts
   retryDelay: 1000, // 1 second
   environment,
 };
