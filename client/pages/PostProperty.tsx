@@ -224,25 +224,35 @@ export default function PostProperty() {
   const validateStep = (step: number) => {
     switch (step) {
       case 1:
-        return (
-          formData.title &&
-          formData.description &&
-          formData.propertyType &&
-          formData.subCategory
-        );
+        // Basic validation: title, description, property type are required
+        // Subcategory is only required if property type is selected and options are available
+        const hasBasicInfo = formData.title.trim() &&
+                            formData.description.trim() &&
+                            formData.propertyType;
+
+        if (!hasBasicInfo) return false;
+
+        // If property type is selected, subcategory becomes required
+        if (formData.propertyType && subCategories[formData.propertyType]) {
+          return formData.subCategory.trim() !== '';
+        }
+
+        return true;
       case 2:
         return (
-          formData.price && formData.location.area && formData.location.address
+          formData.price.trim() &&
+          formData.location.area.trim() &&
+          formData.location.address.trim()
         );
       case 3:
-        return formData.specifications.area;
+        return formData.specifications.area.trim() !== '';
       case 4:
         return formData.images.length > 0;
       case 5:
         return (
-          formData.contactInfo.name &&
-          formData.contactInfo.phone &&
-          formData.contactInfo.email
+          formData.contactInfo.name.trim() &&
+          formData.contactInfo.phone.trim() &&
+          formData.contactInfo.email.trim()
         );
       default:
         return true;
