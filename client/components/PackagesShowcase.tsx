@@ -46,9 +46,9 @@ export default function PackagesShowcase() {
       setLoading(true);
       setError(null);
 
-      // Import api dynamically to avoid circular dependencies
-      const { api } = await import('../lib/api');
-      const response = await api.get("packages?activeOnly=true");
+      // Import enhanced api dynamically to avoid circular dependencies
+      const { enhancedApi } = await import('../lib/api-enhanced');
+      const response = await enhancedApi.get("packages?activeOnly=true");
       const data = response.data;
 
       if (data.success && Array.isArray(data.data)) {
