@@ -275,15 +275,15 @@ export default function Footer() {
             </div>
 
             {/* Contact Info */}
-            {(footerSettings.contactInfo.phone || footerSettings.contactInfo.email) && (
+            {(footerSettings.contactInfo?.phone || footerSettings.contactInfo?.email) && (
               <div className="space-y-2 text-sm">
-                {footerSettings.contactInfo.phone && (
+                {footerSettings.contactInfo?.phone && (
                   <div className="flex items-center space-x-2">
                     <Phone className="h-4 w-4" />
                     <span>{footerSettings.contactInfo.phone}</span>
                   </div>
                 )}
-                {footerSettings.contactInfo.email && (
+                {footerSettings.contactInfo?.email && (
                   <div className="flex items-center space-x-2">
                     <Mail className="h-4 w-4" />
                     <span>{footerSettings.contactInfo.email}</span>
