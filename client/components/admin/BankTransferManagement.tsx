@@ -523,8 +523,27 @@ export default function BankTransferManagement() {
               ))}
               {filteredTransfers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-gray-500 py-8">
-                    No bank transfers found
+                  <TableCell colSpan={7} className="text-center py-12">
+                    <div className="space-y-4">
+                      <div className="text-gray-500">
+                        <Building2 className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                        <p className="text-lg font-medium">No bank transfers found</p>
+                        <p className="text-sm">Bank transfer payments will appear here once users submit them.</p>
+                      </div>
+                      {transfers.length === 0 && (
+                        <div className="space-y-2">
+                          <p className="text-xs text-gray-400">For testing purposes, you can add sample data:</p>
+                          <Button
+                            onClick={initializeTestData}
+                            disabled={loading}
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700 text-white"
+                          >
+                            {loading ? 'Adding...' : 'Add Test Data'}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               )}
