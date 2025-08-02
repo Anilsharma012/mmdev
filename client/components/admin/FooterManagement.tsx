@@ -369,6 +369,52 @@ export default function FooterManagement() {
     }
   };
 
+  const testLiveUpdate = async () => {
+    try {
+      setSaving(true);
+      setError("");
+
+      // Make a small test change to footer settings
+      const testTimestamp = new Date().toLocaleString();
+      const testSettings = {
+        ...footerSettings,
+        companyDescription: `${footerSettings.companyDescription} [Test Update: ${testTimestamp}]`,
+        updatedAt: new Date().toISOString()
+      };
+
+      const response = await fetch("/api/admin/footer-settings", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(testSettings),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setSuccess(`🚀 Live update test successful! Check the footer on the website - it should update within seconds. Test timestamp: ${testTimestamp}`);
+          setTimeout(() => setSuccess(""), 10000);
+
+          // Trigger footer refresh and reload admin data
+          window.dispatchEvent(new CustomEvent('footerRefresh'));
+          fetchFooterData();
+          console.log("🔄 Test live update completed, footer refresh triggered");
+        } else {
+          setError(data.error || "Test update failed");
+        }
+      } else {
+        setError(`Test update failed: ${response.status} ${response.statusText}`);
+      }
+    } catch (error) {
+      console.error("Error testing live update:", error);
+      setError("Failed to test live update");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const getLinksBySection = (sectionId: string) => {
     return footerLinks
       .filter(link => link.section === sectionId)
