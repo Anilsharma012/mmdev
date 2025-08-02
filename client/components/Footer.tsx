@@ -74,10 +74,13 @@ export default function Footer() {
   useEffect(() => {
     fetchFooterData();
 
-    // Auto-refresh footer data every 5 minutes to pick up admin changes
+    // Auto-refresh footer data every 10 minutes to pick up admin changes (reduced frequency)
     const interval = setInterval(() => {
-      fetchFooterData();
-    }, 5 * 60 * 1000); // 5 minutes
+      // Only auto-refresh if online and document is visible
+      if (navigator.onLine && !document.hidden) {
+        fetchFooterData();
+      }
+    }, 10 * 60 * 1000); // 10 minutes
 
     // Listen for custom refresh events from admin panel
     const handleFooterRefresh = () => {
