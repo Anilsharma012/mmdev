@@ -37,8 +37,20 @@ interface Category {
   active: boolean;
 }
 
+interface HomepageSlider {
+  _id: string;
+  title: string;
+  subtitle: string;
+  icon: string;
+  backgroundColor: string;
+  textColor: string;
+  isActive: boolean;
+  order: number;
+}
+
 export default function OLXStyleCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [sliders, setSliders] = useState<HomepageSlider[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Default categories similar to OLX
