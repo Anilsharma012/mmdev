@@ -200,42 +200,75 @@ export default function Footer() {
       return;
     }
 
+    // Wrap everything in a try-catch to prevent any errors from escaping
     try {
       setLoading(true);
-      console.log("🔄 Starting safe footer data fetch...");
+      console.log("🔄 Starting bulletproof footer data fetch...");
 
-      // Safely attempt to fetch data with comprehensive error handling
-      const safelyFetchWithTimeout = async (url: string, name: string) => {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5000); // Reduced to 5 seconds
-
-          const response = await fetch(url, {
-            signal: controller.signal,
-            headers: {
-              'Cache-Control': 'no-cache',
-              'Pragma': 'no-cache'
+      // Ultra-safe fetch with multiple layers of error protection
+      const bulletproofFetch = async (url: string, name: string) => {
+        return new Promise(async (resolve) => {
+          try {
+            // Check if fetch is even available
+            if (!window.fetch) {
+              console.warn(`❌ ${name}: fetch not available`);
+              resolve(null);
+              return;
             }
-          });
 
-          clearTimeout(timeoutId);
+            // Create abort controller with timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => {
+              try {
+                controller.abort();
+              } catch (e) {
+                // Ignore abort errors
+              }
+            }, 3000); // Reduced timeout to 3 seconds
 
-          if (response.ok) {
-            const data = await response.json();
-            console.log(`✅ ${name} loaded successfully`);
-            return data;
-          } else {
-            console.warn(`⚠️ ${name} returned ${response.status}`);
-            return null;
+            try {
+              const response = await fetch(url, {
+                signal: controller.signal,
+                method: 'GET',
+                headers: {
+                  'Accept': 'application/json',
+                  'Cache-Control': 'no-cache',
+                  'Pragma': 'no-cache'
+                }
+              });
+
+              clearTimeout(timeoutId);
+
+              if (response && response.ok) {
+                try {
+                  const data = await response.json();
+                  console.log(`✅ ${name} loaded successfully`);
+                  resolve(data);
+                } catch (jsonError) {
+                  console.warn(`❌ ${name} JSON parse failed:`, jsonError?.message || 'Unknown JSON error');
+                  resolve(null);
+                }
+              } else {
+                console.warn(`⚠️ ${name} HTTP error: ${response?.status || 'Unknown status'}`);
+                resolve(null);
+              }
+            } catch (fetchError) {
+              clearTimeout(timeoutId);
+
+              if (fetchError?.name === 'AbortError') {
+                console.warn(`⏱️ ${name} fetch timeout after 3 seconds`);
+              } else if (fetchError?.name === 'TypeError' && fetchError?.message?.includes('fetch')) {
+                console.warn(`🌐 ${name} network error: ${fetchError?.message || 'Network unavailable'}`);
+              } else {
+                console.warn(`❌ ${name} fetch error: ${fetchError?.message || 'Unknown fetch error'}`);
+              }
+              resolve(null);
+            }
+          } catch (unexpectedError) {
+            console.warn(`💥 ${name} unexpected error: ${unexpectedError?.message || 'Unknown error'}`);
+            resolve(null);
           }
-        } catch (error) {
-          if (error.name === 'AbortError') {
-            console.warn(`⏱️ ${name} fetch timeout`);
-          } else {
-            console.warn(`❌ ${name} fetch failed:`, error.message);
-          }
-          return null;
-        }
+        });
       };
 
       // Only try API calls if online and not in a problematic state
