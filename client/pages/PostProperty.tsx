@@ -520,7 +520,7 @@ export default function PostProperty() {
                       handleInputChange("subCategory", value)
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className={!formData.subCategory ? "border-red-300" : ""}>
                       <SelectValue placeholder="Select sub category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -531,6 +531,9 @@ export default function PostProperty() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {!formData.subCategory && (
+                    <p className="text-red-500 text-xs mt-1">Please select a sub category</p>
+                  )}
                 </div>
               )}
 
