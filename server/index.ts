@@ -229,6 +229,17 @@ import {
   getNotificationById,
 } from "./routes/notifications";
 
+// Homepage slider routes
+import {
+  getHomepageSliders,
+  getActiveHomepageSliders,
+  createHomepageSlider,
+  updateHomepageSlider,
+  toggleSliderStatus,
+  deleteHomepageSlider,
+  initializeDefaultSlider,
+} from "./routes/homepage-slider";
+
 // Seller dashboard routes
 import {
   getSellerProperties,
