@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
-import { Plus, Home, Eye, MessageSquare, Heart, Phone, User, Settings, LogOut } from "lucide-react";
+import { Plus, Home, Eye, MessageSquare, Heart, Phone, User, Settings, LogOut, Bell, Clock, CheckCircle } from "lucide-react";
 import OLXStyleHeader from "../components/OLXStyleHeader";
 import BottomNavigation from "../components/BottomNavigation";
 
