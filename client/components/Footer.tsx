@@ -565,10 +565,15 @@ export default function Footer() {
               <button
                 onClick={() => {
                   console.log("🔄 Manual footer refresh triggered");
-                  fetchFooterData();
+                  if (navigator.onLine) {
+                    fetchFooterData();
+                  } else {
+                    console.warn("📴 Cannot refresh while offline");
+                  }
                 }}
-                className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
+                className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={!navigator.onLine}
+                title={navigator.onLine ? 'Refresh footer data from server' : 'Cannot refresh while offline'}
               >
                 {navigator.onLine ? 'Force Refresh Footer' : 'Offline - Can\'t Refresh'}
               </button>
