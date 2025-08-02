@@ -1077,7 +1077,12 @@ export default function PostProperty() {
                 <Button
                   onClick={handleNextStep}
                   disabled={!validateStep(currentStep)}
-                  className="bg-[#C70000] hover:bg-[#A60000] text-white px-6 py-3 text-base min-w-[100px] flex items-center"
+                  className={`px-6 py-3 text-base min-w-[100px] flex items-center transition-all ${
+                    validateStep(currentStep)
+                      ? 'bg-[#C70000] hover:bg-[#A60000] text-white'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                  title={!validateStep(currentStep) ? 'Please fill all required fields' : ''}
                 >
                   Next
                   <ChevronRight className="h-4 w-4 ml-2" />
