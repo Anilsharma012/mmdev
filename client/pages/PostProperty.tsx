@@ -263,7 +263,21 @@ export default function PostProperty() {
     if (validateStep(currentStep)) {
       setCurrentStep((prev) => prev + 1);
     } else {
-      alert("Please fill all required fields");
+      // Provide specific feedback based on current step
+      let missingFields = [];
+
+      if (currentStep === 1) {
+        if (!formData.title.trim()) missingFields.push("Property Title");
+        if (!formData.description.trim()) missingFields.push("Description");
+        if (!formData.propertyType) missingFields.push("Property Type");
+        if (formData.propertyType && !formData.subCategory) missingFields.push("Sub Category");
+      }
+
+      if (missingFields.length > 0) {
+        alert(`Please fill the following required fields: ${missingFields.join(", ")}`);
+      } else {
+        alert("Please fill all required fields");
+      }
     }
   };
 
