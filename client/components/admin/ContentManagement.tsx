@@ -517,9 +517,33 @@ export default function ContentManagement() {
         </div>
       )}
 
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex items-start space-x-2">
+            <div className="text-red-500 mt-1">❌</div>
+            <div className="flex-1">
+              <p className="text-red-700 font-medium">Error</p>
+              <p className="text-red-600 text-sm mt-1">{error}</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setError("")}
+            >
+              ✕
+            </Button>
+          </div>
+        </div>
+      )}
+
       {successMessage && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-          <p className="text-green-700">{successMessage}</p>
+          <div className="flex items-start space-x-2">
+            <div className="text-green-500 mt-1">✅</div>
+            <div className="flex-1">
+              <p className="text-green-700">{successMessage}</p>
+            </div>
+          </div>
         </div>
       )}
 
