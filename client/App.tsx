@@ -83,6 +83,8 @@ const App = () => (
               <Route path="/terms-conditions" element={<ContentPage />} />
               <Route path="/refund-policy" element={<ContentPage />} />
               <Route path="/contact-us" element={<ContentPage />} />
+              {/* Footer Test Page */}
+              <Route path="/footer-test" element={<FooterTest />} />
               <Route path="/:slug" element={<ContentPage />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
