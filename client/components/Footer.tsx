@@ -71,7 +71,79 @@ export default function Footer() {
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<string>('');
 
+  // Initialize with fallback data
+  const initializeFallbackData = () => {
+    // Set fallback footer settings if nothing is loaded
+    if (!footerSettings.companyName || footerSettings.companyName === "POSTTRR") {
+      setFooterSettings(prev => ({
+        ...prev,
+        companyName: "POSTTRR",
+        companyDescription: "Share your unique properties, boost your sales online and connect with verified buyers. It's a community where your comfort is a priority.",
+        companyLogo: "P",
+        socialLinks: {
+          facebook: "https://facebook.com/posttrr",
+          twitter: "https://twitter.com/posttrr",
+          instagram: "https://instagram.com/posttrr",
+          youtube: "https://youtube.com/posttrr"
+        },
+        contactInfo: {
+          phone: "+91 98765 43210",
+          email: "info@posttrr.com",
+          address: "Mumbai, Maharashtra, India"
+        },
+        showLocations: true,
+        locations: ["Kolkata", "Mumbai", "Delhi", "Bangalore", "Chennai", "Pune"]
+      }));
+    }
+
+    // Set fallback links if none are loaded
+    if (footerLinks.length === 0) {
+      setFooterLinks([
+        {
+          _id: "fallback-1",
+          title: "About Us",
+          url: "/about-us",
+          section: "quick_links",
+          order: 1,
+          isActive: true,
+          isExternal: false
+        },
+        {
+          _id: "fallback-2",
+          title: "Contact Us",
+          url: "/contact-us",
+          section: "quick_links",
+          order: 2,
+          isActive: true,
+          isExternal: false
+        },
+        {
+          _id: "fallback-3",
+          title: "Privacy Policy",
+          url: "/privacy-policy",
+          section: "legal",
+          order: 1,
+          isActive: true,
+          isExternal: false
+        },
+        {
+          _id: "fallback-4",
+          title: "Terms & Conditions",
+          url: "/terms-conditions",
+          section: "legal",
+          order: 2,
+          isActive: true,
+          isExternal: false
+        }
+      ]);
+    }
+  };
+
   useEffect(() => {
+    // Initialize fallback data first
+    initializeFallbackData();
+
+    // Then try to fetch real data
     fetchFooterData();
 
     // Auto-refresh footer data every 10 minutes to pick up admin changes (reduced frequency)
