@@ -10,6 +10,15 @@ import { Plus, Home, Eye, MessageSquare, Heart, Phone, User, Settings, LogOut, B
 import OLXStyleHeader from "../components/OLXStyleHeader";
 import BottomNavigation from "../components/BottomNavigation";
 
+interface Notification {
+  _id: string;
+  title: string;
+  message: string;
+  type: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 const UserDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
