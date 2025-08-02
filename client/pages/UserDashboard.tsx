@@ -47,7 +47,7 @@ const UserDashboard = () => {
     fetchUserData();
   }, [user]);
 
-  const fetchUserProperties = async () => {
+  const fetchUserData = async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) {
@@ -55,14 +55,26 @@ const UserDashboard = () => {
         return;
       }
 
-      const response = await api.get("/user/properties", token);
-      if (response.data.success) {
-        const userProperties = response.data.data as Property[];
+      // Fetch both properties and notifications
+      const [propertiesRes, notificationsRes] = await Promise.all([
+        api.get("/user/properties", token),
+        api.get("/user/notifications", token)
+      ]);
+
+      // Handle properties
+      if (propertiesRes.data.success) {
+        const userProperties = propertiesRes.data.data as Property[];
         setProperties(userProperties);
+
+        // Handle notifications
+        if (notificationsRes.data.success) {
+          setNotifications(notificationsRes.data.data || []);
+        }
 
         // Calculate stats
         const totalViews = userProperties.reduce((sum, prop) => sum + prop.views, 0);
         const totalInquiries = userProperties.reduce((sum, prop) => sum + prop.inquiries, 0);
+        const unreadNotifications = (notificationsRes.data.data || []).filter((n: Notification) => !n.isRead).length;
 
         setStats({
           totalProperties: userProperties.length,
