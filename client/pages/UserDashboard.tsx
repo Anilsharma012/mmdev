@@ -240,6 +240,23 @@ const UserDashboard = () => {
             <p className="text-gray-600">Manage your properties and track your listings</p>
           </div>
           <div className="mt-4 md:mt-0 flex flex-col sm:flex-row gap-2">
+            {/* Notification Bell */}
+            <div className="relative">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab('notifications')}
+                className="relative"
+              >
+                <Bell className="h-4 w-4" />
+                {stats.unreadNotifications > 0 && (
+                  <Badge className="absolute -top-2 -right-2 h-5 w-5 text-xs bg-red-500 text-white rounded-full flex items-center justify-center">
+                    {stats.unreadNotifications}
+                  </Badge>
+                )}
+              </Button>
+            </div>
+
             <Button asChild className="bg-[#C70000] hover:bg-[#A50000] text-white">
               <Link to="/post-property">
                 <Plus className="h-4 w-4 mr-2" />
