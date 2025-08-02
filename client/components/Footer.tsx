@@ -232,7 +232,7 @@ export default function Footer() {
 
             {/* Social Links */}
             <div className="flex space-x-4">
-              {footerSettings.socialLinks.facebook && (
+              {footerSettings.socialLinks?.facebook && (
                 <a 
                   href={footerSettings.socialLinks.facebook} 
                   target="_blank" 
