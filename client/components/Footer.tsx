@@ -141,11 +141,29 @@ export default function Footer() {
   };
 
   useEffect(() => {
-    // Initialize fallback data first
-    initializeFallbackData();
+    // Wrap everything in error protection
+    try {
+      // Initialize fallback data first
+      initializeFallbackData();
 
-    // Then try to fetch real data
-    fetchFooterData();
+      // Then try to fetch real data with error protection
+      fetchFooterData().catch(error => {
+        console.warn("🚨 useEffect fetchFooterData failed:", error?.message || 'Unknown error');
+        // Ensure loading state is cleared even if fetch fails
+        try {
+          setLoading(false);
+        } catch (e) {
+          console.warn("❌ Error clearing loading state:", e?.message);
+        }
+      });
+    } catch (effectError) {
+      console.warn("💥 useEffect initialization error:", effectError?.message || 'Unknown effect error');
+      try {
+        setLoading(false);
+      } catch (e) {
+        console.warn("❌ Error clearing loading state in catch:", e?.message);
+      }
+    }
 
     // Auto-refresh footer data every 10 minutes to pick up admin changes (reduced frequency)
     const interval = setInterval(() => {
@@ -314,7 +332,7 @@ export default function Footer() {
 
       console.log("🏁 Bulletproof footer data fetch completed");
     } catch (outerError) {
-      console.warn("���� Outer error in fetchFooterData:", outerError?.message || 'Unknown outer error');
+      console.warn("💥 Outer error in fetchFooterData:", outerError?.message || 'Unknown outer error');
       // Continue with fallback data - absolutely nothing should break the footer
     } finally {
       try {
