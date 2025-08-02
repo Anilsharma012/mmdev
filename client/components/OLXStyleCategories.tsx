@@ -68,7 +68,7 @@ export default function OLXStyleCategories() {
   ];
 
   useEffect(() => {
-    fetchCategories();
+    fetchData();
   }, []);
 
   const fetchData = async () => {
