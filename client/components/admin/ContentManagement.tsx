@@ -217,8 +217,8 @@ export default function ContentManagement() {
         }
       }
     } catch (error) {
-      console.error("Error updating page:", error);
-      setError("Failed to update page");
+      console.error("❌ Error updating page:", error);
+      setError(`Failed to update page: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setSaving(false);
     }
