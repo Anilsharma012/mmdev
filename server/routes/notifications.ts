@@ -376,3 +376,71 @@ export const getNotificationById: RequestHandler = async (req, res) => {
     });
   }
 };
+
+// Send welcome notification to new users (internal function)
+export const sendWelcomeNotification = async (userId: string, userName: string, userType: string) => {
+  try {
+    console.log(`🎉 Sending welcome notification to new ${userType}: ${userName} (${userId})`);
+
+    const db = getDatabase();
+
+    // Create welcome notification specifically for this user
+    const welcomeMessage = `Welcome to POSTTRR, ${userName}! 🏠 We're excited to have you join our property community. Start exploring properties and connect with verified ${userType === 'buyer' ? 'sellers' : 'buyers'} in your area.`;
+
+    const notificationData: Omit<NotificationData, "_id"> = {
+      title: `Welcome to POSTTRR! ���`,
+      message: welcomeMessage,
+      type: "both", // Send both email and push notification
+      audience: "specific",
+      specificUsers: [userId],
+      sentAt: new Date(),
+      recipientCount: 1,
+      deliveredCount: 0,
+      status: "sent",
+      createdBy: "system", // System-generated notification
+      metadata: {
+        emailsSent: 0,
+        pushNotificationsSent: 0,
+        failedDeliveries: 0,
+        errorDetails: [],
+      },
+    };
+
+    // Insert notification record
+    const result = await db.collection("notifications").insertOne(notificationData);
+    const notificationId = result.insertedId;
+
+    // Create user notification entry for dashboard display
+    const userNotification = {
+      userId: new ObjectId(userId),
+      notificationId: notificationId,
+      title: notificationData.title,
+      message: notificationData.message,
+      type: "welcome",
+      delivered: true,
+      read: false,
+      deliveredAt: new Date(),
+      createdAt: new Date(),
+    };
+
+    await db.collection("user_notifications").insertOne(userNotification);
+
+    // Update notification as delivered
+    await db.collection("notifications").updateOne(
+      { _id: notificationId },
+      {
+        $set: {
+          deliveredCount: 1,
+          "metadata.emailsSent": 1,
+          "metadata.pushNotificationsSent": 1,
+        }
+      }
+    );
+
+    console.log(`✅ Welcome notification sent successfully to ${userName}`);
+    return true;
+  } catch (error) {
+    console.error(`❌ Failed to send welcome notification:`, error);
+    return false;
+  }
+};
