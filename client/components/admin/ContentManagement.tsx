@@ -163,10 +163,17 @@ export default function ContentManagement() {
   };
 
   const handleUpdate = async () => {
-    if (!token || !selectedPage) return;
+    if (!token || !selectedPage) {
+      setError("No authentication token or selected page");
+      return;
+    }
 
     try {
       setSaving(true);
+      setError("");
+
+      console.log("🔄 Updating page:", selectedPage._id);
+      console.log("📄 Form data:", formData);
 
       const response = await fetch(`/api/admin/content/${selectedPage._id}`, {
         method: "PUT",
@@ -177,8 +184,12 @@ export default function ContentManagement() {
         body: JSON.stringify(formData),
       });
 
+      console.log("📡 Update response status:", response.status);
+
       if (response.ok) {
         const data = await response.json();
+        console.log("✅ Update response data:", data);
+
         if (data.success) {
           fetchPages();
           resetForm();
@@ -190,12 +201,20 @@ export default function ContentManagement() {
               : "Page updated successfully."
           );
           setTimeout(() => setSuccessMessage(""), 5000);
+          console.log("✅ Page update successful");
         } else {
           setError(data.error || "Failed to update page");
+          console.error("❌ Update failed:", data.error);
         }
       } else {
-        const errorData = await response.json();
-        setError(errorData.error || "Failed to update page");
+        const errorText = await response.text();
+        console.error("❌ Update response error:", response.status, errorText);
+        try {
+          const errorData = JSON.parse(errorText);
+          setError(errorData.error || `Failed to update page: ${response.status}`);
+        } catch {
+          setError(`Failed to update page: ${response.status} ${response.statusText}`);
+        }
       }
     } catch (error) {
       console.error("Error updating page:", error);
