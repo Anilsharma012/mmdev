@@ -917,6 +917,16 @@ export function createServer() {
   app.post("/api/footer/initialize", initializeFooterData);
   app.get("/api/footer/test", testFooterData);
 
+  // Health check endpoint for network monitoring
+  app.get("/api/health", (req, res) => {
+    res.json({
+      status: "ok",
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      environment: process.env.NODE_ENV || "development"
+    });
+  });
+
   return app;
 }
 
