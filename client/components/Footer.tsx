@@ -170,6 +170,14 @@ export default function Footer() {
       console.log("📴 Connection lost, footer will use cached data");
     };
 
+    // Listen for visibility change to refresh when page becomes visible
+    const handleVisibilityChange = () => {
+      if (!document.hidden && navigator.onLine) {
+        console.log("👁️ Page became visible, refreshing footer data");
+        fetchFooterData();
+      }
+    };
+
     window.addEventListener('footerRefresh', handleFooterRefresh);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
