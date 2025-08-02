@@ -271,37 +271,57 @@ export default function Footer() {
         });
       };
 
-      // Only try API calls if online and not in a problematic state
+      // Only try API calls if online and environment seems stable
       if (navigator.onLine && !document.hidden) {
-        // Try to fetch footer settings
-        const settingsData = await safelyFetchWithTimeout("/api/footer/settings", "Footer settings");
-        if (settingsData && settingsData.success) {
-          setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
-          setLastUpdated(settingsData.data.updatedAt || new Date().toISOString());
-        }
+        try {
+          // Attempt to fetch footer settings with bulletproof protection
+          const settingsData = await bulletproofFetch("/api/footer/settings", "Footer settings");
+          if (settingsData && settingsData.success && settingsData.data) {
+            try {
+              setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
+              setLastUpdated(settingsData.data.updatedAt || new Date().toISOString());
+            } catch (stateError) {
+              console.warn("❌ Error updating footer settings state:", stateError?.message);
+            }
+          }
 
-        // Try to fetch footer links
-        const linksData = await safelyFetchWithTimeout("/api/footer/links", "Footer links");
-        if (linksData && linksData.success && linksData.data && linksData.data.length > 0) {
-          // Replace fallback links with real data to prevent duplicates
-          setFooterLinks(linksData.data);
-        }
+          // Attempt to fetch footer links with bulletproof protection
+          const linksData = await bulletproofFetch("/api/footer/links", "Footer links");
+          if (linksData && linksData.success && linksData.data && Array.isArray(linksData.data)) {
+            try {
+              // Replace fallback links with real data to prevent duplicates
+              setFooterLinks(linksData.data);
+            } catch (stateError) {
+              console.warn("❌ Error updating footer links state:", stateError?.message);
+            }
+          }
 
-        // Try to fetch pages
-        const pagesData = await safelyFetchWithTimeout("/api/content/pages", "Footer pages");
-        if (pagesData && pagesData.success) {
-          setFooterPages(pagesData.data || []);
+          // Attempt to fetch pages with bulletproof protection
+          const pagesData = await bulletproofFetch("/api/content/pages", "Footer pages");
+          if (pagesData && pagesData.success && pagesData.data && Array.isArray(pagesData.data)) {
+            try {
+              setFooterPages(pagesData.data);
+            } catch (stateError) {
+              console.warn("❌ Error updating footer pages state:", stateError?.message);
+            }
+          }
+        } catch (apiError) {
+          console.warn("❌ API calls failed:", apiError?.message || 'Unknown API error');
         }
       } else {
         console.log("📴 Skipping API calls - offline or page hidden");
       }
 
-      console.log("🏁 Safe footer data fetch completed");
-    } catch (error) {
-      console.error("❌ Unexpected error in fetchFooterData:", error);
-      // Continue with fallback data - don't let any error break the footer
+      console.log("🏁 Bulletproof footer data fetch completed");
+    } catch (outerError) {
+      console.warn("���� Outer error in fetchFooterData:", outerError?.message || 'Unknown outer error');
+      // Continue with fallback data - absolutely nothing should break the footer
     } finally {
-      setLoading(false);
+      try {
+        setLoading(false);
+      } catch (finalError) {
+        console.warn("❌ Error setting loading state:", finalError?.message);
+      }
     }
   };
 
