@@ -44,7 +44,7 @@ const UserDashboard = () => {
       navigate("/login");
       return;
     }
-    fetchUserProperties();
+    fetchUserData();
   }, [user]);
 
   const fetchUserProperties = async () => {
