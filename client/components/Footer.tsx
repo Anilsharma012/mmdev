@@ -88,11 +88,25 @@ export default function Footer() {
       fetchFooterData();
     };
 
+    // Listen for online/offline events
+    const handleOnline = () => {
+      console.log("🌐 Connection restored, refreshing footer data");
+      fetchFooterData();
+    };
+
+    const handleOffline = () => {
+      console.log("📴 Connection lost, footer will use cached data");
+    };
+
     window.addEventListener('footerRefresh', handleFooterRefresh);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     return () => {
       clearInterval(interval);
       window.removeEventListener('footerRefresh', handleFooterRefresh);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
