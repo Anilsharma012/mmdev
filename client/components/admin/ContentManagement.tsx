@@ -725,6 +725,15 @@ export default function ContentManagement() {
                       <Button
                         size="sm"
                         variant="outline"
+                        onClick={() => testUpdate(page)}
+                        disabled={saving}
+                        className="text-green-600 hover:text-green-700"
+                      >
+                        <Check className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
                         onClick={() => handleDelete(page._id)}
                         className="text-red-600 hover:text-red-700"
                       >
