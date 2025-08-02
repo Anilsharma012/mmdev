@@ -453,6 +453,15 @@ export default function FooterManagement() {
             <Check className="h-4 w-4 mr-2" />
             Test Connection
           </Button>
+          <Button
+            onClick={testLiveUpdate}
+            variant="outline"
+            disabled={saving}
+            className="text-purple-600 border-purple-300 hover:bg-purple-50"
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Test Live Update
+          </Button>
         </div>
       </div>
 
