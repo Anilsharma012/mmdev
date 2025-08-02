@@ -457,7 +457,7 @@ export const verifyOTP: RequestHandler = async (req, res) => {
 
       // Send welcome notification to new user
       try {
-        await sendWelcomeNotification(result.insertedId.toString(), name, "seller");
+        await sendWelcomeNotification(result.insertedId.toString(), newUser.name, "seller");
       } catch (notificationError) {
         console.warn("⚠️ Failed to send welcome notification:", notificationError);
         // Don't fail registration if notification fails
