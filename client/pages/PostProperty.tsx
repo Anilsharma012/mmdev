@@ -476,8 +476,12 @@ export default function PostProperty() {
                   value={formData.title}
                   onChange={(e) => handleInputChange("title", e.target.value)}
                   placeholder="e.g., 3 BHK Luxury Apartment in Sector 12"
+                  className={!formData.title.trim() ? "border-red-300" : ""}
                   required
                 />
+                {!formData.title.trim() && (
+                  <p className="text-red-500 text-xs mt-1">Property title is required</p>
+                )}
               </div>
 
               <div>
