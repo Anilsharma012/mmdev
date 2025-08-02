@@ -140,19 +140,22 @@ export default function Footer() {
   };
 
   useEffect(() => {
-    // Initialize fallback data first
+    // Initialize fallback data immediately so footer shows up instantly
     initializeFallbackData();
+    setLoading(false); // Stop loading immediately since we have fallback data
 
-    // Then try to fetch real data
-    fetchFooterData();
+    // Delay the API call to avoid blocking the initial render
+    const initialFetchTimeout = setTimeout(() => {
+      fetchFooterData(true); // Mark as delayed fetch
+    }, 2000); // Wait 2 seconds before trying API calls
 
-    // Auto-refresh footer data every 10 minutes to pick up admin changes (reduced frequency)
+    // Auto-refresh footer data every 15 minutes to pick up admin changes (further reduced frequency)
     const interval = setInterval(() => {
       // Only auto-refresh if online and document is visible
       if (navigator.onLine && !document.hidden) {
         fetchFooterData();
       }
-    }, 10 * 60 * 1000); // 10 minutes
+    }, 15 * 60 * 1000); // 15 minutes
 
     // Listen for custom refresh events from admin panel
     const handleFooterRefresh = () => {
