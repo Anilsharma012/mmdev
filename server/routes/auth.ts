@@ -454,6 +454,14 @@ export const verifyOTP: RequestHandler = async (req, res) => {
         _id: result.insertedId,
         ...newUser,
       };
+
+      // Send welcome notification to new user
+      try {
+        await sendWelcomeNotification(result.insertedId.toString(), name, "seller");
+      } catch (notificationError) {
+        console.warn("⚠️ Failed to send welcome notification:", notificationError);
+        // Don't fail registration if notification fails
+      }
     }
 
     // Generate JWT token
