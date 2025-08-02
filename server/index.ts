@@ -251,6 +251,9 @@ import {
   getBankTransferStats,
 } from "./routes/bank-transfers";
 
+// Test data utilities
+import { addBankTransferTestData } from "./scripts/addBankTransferTestData";
+
 // Seller dashboard routes
 import {
   getSellerProperties,
