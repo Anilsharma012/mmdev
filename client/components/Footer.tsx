@@ -252,7 +252,7 @@ export default function Footer() {
                   <Twitter className="h-5 w-5" />
                 </a>
               )}
-              {footerSettings.socialLinks.instagram && (
+              {footerSettings.socialLinks?.instagram && (
                 <a 
                   href={footerSettings.socialLinks.instagram} 
                   target="_blank" 
