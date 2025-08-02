@@ -486,11 +486,13 @@ export default function PostProperty() {
                 </label>
                 <Select
                   value={formData.propertyType}
-                  onValueChange={(value) =>
-                    handleInputChange("propertyType", value)
-                  }
+                  onValueChange={(value) => {
+                    handleInputChange("propertyType", value);
+                    // Clear subcategory when property type changes
+                    handleInputChange("subCategory", "");
+                  }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className={!formData.propertyType ? "border-red-300" : ""}>
                     <SelectValue placeholder="Select property type" />
                   </SelectTrigger>
                   <SelectContent>
