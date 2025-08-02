@@ -499,7 +499,7 @@ export default function Footer() {
             <ul className="space-y-3">
               {/* Dynamic legal links from admin panel */}
               {getLinksBySection('legal').map((link) => (
-                <li key={link._id}>
+                <li key={`legal-link-${link._id}`}>
                   <Link
                     to={link.url}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
@@ -513,25 +513,16 @@ export default function Footer() {
                 </li>
               ))}
 
-              {/* Dynamic legal pages from admin */}
-              {legalPages.map((page) => (
-                <li key={page._id}>
-                  <Link
-                    to={page.url || `/${page.slug}`}
-                    className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
-                    target={page.isExternal ? "_blank" : "_self"}
-                    rel={page.isExternal ? "noopener noreferrer" : ""}
-                  >
-                    <span className="w-2 h-2 bg-red-300 rounded-full group-hover:bg-white transition-colors"></span>
-                    <span>{page.title}</span>
-                    {page.isExternal && <ExternalLink className="h-3 w-3" />}
-                  </Link>
-                </li>
-              ))}
-
-              {/* Additional footer pages */}
-              {footerPages.filter(page => !quickLinks.includes(page) && !legalPages.includes(page)).slice(0, 3).map((page) => (
-                <li key={page._id}>
+              {/* Dynamic legal pages (only if not already covered by links) */}
+              {legalPages.filter(page => {
+                // Only show pages that don't conflict with existing legal links
+                const existingLegalLinks = getLinksBySection('legal');
+                return !existingLegalLinks.some(link =>
+                  link.url === (page.url || `/${page.slug}`) ||
+                  link.title.toLowerCase() === page.title.toLowerCase()
+                );
+              }).map((page) => (
+                <li key={`legal-page-${page._id}`}>
                   <Link
                     to={page.url || `/${page.slug}`}
                     className="text-red-100 hover:text-white transition-all duration-300 text-sm flex items-center space-x-2 group"
