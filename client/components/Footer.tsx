@@ -96,51 +96,76 @@ export default function Footer() {
   const fetchFooterData = async () => {
     try {
       setLoading(true);
+      console.log("🔄 Starting footer data fetch...");
 
       // Fetch footer pages from admin-created content
-      const pagesResponse = await fetch("/api/content/pages");
-      if (pagesResponse.ok) {
-        const pagesData = await pagesResponse.json();
-        if (pagesData.success) {
-          // All published pages will appear in footer
-          setFooterPages(pagesData.data);
-        }
-      } else {
-        console.warn("Could not fetch footer pages:", pagesResponse.status);
-      }
-
-      // Fetch custom footer links (optional)
       try {
-        const linksResponse = await fetch("/api/footer/links");
-        if (linksResponse.ok) {
-          const linksData = await linksResponse.json();
-          if (linksData.success) {
-            setFooterLinks(linksData.data);
+        console.log("📄 Fetching footer pages...");
+        const pagesResponse = await fetch("/api/content/pages");
+        console.log(`📄 Pages response status: ${pagesResponse.status}`);
+
+        if (pagesResponse.ok) {
+          const pagesData = await pagesResponse.json();
+          console.log("📄 Pages data:", pagesData);
+          if (pagesData.success) {
+            setFooterPages(pagesData.data || []);
+            console.log(`✅ Loaded ${pagesData.data?.length || 0} footer pages`);
           }
+        } else {
+          console.warn("Could not fetch footer pages:", pagesResponse.status);
         }
       } catch (error) {
-        console.warn("Footer links API not available:", error);
-        // Footer links API might not exist yet, that's okay
-        console.log("Footer links API not available, using default links");
+        console.warn("Error fetching footer pages:", error);
+      }
+
+      // Fetch custom footer links
+      try {
+        console.log("🔗 Fetching footer links...");
+        const linksResponse = await fetch("/api/footer/links");
+        console.log(`🔗 Links response status: ${linksResponse.status}`);
+
+        if (linksResponse.ok) {
+          const linksData = await linksResponse.json();
+          console.log("🔗 Links data:", linksData);
+          if (linksData.success) {
+            setFooterLinks(linksData.data || []);
+            console.log(`✅ Loaded ${linksData.data?.length || 0} footer links`);
+          } else {
+            console.warn("Footer links API returned unsuccessful response:", linksData);
+          }
+        } else {
+          console.warn(`Footer links API returned ${linksResponse.status}`);
+        }
+      } catch (error) {
+        console.warn("Footer links API error:", error);
       }
 
       // Fetch footer settings
       try {
+        console.log("⚙️ Fetching footer settings...");
         const settingsResponse = await fetch("/api/footer/settings");
+        console.log(`⚙️ Settings response status: ${settingsResponse.status}`);
+
         if (settingsResponse.ok) {
           const settingsData = await settingsResponse.json();
+          console.log("⚙️ Settings data:", settingsData);
           if (settingsData.success) {
             setFooterSettings(prev => ({ ...prev, ...settingsData.data }));
             setLastUpdated(settingsData.data.updatedAt || new Date().toISOString());
             console.log("✅ Footer settings loaded successfully");
+          } else {
+            console.warn("Footer settings API returned unsuccessful response:", settingsData);
           }
         } else {
           console.warn(`Footer settings API returned ${settingsResponse.status}`);
+          const errorText = await settingsResponse.text();
+          console.warn("Footer settings error response:", errorText);
         }
       } catch (error) {
         console.warn("Footer settings API error:", error);
       }
 
+      console.log("🏁 Footer data fetch completed");
     } catch (error) {
       console.error("Error fetching footer data:", error);
     } finally {
