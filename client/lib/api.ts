@@ -114,6 +114,7 @@ export const createApiUrl = (endpoint: string): string => {
 export const apiRequest = async (
   endpoint: string,
   options: RequestInit = {},
+  retryCount = 0
 ): Promise<{ data: any; status: number; ok: boolean }> => {
   const url = createApiUrl(endpoint);
   const controller = new AbortController();
