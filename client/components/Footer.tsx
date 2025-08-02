@@ -294,14 +294,14 @@ export default function Footer() {
           </div>
 
           {/* Popular Locations */}
-          {footerSettings.showLocations && (
+          {footerSettings.showLocations && footerSettings.locations && (
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
                 <MapPin className="h-5 w-5" />
                 <h3 className="text-lg font-semibold">POPULAR LOCATIONS</h3>
               </div>
               <ul className="space-y-3">
-                {footerSettings.locations.map((location) => (
+                {footerSettings.locations?.map((location) => (
                   <li key={location}>
                     <Link 
                       to={`/properties?location=${location.toLowerCase()}`}
