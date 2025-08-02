@@ -692,8 +692,14 @@ export default function Footer() {
               </div>
               <button
                 onClick={() => {
-                  console.log("🔄 Manual footer refresh triggered");
-                  fetchFooterData();
+                  try {
+                    console.log("🔄 Manual footer refresh triggered");
+                    fetchFooterData().catch(error => {
+                      console.warn("🚨 Manual refresh failed:", error?.message);
+                    });
+                  } catch (buttonError) {
+                    console.warn("❌ Manual refresh button error:", buttonError?.message);
+                  }
                 }}
                 className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
                 disabled={!navigator.onLine}
