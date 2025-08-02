@@ -490,7 +490,7 @@ export default function Footer() {
             {/* Debug info - remove in production */}
             <div className="text-xs text-red-200/50 mt-2">
               Debug: Links: {footerLinks.length} | Pages: {footerPages.length} |
-              Company: {footerSettings.companyName} | Social: {Object.keys(footerSettings.socialLinks).length}
+              Company: {footerSettings.companyName || 'Not loaded'} | Social: {Object.keys(footerSettings.socialLinks || {}).length}
             </div>
           </div>
         </div>
