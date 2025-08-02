@@ -240,6 +240,17 @@ import {
   initializeDefaultSlider,
 } from "./routes/homepage-slider";
 
+// Bank transfer routes
+import {
+  getAllBankTransfers,
+  createBankTransfer,
+  updateBankTransferStatus,
+  getBankTransferById,
+  getUserBankTransfers,
+  deleteBankTransfer,
+  getBankTransferStats,
+} from "./routes/bank-transfers";
+
 // Seller dashboard routes
 import {
   getSellerProperties,
@@ -551,7 +562,7 @@ export function createServer() {
   app.put("/api/test-property-approval/:propertyId", async (req, res) => {
     try {
       console.log("🧪 TEST: Property approval request received:");
-      console.log("��� URL path:", req.path);
+      console.log("📋 URL path:", req.path);
       console.log("📋 Route params:", req.params);
       console.log("📋 Property ID:", req.params.propertyId);
       console.log("📋 Request body:", req.body);
