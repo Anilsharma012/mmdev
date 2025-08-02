@@ -306,6 +306,25 @@ const UserDashboard = () => {
               <div className="text-sm text-gray-600">Inquiries</div>
             </CardContent>
           </Card>
+
+          <Card
+            className={`cursor-pointer transition-all duration-200 ${
+              activeTab === 'notifications' ? 'border-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+            }`}
+            onClick={() => setActiveTab('notifications')}
+          >
+            <CardContent className="p-4 text-center">
+              <div className="relative">
+                <div className="text-2xl font-bold text-blue-600 mb-1">{notifications.length}</div>
+                <div className="text-sm text-gray-600">Notifications</div>
+                {stats.unreadNotifications > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-4 w-4 text-xs bg-red-500 text-white rounded-full flex items-center justify-center">
+                    {stats.unreadNotifications}
+                  </Badge>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Premium Listings Section */}
