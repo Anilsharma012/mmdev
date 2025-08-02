@@ -867,6 +867,17 @@ export function createServer() {
   // Public homepage slider routes
   app.get("/api/homepage-sliders", getActiveHomepageSliders);
 
+  // Bank transfer management routes
+  app.get("/api/admin/bank-transfers", authenticateToken, requireAdmin, getAllBankTransfers);
+  app.get("/api/admin/bank-transfers/stats", authenticateToken, requireAdmin, getBankTransferStats);
+  app.get("/api/admin/bank-transfers/:transferId", authenticateToken, requireAdmin, getBankTransferById);
+  app.put("/api/admin/bank-transfers/:transferId/status", authenticateToken, requireAdmin, updateBankTransferStatus);
+  app.delete("/api/admin/bank-transfers/:transferId", authenticateToken, requireAdmin, deleteBankTransfer);
+
+  // User bank transfer routes
+  app.post("/api/bank-transfers", authenticateToken, createBankTransfer);
+  app.get("/api/user/bank-transfers", authenticateToken, getUserBankTransfers);
+
   // Seller dashboard routes
   app.get("/api/seller/properties", authenticateToken, getSellerProperties);
   app.get("/api/seller/notifications", authenticateToken, getSellerNotifications);
