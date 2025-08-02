@@ -416,6 +416,11 @@ export function createServer() {
   // User property management routes
   app.get("/api/user/properties", authenticateToken, getUserProperties);
 
+  // User notification routes
+  app.get("/api/user/notifications", authenticateToken, getUserNotifications);
+  app.put("/api/user/notifications/:notificationId/read", authenticateToken, markUserNotificationAsRead);
+  app.delete("/api/user/notifications/:notificationId", authenticateToken, deleteUserNotification);
+
   // Admin property approval routes
   app.get("/api/admin/properties/pending", authenticateToken, requireAdmin, getPendingProperties);
   app.put("/api/admin/properties/:propertyId/approval", authenticateToken, requireAdmin, updatePropertyApproval);
