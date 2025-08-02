@@ -71,21 +71,55 @@ export default function OLXStyleCategories() {
     fetchCategories();
   }, []);
 
-  const fetchCategories = async () => {
+  const fetchData = async () => {
     try {
       const { api } = await import('../lib/api');
-      const response = await api.get("categories");
-      const data = response.data;
 
-      if (data.success && data.data.length > 0) {
-        setCategories(data.data.slice(0, 10));
+      // Fetch both categories and sliders in parallel
+      const [categoriesResponse, slidersResponse] = await Promise.all([
+        api.get("categories"),
+        fetch("/api/homepage-sliders").then(res => res.json())
+      ]);
+
+      // Handle categories
+      const categoriesData = categoriesResponse.data;
+      if (categoriesData.success && categoriesData.data.length > 0) {
+        setCategories(categoriesData.data.slice(0, 10));
       } else {
         // Use default categories if API fails
         setCategories(defaultCategories as any);
       }
+
+      // Handle sliders
+      if (slidersResponse.success && slidersResponse.data.length > 0) {
+        setSliders(slidersResponse.data);
+      } else {
+        // Set default slider if no sliders found
+        setSliders([{
+          _id: 'default',
+          title: 'Find Properties in Rohtak',
+          subtitle: 'Search from thousands of listings',
+          icon: '🏠',
+          backgroundColor: 'from-[#C70000] to-red-600',
+          textColor: 'text-white',
+          isActive: true,
+          order: 1
+        }]);
+      }
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      console.error("Error fetching data:", error);
       setCategories(defaultCategories as any);
+      // Set default slider on error
+      setSliders([{
+        _id: 'default',
+        title: 'Find Properties in Rohtak',
+        subtitle: 'Search from thousands of listings',
+        icon: '🏠',
+        backgroundColor: 'from-[#C70000] to-red-600',
+        textColor: 'text-white',
+        isActive: true,
+        order: 1
+      }]);
     } finally {
       setLoading(false);
     }
