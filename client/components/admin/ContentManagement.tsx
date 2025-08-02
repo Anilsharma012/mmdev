@@ -561,6 +561,9 @@ export default function ContentManagement() {
               <Link className="h-3 w-3 mr-1" />
               Auto Footer Integration
             </span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${token ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+              🔑 Auth: {token ? 'Connected' : 'Missing'}
+            </span>
           </div>
         </div>
         <div className="flex space-x-2">
