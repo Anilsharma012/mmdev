@@ -56,6 +56,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
+import { withAdminErrorBoundary } from "./AdminErrorBoundary";
 
 interface Property {
   _id: string;
