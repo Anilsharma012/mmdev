@@ -724,22 +724,22 @@ export default function CompletePropertyManagement() {
                 <TableRow key={property._id || property.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-start space-x-3">
-                      {property.images.length > 0 && (
-                        <img 
-                          src={property.images[0]} 
-                          alt={property.title}
+                      {property.images && property.images.length > 0 && (
+                        <img
+                          src={property.images[0]}
+                          alt={property.title || 'Property'}
                           className="w-16 h-16 object-cover rounded-lg"
                         />
                       )}
                       <div>
-                        <p className="font-semibold">{property.title}</p>
-                        <p className="text-sm text-gray-500">{property.propertyType} • {property.subCategory}</p>
+                        <p className="font-semibold">{property.title || 'Untitled Property'}</p>
+                        <p className="text-sm text-gray-500">{property.propertyType || 'Unknown Type'} • {property.subCategory || 'Unknown Category'}</p>
                         <p className="text-sm text-gray-500 flex items-center">
                           <MapPin className="h-3 w-3 mr-1" />
                           {property.location?.area ? `${property.location.area}, ` : ''}{property.location?.city || 'Unknown Location'}
                         </p>
                         <p className="text-lg font-bold text-[#C70000]">
-                          ₹{property.price.toLocaleString()}
+                          ₹{(property.price || 0).toLocaleString()}
                           {property.priceType === "rent" && "/month"}
                         </p>
                       </div>
@@ -747,12 +747,12 @@ export default function CompletePropertyManagement() {
                   </TableCell>
                   <TableCell>
                     <div>
-                      <p className="font-medium">{property.ownerName || property.contactInfo.name}</p>
+                      <p className="font-medium">{property.ownerName || property.contactInfo?.name || 'Unknown Owner'}</p>
                       <p className="text-sm text-gray-500 flex items-center">
                         <Phone className="h-3 w-3 mr-1" />
-                        {property.contactInfo.phone}
+                        {property.contactInfo?.phone || 'No phone'}
                       </p>
-                      {property.contactInfo.whatsappNumber && (
+                      {property.contactInfo?.whatsappNumber && (
                         <p className="text-sm text-gray-500">
                           WhatsApp: {property.contactInfo.whatsappNumber}
                         </p>
@@ -792,11 +792,11 @@ export default function CompletePropertyManagement() {
                     <div className="space-y-1">
                       <div className="flex items-center space-x-1">
                         <Eye className="h-3 w-3 text-gray-400" />
-                        <span className="text-sm">{property.views} views</span>
+                        <span className="text-sm">{property.views || 0} views</span>
                       </div>
                       <div className="flex items-center space-x-1">
                         <Phone className="h-3 w-3 text-gray-400" />
-                        <span className="text-sm">{property.inquiries} inquiries</span>
+                        <span className="text-sm">{property.inquiries || 0} inquiries</span>
                       </div>
                     </div>
                   </TableCell>
