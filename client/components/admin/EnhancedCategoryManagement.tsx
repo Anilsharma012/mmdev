@@ -320,9 +320,12 @@ export default function EnhancedCategoryManagement() {
   };
 
   const filteredCategories = categories.filter(category => {
-    const matchesSearch = category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         category.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filterStatus === "all" || 
+    const safeName = category.name || '';
+    const safeDescription = category.description || '';
+    const safeSearchTerm = searchTerm || '';
+    const matchesSearch = safeName.toLowerCase().includes(safeSearchTerm.toLowerCase()) ||
+                         safeDescription.toLowerCase().includes(safeSearchTerm.toLowerCase());
+    const matchesFilter = filterStatus === "all" ||
                          (filterStatus === "active" && category.active) ||
                          (filterStatus === "inactive" && !category.active);
     return matchesSearch && matchesFilter;
