@@ -736,7 +736,7 @@ export default function CompletePropertyManagement() {
                         <p className="text-sm text-gray-500">{property.propertyType} • {property.subCategory}</p>
                         <p className="text-sm text-gray-500 flex items-center">
                           <MapPin className="h-3 w-3 mr-1" />
-                          {property.location.area}, {property.location.city}
+                          {property.location?.area ? `${property.location.area}, ` : ''}{property.location?.city || 'Unknown Location'}
                         </p>
                         <p className="text-lg font-bold text-[#C70000]">
                           ₹{property.price.toLocaleString()}
