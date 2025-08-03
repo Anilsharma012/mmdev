@@ -891,9 +891,9 @@ export default function FooterManagement() {
                 <div>
                   <label className="block text-sm font-medium mb-2">Locations (comma-separated)</label>
                   <Input
-                    value={footerSettings.locations.join(", ")}
-                    onChange={(e) => setFooterSettings({ 
-                      ...footerSettings, 
+                    value={(footerSettings.locations || []).join(", ")}
+                    onChange={(e) => setFooterSettings({
+                      ...footerSettings,
                       locations: e.target.value.split(",").map(loc => loc.trim()).filter(loc => loc)
                     })}
                     placeholder="Kolkata, Mumbai, Delhi, Bangalore"
@@ -951,7 +951,7 @@ export default function FooterManagement() {
                     <div className="space-y-3">
                       <h4 className="text-lg font-semibold">POPULAR LOCATIONS</h4>
                       <ul className="space-y-2">
-                        {footerSettings.locations.slice(0, 6).map((location, index) => (
+                        {(footerSettings.locations || []).slice(0, 6).map((location, index) => (
                           <li key={index} className="text-red-100 text-sm">• {location}</li>
                         ))}
                       </ul>
@@ -1064,7 +1064,7 @@ export default function FooterManagement() {
                 <li>• Quick Links: {footerLinks.filter(l => l.section === 'quick_links').length}</li>
                 <li>• Legal Pages: {footerLinks.filter(l => l.section === 'legal').length}</li>
                 <li>• Company: {footerSettings.companyName}</li>
-                <li>• Locations: {footerSettings.locations.length}</li>
+                <li>• Locations: {(footerSettings.locations || []).length}</li>
               </ul>
             </div>
 
