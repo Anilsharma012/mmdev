@@ -367,7 +367,7 @@ function CompletePropertyManagement() {
       return;
     }
 
-    console.log(`🔄 Updating approval status for property: ${propertyId} -> ${status}`);
+    console.log(`�� Updating approval status for property: ${propertyId} -> ${status}`);
     console.log(`🔍 Property object:`, properties.find(p => p._id === propertyId));
     console.log(`🔗 API endpoint will be: admin/properties/${propertyId}/approval`);
 
@@ -1177,3 +1177,5 @@ function CompletePropertyManagement() {
     </div>
   );
 }
+
+export default withAdminErrorBoundary(CompletePropertyManagement);
