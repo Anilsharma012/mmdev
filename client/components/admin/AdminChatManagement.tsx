@@ -264,13 +264,14 @@ export default function AdminChatManagement() {
   };
 
   const filteredConversations = conversations.filter(conv => {
-    const matchesSearch = 
-      conv.buyerName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      conv.sellerName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      conv.propertyTitle?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      conv.lastMessage?.toLowerCase().includes(searchQuery.toLowerCase());
+    const safeSearchQuery = (searchQuery || '').toLowerCase();
+    const matchesSearch =
+      conv.buyerName?.toLowerCase().includes(safeSearchQuery) ||
+      conv.sellerName?.toLowerCase().includes(safeSearchQuery) ||
+      conv.propertyTitle?.toLowerCase().includes(safeSearchQuery) ||
+      conv.lastMessage?.toLowerCase().includes(safeSearchQuery);
 
-    const matchesFilter = 
+    const matchesFilter =
       filterType === 'all' ||
       (filterType === 'bot' && conv.isBot) ||
       (filterType === 'human' && !conv.isBot) ||
