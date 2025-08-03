@@ -92,7 +92,7 @@ interface Property {
   ownerName: string;
 }
 
-export default function CompletePropertyManagement() {
+function CompletePropertyManagement() {
   const { token } = useAuth();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
