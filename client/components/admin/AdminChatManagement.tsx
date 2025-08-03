@@ -395,7 +395,7 @@ export default function AdminChatManagement() {
                           {conversation.propertyTitle}
                         </div>
                         <div className="text-xs text-gray-400">
-                          {conversation.lastMessage.substring(0, 50)}...
+                          {(conversation.lastMessage || '').substring(0, 50)}...
                         </div>
                       </div>
                     </div>
@@ -465,7 +465,7 @@ export default function AdminChatManagement() {
                             Property: {conversation.propertyTitle}
                           </div>
                           <div className="text-xs text-gray-600 mt-1">
-                            {conversation.lastMessage.substring(0, 60)}...
+                            {(conversation.lastMessage || '').substring(0, 60)}...
                           </div>
                         </div>
                         <div className="text-right">
