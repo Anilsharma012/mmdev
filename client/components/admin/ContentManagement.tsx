@@ -409,8 +409,11 @@ export default function ContentManagement() {
   };
 
   const filteredPages = pages.filter(page => {
-    const matchesSearch = page.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         page.slug.toLowerCase().includes(searchTerm.toLowerCase());
+    const safeTitle = page.title || '';
+    const safeSlug = page.slug || '';
+    const safeSearchTerm = searchTerm || '';
+    const matchesSearch = safeTitle.toLowerCase().includes(safeSearchTerm.toLowerCase()) ||
+                         safeSlug.toLowerCase().includes(safeSearchTerm.toLowerCase());
     const matchesStatus = selectedStatus === "all" || page.status === selectedStatus;
     const matchesType = selectedType === "all" || page.type === selectedType;
     
