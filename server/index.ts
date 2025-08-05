@@ -195,7 +195,7 @@ import {
   initializeContentPages,
   getPublishedPages,
   trackPageView,
-} from "./routes/content\";outes/content";
+} from "./routes/content";
 
 // Database test routes
 import {
