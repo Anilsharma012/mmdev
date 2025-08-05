@@ -58,7 +58,7 @@ function OLXStyleCategories() {
   const defaultCategories = [
     { name: "Cars", slug: "cars", icon: "🚗" },
     { name: "Properties", slug: "properties", icon: "🏢" },
-    { name: "Mobiles", slug: "mobiles", icon: "📱" },
+    { name: "Mobiles", slug: "mobiles", icon: "��" },
     { name: "Jobs", slug: "jobs", icon: "💼" },
     { name: "Fashion", slug: "fashion", icon: "👕" },
     { name: "Bikes", slug: "bikes", icon: "🏍️" },
@@ -76,51 +76,47 @@ function OLXStyleCategories() {
     // Set default/empty data immediately to prevent UI blocking
     setSliders([]); // No sliders needed since we removed Rohtak section
 
+    // Use default categories immediately to prevent empty UI
+    console.log("📂 Loading default categories first...");
+    setCategories(defaultCategories as any);
+
     try {
-      // Try simple fetch first, fallback to enhanced API if needed
-      let categoriesData;
+      // Try simple fetch with timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
 
       try {
-        console.log("🔄 Fetching categories with simple fetch...");
+        console.log("🔄 Fetching categories with timeout...");
         const response = await fetch('/api/categories', {
           headers: { 'Content-Type': 'application/json' },
-          cache: 'no-cache'
+          cache: 'no-cache',
+          signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
 
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
-            console.log("✅ Categories loaded successfully:", data.data.length);
+            console.log("✅ Categories loaded successfully, replacing defaults:", data.data.length);
             setCategories(data.data.slice(0, 10));
-            return; // Success, no need for fallback
+            return; // Success
           }
         }
 
-        console.log("⚠️ Simple fetch didn't return expected data, trying enhanced API...");
-      } catch (simpleError) {
-        console.warn("⚠️ Simple fetch failed:", simpleError.message);
-      }
+        console.log("⚠️ API response not as expected, keeping defaults");
+      } catch (fetchError) {
+        clearTimeout(timeoutId);
 
-      // Fallback to enhanced API if simple fetch failed
-      try {
-        const { enhancedApi } = await import('../lib/api-enhanced');
-        const categoriesResponse = await enhancedApi.get("categories");
-
-        if (categoriesResponse.data.success && categoriesResponse.data.data && categoriesResponse.data.data.length > 0) {
-          console.log("✅ Enhanced API categories loaded:", categoriesResponse.data.data.length);
-          setCategories(categoriesResponse.data.data.slice(0, 10));
+        if (fetchError.name === 'AbortError') {
+          console.warn("⏰ Fetch timeout - keeping default categories");
         } else {
-          throw new Error("Enhanced API returned no categories");
+          console.warn("⚠️ Fetch failed:", fetchError.message, "- keeping defaults");
         }
-      } catch (enhancedError) {
-        console.warn("⚠️ Enhanced API also failed:", enhancedError.message);
-        console.log("📂 Using default categories");
-        setCategories(defaultCategories as any);
       }
 
     } catch (error) {
-      console.error("❌ All fetch methods failed:", error);
-      setCategories(defaultCategories as any);
+      console.error("❌ Unexpected error:", error.message || error);
     } finally {
       setLoading(false);
     }
