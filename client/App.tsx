@@ -36,7 +36,8 @@ import StaffAdmin from "./pages/StaffAdmin";
 import EnhancedSellerDashboard from "./pages/EnhancedSellerDashboard";
 import NotFound from "./pages/NotFound";
 import FooterTest from "./pages/FooterTest";
-import NetworkStatus from "./components/NetworkStatus";
+import FooterDebugPage from "./pages/FooterDebugPage";
+import NetworkStatus from "./components/NetworkStatus\";ts/NetworkStatus";
 
 const queryClient = new QueryClient();
 
