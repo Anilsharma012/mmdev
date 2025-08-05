@@ -148,27 +148,29 @@ function OLXStyleCategories() {
 
   return (
     <div className="bg-white">
-      {/* Dynamic Slider Section */}
-      <div className="mx-4 mt-4 mb-6">
-        <div className="space-y-3">
-          {sliders.map((slider) => (
-            <div
-              key={slider._id}
-              className={`bg-gradient-to-r ${slider.backgroundColor} rounded-lg p-4 ${slider.textColor} relative overflow-hidden`}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-lg">{slider.title}</h3>
-                  <p className="text-sm opacity-90">{slider.subtitle}</p>
+      {/* Dynamic Slider Section - Only render if sliders exist */}
+      {sliders.length > 0 && (
+        <div className="mx-4 mt-4 mb-6">
+          <div className="space-y-3">
+            {sliders.map((slider) => (
+              <div
+                key={slider._id}
+                className={`bg-gradient-to-r ${slider.backgroundColor} rounded-lg p-4 ${slider.textColor} relative overflow-hidden`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-bold text-lg">{slider.title}</h3>
+                    <p className="text-sm opacity-90">{slider.subtitle}</p>
+                  </div>
+                  <div className="text-3xl">{slider.icon}</div>
                 </div>
-                <div className="text-3xl">{slider.icon}</div>
+                <div className="absolute -right-2 -top-2 w-16 h-16 bg-white bg-opacity-10 rounded-full"></div>
+                <div className="absolute -right-6 -bottom-2 w-12 h-12 bg-white bg-opacity-10 rounded-full"></div>
               </div>
-              <div className="absolute -right-2 -top-2 w-16 h-16 bg-white bg-opacity-10 rounded-full"></div>
-              <div className="absolute -right-6 -bottom-2 w-12 h-12 bg-white bg-opacity-10 rounded-full"></div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Categories Grid */}
       <div className="px-4 pb-6">
