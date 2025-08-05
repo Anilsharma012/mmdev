@@ -1,17 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../hooks/useAuth';
+import { useState, useEffect } from "react";
+import { useAuth } from "../../hooks/useAuth";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '../ui/card';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Textarea } from '../ui/textarea';
-import { Badge } from '../ui/badge';
-import { Switch } from '../ui/switch';
-import { Label } from '../ui/label';
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  EyeOff,
+  Save,
+  X,
+  Upload,
+  RefreshCw,
+  Image as ImageIcon,
+  Check,
+  AlertCircle,
+  ChevronUp,
+  ChevronDown,
+} from "lucide-react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Badge } from "../ui/badge";
 import {
   Table,
   TableBody,
@@ -19,441 +27,556 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '../ui/table';
+} from "../ui/table";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../ui/dialog';
+} from "../ui/dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/select';
-import {
-  Trash2,
-  Edit,
-  Plus,
-  Home,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  Save,
-  X,
-} from 'lucide-react';
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
 
-interface SliderItem {
-  _id: string;
-  title: string;
-  subtitle: string;
-  icon: string;
-  backgroundColor: string;
-  textColor: string;
-  isActive: boolean;
-  order: number;
-  createdAt: string;
-  updatedAt: string;
+interface SliderImage {
+  _id?: string;
+  url: string;
+  alt: string;
+  title?: string;
+  subtitle?: string;
+  isActive?: boolean;
+  order?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-const HomepageSliderManagement = () => {
-  const { user } = useAuth();
-  const [sliders, setSliders] = useState<SliderItem[]>([]);
+export default function HomepageSliderManagement() {
+  const { token } = useAuth();
+  const [sliders, setSliders] = useState<SliderImage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [selectedSlider, setSelectedSlider] = useState<SliderItem | null>(null);
-  const [formData, setFormData] = useState({
-    title: '',
-    subtitle: '',
-    icon: '🏠',
-    backgroundColor: 'from-[#C70000] to-red-600',
-    textColor: 'text-white',
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingSlider, setEditingSlider] = useState<SliderImage | null>(null);
+  const [formData, setFormData] = useState<Partial<SliderImage>>({
+    url: "",
+    alt: "",
+    title: "",
+    subtitle: "",
     isActive: true,
     order: 1,
   });
 
-  const backgroundOptions = [
-    { value: 'from-[#C70000] to-red-600', label: 'Red Gradient', preview: 'bg-gradient-to-r from-[#C70000] to-red-600' },
-    { value: 'from-blue-500 to-blue-700', label: 'Blue Gradient', preview: 'bg-gradient-to-r from-blue-500 to-blue-700' },
-    { value: 'from-green-500 to-green-700', label: 'Green Gradient', preview: 'bg-gradient-to-r from-green-500 to-green-700' },
-    { value: 'from-purple-500 to-purple-700', label: 'Purple Gradient', preview: 'bg-gradient-to-r from-purple-500 to-purple-700' },
-    { value: 'from-orange-500 to-orange-700', label: 'Orange Gradient', preview: 'bg-gradient-to-r from-orange-500 to-orange-700' },
-    { value: 'from-gray-700 to-gray-900', label: 'Dark Gradient', preview: 'bg-gradient-to-r from-gray-700 to-gray-900' },
-  ];
-
-  const iconOptions = ['🏠', '🏢', '🏡', '🏘️', '🏰', '🏗️', '🏛️', '🏪', '🏫', '🏬', '🏭', '🏯'];
-
   useEffect(() => {
     fetchSliders();
-  }, []);
+  }, [token]);
 
   const fetchSliders = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/homepage-sliders', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+      setLoading(true);
+      setError("");
+
+      const response = await fetch("/api/admin/homepage-sliders", {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (response.ok) {
         const data = await response.json();
-        setSliders(data.data || []);
+        if (data.success) {
+          setSliders(data.data || []);
+        } else {
+          setError(data.error || "Failed to fetch sliders");
+        }
       } else {
-        console.error('Failed to fetch sliders');
+        setError(`Failed to fetch sliders: ${response.status}`);
       }
     } catch (error) {
-      console.error('Error fetching sliders:', error);
+      console.error("Error fetching sliders:", error);
+      setError("Failed to fetch sliders");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSaveSlider = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+
+    if (!formData.url || !formData.alt) {
+      setError("Image URL and Alt text are required");
+      return;
+    }
 
     try {
-      const token = localStorage.getItem('token');
-      const url = selectedSlider 
-        ? `/api/admin/homepage-sliders/${selectedSlider._id}`
-        : '/api/admin/homepage-sliders';
-      
-      const method = selectedSlider ? 'PUT' : 'POST';
+      setSaving(true);
+      setError("");
+
+      const url = editingSlider
+        ? `/api/admin/homepage-sliders/${editingSlider._id}`
+        : "/api/admin/homepage-sliders";
+
+      const method = editingSlider ? "PUT" : "POST";
 
       const response = await fetch(url, {
         method,
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });
 
       if (response.ok) {
-        await fetchSliders();
-        setEditDialogOpen(false);
-        resetForm();
-        alert(selectedSlider ? 'Slider updated successfully!' : 'Slider created successfully!');
+        const data = await response.json();
+        if (data.success) {
+          setSuccess(
+            `Slider ${editingSlider ? "updated" : "created"} successfully!`,
+          );
+          setTimeout(() => setSuccess(""), 3000);
+
+          // Reset form
+          setFormData({
+            url: "",
+            alt: "",
+            title: "",
+            subtitle: "",
+            isActive: true,
+            order: 1,
+          });
+          setEditingSlider(null);
+          setIsDialogOpen(false);
+
+          // Refresh data
+          fetchSliders();
+        } else {
+          setError(data.error || "Failed to save slider");
+        }
       } else {
-        const error = await response.json();
-        alert(error.error || 'Failed to save slider');
+        setError(`Failed to save slider: ${response.status}`);
       }
     } catch (error) {
-      console.error('Error saving slider:', error);
-      alert('Failed to save slider');
+      console.error("Error saving slider:", error);
+      setError("Failed to save slider");
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  const handleEdit = (slider: SliderItem) => {
-    setSelectedSlider(slider);
-    setFormData({
-      title: slider.title,
-      subtitle: slider.subtitle,
-      icon: slider.icon,
-      backgroundColor: slider.backgroundColor,
-      textColor: slider.textColor,
-      isActive: slider.isActive,
-      order: slider.order,
-    });
-    setEditDialogOpen(true);
-  };
-
-  const handleDelete = async (sliderId: string) => {
-    if (!confirm('Are you sure you want to delete this slider?')) return;
+  const handleDeleteSlider = async (sliderId: string) => {
+    if (!confirm("Are you sure you want to delete this slider?")) return;
 
     try {
-      const token = localStorage.getItem('token');
+      setSaving(true);
+      setError("");
+
       const response = await fetch(`/api/admin/homepage-sliders/${sliderId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (response.ok) {
-        await fetchSliders();
-        alert('Slider deleted successfully!');
+        const data = await response.json();
+        if (data.success) {
+          setSuccess("Slider deleted successfully!");
+          setTimeout(() => setSuccess(""), 3000);
+          fetchSliders();
+        } else {
+          setError(data.error || "Failed to delete slider");
+        }
       } else {
-        alert('Failed to delete slider');
+        setError(`Failed to delete slider: ${response.status}`);
       }
     } catch (error) {
-      console.error('Error deleting slider:', error);
-      alert('Failed to delete slider');
+      console.error("Error deleting slider:", error);
+      setError("Failed to delete slider");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const toggleSliderStatus = async (sliderId: string, currentStatus: boolean) => {
+  const handleToggleActive = async (slider: SliderImage) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/homepage-sliders/${sliderId}/toggle`, {
-        method: 'PUT',
+      setSaving(true);
+      setError("");
+
+      const response = await fetch(`/api/admin/homepage-sliders/${slider._id}`, {
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ isActive: !currentStatus }),
+        body: JSON.stringify({
+          ...slider,
+          isActive: !slider.isActive,
+        }),
       });
 
       if (response.ok) {
-        await fetchSliders();
+        const data = await response.json();
+        if (data.success) {
+          setSuccess(
+            `Slider ${!slider.isActive ? "activated" : "deactivated"}!`,
+          );
+          setTimeout(() => setSuccess(""), 3000);
+          fetchSliders();
+        } else {
+          setError(data.error || "Failed to update slider");
+        }
       } else {
-        alert('Failed to update slider status');
+        setError(`Failed to update slider: ${response.status}`);
       }
     } catch (error) {
-      console.error('Error updating slider status:', error);
-      alert('Failed to update slider status');
+      console.error("Error updating slider:", error);
+      setError("Failed to update slider");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const resetForm = () => {
-    setSelectedSlider(null);
-    setFormData({
-      title: '',
-      subtitle: '',
-      icon: '🏠',
-      backgroundColor: 'from-[#C70000] to-red-600',
-      textColor: 'text-white',
-      isActive: true,
-      order: 1,
-    });
+  const handleEditSlider = (slider: SliderImage) => {
+    setEditingSlider(slider);
+    setFormData(slider);
+    setIsDialogOpen(true);
   };
 
-  if (loading && sliders.length === 0) {
+  const handleMoveSlider = async (slider: SliderImage, direction: "up" | "down") => {
+    const currentOrder = slider.order || 0;
+    const newOrder = direction === "up" ? currentOrder - 1 : currentOrder + 1;
+
+    if (newOrder < 1) return;
+
+    try {
+      setSaving(true);
+      const response = await fetch(`/api/admin/homepage-sliders/${slider._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          ...slider,
+          order: newOrder,
+        }),
+      });
+
+      if (response.ok) {
+        fetchSliders();
+      }
+    } catch (error) {
+      console.error("Error moving slider:", error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
     return (
-      <Card>
-        <CardContent className="flex items-center justify-center py-8">
-          <RefreshCw className="h-6 w-6 animate-spin mr-2" />
-          <span>Loading sliders...</span>
-        </CardContent>
-      </Card>
+      <div className="text-center py-8">
+        <div className="animate-spin w-8 h-8 border-2 border-[#C70000] border-t-transparent rounded-full mx-auto mb-4"></div>
+        <p className="text-gray-600">Loading slider management...</p>
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* Status Messages */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex items-center space-x-2">
+            <AlertCircle className="h-5 w-5 text-red-500" />
+            <p className="text-red-700">{error}</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setError("")}
+            className="mt-2"
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
+
+      {success && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center space-x-2">
+            <Check className="h-5 w-5 text-green-500" />
+            <p className="text-green-700">{success}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-2xl font-bold text-gray-900">
+            Homepage Slider Management
+          </h3>
+          <p className="text-gray-600">
+            Manage hero slider images for the homepage
+          </p>
+        </div>
+        <div className="flex space-x-2">
+          <Button onClick={fetchSliders} variant="outline" disabled={saving}>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh
+          </Button>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button
+                className="bg-[#C70000] hover:bg-[#A60000]"
+                onClick={() => {
+                  setEditingSlider(null);
+                  setFormData({
+                    url: "",
+                    alt: "",
+                    title: "",
+                    subtitle: "",
+                    isActive: true,
+                    order: sliders.length + 1,
+                  });
+                }}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add Slider
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingSlider ? "Edit Slider" : "Add New Slider"}
+                </DialogTitle>
+                <DialogDescription>
+                  Create or edit homepage slider images with titles and
+                  descriptions.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSaveSlider} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Image URL *
+                  </label>
+                  <Input
+                    value={formData.url || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, url: e.target.value })
+                    }
+                    placeholder="https://example.com/image.jpg"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Alt Text *
+                  </label>
+                  <Input
+                    value={formData.alt || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, alt: e.target.value })
+                    }
+                    placeholder="Description of the image"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Title</label>
+                  <Input
+                    value={formData.title || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                    placeholder="Main heading (optional)"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Subtitle
+                  </label>
+                  <Textarea
+                    value={formData.subtitle || ""}
+                    onChange={(e) =>
+                      setFormData({ ...formData, subtitle: e.target.value })
+                    }
+                    placeholder="Description text (optional)"
+                    rows={2}
+                  />
+                </div>
+                <div className="flex items-center space-x-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">
+                      Display Order
+                    </label>
+                    <Input
+                      type="number"
+                      value={formData.order || 1}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          order: parseInt(e.target.value) || 1,
+                        })
+                      }
+                      min="1"
+                      className="w-20"
+                    />
+                  </div>
+                  <label className="flex items-center space-x-2 mt-6">
+                    <input
+                      type="checkbox"
+                      checked={formData.isActive ?? true}
+                      onChange={(e) =>
+                        setFormData({ ...formData, isActive: e.target.checked })
+                      }
+                      className="rounded border-gray-300"
+                    />
+                    <span className="text-sm">Active</span>
+                  </label>
+                </div>
+              </form>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-[#C70000] hover:bg-[#A60000]"
+                  onClick={handleSaveSlider}
+                  disabled={saving}
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {editingSlider ? "Update" : "Add"} Slider
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      {/* Sliders Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Home className="h-5 w-5" />
-            <span>Homepage Slider Management</span>
-          </CardTitle>
-          <p className="text-sm text-gray-600">
-            Manage the hero slider section on the homepage with custom titles, subtitles, and styling.
-          </p>
+          <CardTitle>Current Sliders</CardTitle>
+          <CardDescription>
+            Manage your homepage slider images. They will appear in the order
+            specified.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex justify-between items-center mb-4">
-            <div className="flex items-center space-x-2">
-              <Button onClick={fetchSliders} variant="outline" size="sm">
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh
-              </Button>
-            </div>
-            
-            <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={resetForm}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add New Slider
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>
-                    {selectedSlider ? 'Edit Slider' : 'Create New Slider'}
-                  </DialogTitle>
-                </DialogHeader>
-                
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <Label htmlFor="title">Title *</Label>
-                    <Input
-                      id="title"
-                      value={formData.title}
-                      onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                      placeholder="Find Properties in Rohtak"
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="subtitle">Subtitle *</Label>
-                    <Textarea
-                      id="subtitle"
-                      value={formData.subtitle}
-                      onChange={(e) => setFormData(prev => ({ ...prev, subtitle: e.target.value }))}
-                      placeholder="Search from thousands of listings"
-                      rows={2}
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="icon">Icon</Label>
-                    <Select value={formData.icon} onValueChange={(value) => setFormData(prev => ({ ...prev, icon: value }))}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {iconOptions.map((icon) => (
-                          <SelectItem key={icon} value={icon}>
-                            <span className="text-lg mr-2">{icon}</span>
-                            {icon}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="background">Background Style</Label>
-                    <Select 
-                      value={formData.backgroundColor} 
-                      onValueChange={(value) => setFormData(prev => ({ ...prev, backgroundColor: value }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {backgroundOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            <div className="flex items-center space-x-2">
-                              <div className={`w-4 h-4 rounded ${option.preview}`}></div>
-                              <span>{option.label}</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="order">Display Order</Label>
-                    <Input
-                      id="order"
-                      type="number"
-                      value={formData.order}
-                      onChange={(e) => setFormData(prev => ({ ...prev, order: parseInt(e.target.value) }))}
-                      min="1"
-                      required
-                    />
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="active"
-                      checked={formData.isActive}
-                      onCheckedChange={(checked) => setFormData(prev => ({ ...prev, isActive: checked }))}
-                    />
-                    <Label htmlFor="active">Active</Label>
-                  </div>
-                  
-                  {/* Preview */}
-                  <div className="border rounded-lg p-4">
-                    <Label className="text-sm font-medium mb-2 block">Preview:</Label>
-                    <div className={`bg-gradient-to-r ${formData.backgroundColor} rounded-lg p-4 ${formData.textColor} relative overflow-hidden`}>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="font-bold text-lg">{formData.title || 'Slider Title'}</h3>
-                          <p className="text-sm opacity-90">{formData.subtitle || 'Slider subtitle'}</p>
-                        </div>
-                        <div className="text-3xl">{formData.icon}</div>
-                      </div>
-                      <div className="absolute -right-2 -top-2 w-16 h-16 bg-white bg-opacity-10 rounded-full"></div>
-                      <div className="absolute -right-6 -bottom-2 w-12 h-12 bg-white bg-opacity-10 rounded-full"></div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex space-x-2">
-                    <Button type="submit" disabled={loading} className="flex-1">
-                      <Save className="h-4 w-4 mr-2" />
-                      {loading ? 'Saving...' : (selectedSlider ? 'Update' : 'Create')}
-                    </Button>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={() => setEditDialogOpen(false)}
-                    >
-                      <X className="h-4 w-4 mr-2" />
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {sliders.length === 0 ? (
-            <div className="text-center py-8">
-              <Home className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No sliders found</h3>
-              <p className="text-gray-600 mb-4">Create your first homepage slider to get started.</p>
-              <Button onClick={() => setEditDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Create First Slider
-              </Button>
-            </div>
-          ) : (
+          {sliders.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Order</TableHead>
                   <TableHead>Preview</TableHead>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Subtitle</TableHead>
+                  <TableHead>Details</TableHead>
+                  <TableHead>Order</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {sliders
-                  .sort((a, b) => a.order - b.order)
+                  .sort((a, b) => (a.order || 0) - (b.order || 0))
                   .map((slider) => (
                     <TableRow key={slider._id}>
-                      <TableCell>{slider.order}</TableCell>
                       <TableCell>
-                        <div className={`w-20 h-12 bg-gradient-to-r ${slider.backgroundColor} rounded-lg flex items-center justify-center ${slider.textColor}`}>
-                          <span className="text-lg">{slider.icon}</span>
+                        <div className="w-16 h-10 bg-gray-100 rounded overflow-hidden">
+                          <img
+                            src={slider.url}
+                            alt={slider.alt}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src =
+                                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='40' viewBox='0 0 64 40'%3E%3Crect width='64' height='40' fill='%23f3f4f6'/%3E%3Ctext x='32' y='20' text-anchor='middle' dy='.3em' fill='%23666'%3EImg%3C/text%3E%3C/svg%3E";
+                            }}
+                          />
                         </div>
                       </TableCell>
-                      <TableCell className="font-medium">{slider.title}</TableCell>
-                      <TableCell className="max-w-xs truncate">{slider.subtitle}</TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">
+                            {slider.title || "No title"}
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            {slider.subtitle || "No subtitle"}
+                          </p>
+                          <p className="text-xs text-gray-400 mt-1">
+                            {slider.alt}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-1">
+                          <span className="text-sm">{slider.order}</span>
+                          <div className="flex flex-col">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-4 w-4 p-0"
+                              onClick={() => handleMoveSlider(slider, "up")}
+                              disabled={saving}
+                            >
+                              <ChevronUp className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-4 w-4 p-0"
+                              onClick={() => handleMoveSlider(slider, "down")}
+                              disabled={saving}
+                            >
+                              <ChevronDown className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={slider.isActive ? "default" : "secondary"}
+                          className="text-xs"
+                        >
+                          {slider.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center space-x-2">
-                          <Badge variant={slider.isActive ? "default" : "secondary"}>
-                            {slider.isActive ? 'Active' : 'Inactive'}
-                          </Badge>
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => toggleSliderStatus(slider._id, slider.isActive)}
+                            onClick={() => handleToggleActive(slider)}
+                            disabled={saving}
                           >
-                            {slider.isActive ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                          </Button>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleEdit(slider)}
-                          >
-                            <Edit className="h-3 w-3" />
+                            {slider.isActive ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
                           </Button>
                           <Button
                             size="sm"
-                            variant="outline"
-                            onClick={() => handleDelete(slider._id)}
+                            variant="ghost"
+                            onClick={() => handleEditSlider(slider)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleDeleteSlider(slider._id!)}
                             className="text-red-600 hover:text-red-700"
+                            disabled={saving}
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -461,11 +584,62 @@ const HomepageSliderManagement = () => {
                   ))}
               </TableBody>
             </Table>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              <ImageIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+              <p>No sliders configured yet</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => setIsDialogOpen(true)}
+              >
+                Add First Slider
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Preview Section */}
+      {sliders.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Preview</CardTitle>
+            <CardDescription>
+              How your slider will appear on the homepage
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="relative w-full h-48 md:h-64 bg-gray-900 rounded-lg overflow-hidden">
+              {sliders
+                .filter((slider) => slider.isActive)
+                .slice(0, 1)
+                .map((slider) => (
+                  <div key={slider._id} className="relative w-full h-full">
+                    <img
+                      src={slider.url}
+                      alt={slider.alt}
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-40"></div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center text-white px-4">
+                        <h1 className="text-xl md:text-3xl font-bold mb-2">
+                          {slider.title || "Find Your Perfect Property"}
+                        </h1>
+                        <p className="text-sm md:text-lg text-gray-200">
+                          {slider.subtitle ||
+                            "Discover amazing properties in your area with verified listings"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
-};
-
-export default HomepageSliderManagement;
+}
