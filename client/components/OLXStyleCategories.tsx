@@ -73,47 +73,54 @@ function OLXStyleCategories() {
   }, []);
 
   const fetchData = async () => {
-    try {
-      const { enhancedApi } = await import('../lib/api-enhanced');
+    // Set default/empty data immediately to prevent UI blocking
+    setSliders([]); // No sliders needed since we removed Rohtak section
 
-      // Fetch categories with individual error handling
-      let categoriesResponse;
+    try {
+      // Try simple fetch first, fallback to enhanced API if needed
+      let categoriesData;
+
       try {
-        categoriesResponse = await enhancedApi.get("categories");
-        const categoriesData = categoriesResponse.data;
-        if (categoriesData.success && categoriesData.data && categoriesData.data.length > 0) {
-          setCategories(categoriesData.data.slice(0, 10));
-        } else {
-          console.log("📂 No categories found, using defaults");
-          setCategories(defaultCategories as any);
+        console.log("🔄 Fetching categories with simple fetch...");
+        const response = await fetch('/api/categories', {
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-cache'
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
+            console.log("✅ Categories loaded successfully:", data.data.length);
+            setCategories(data.data.slice(0, 10));
+            return; // Success, no need for fallback
+          }
         }
-      } catch (categoriesError) {
-        console.warn("⚠️ Categories API failed:", categoriesError.message || categoriesError);
+
+        console.log("⚠️ Simple fetch didn't return expected data, trying enhanced API...");
+      } catch (simpleError) {
+        console.warn("⚠️ Simple fetch failed:", simpleError.message);
+      }
+
+      // Fallback to enhanced API if simple fetch failed
+      try {
+        const { enhancedApi } = await import('../lib/api-enhanced');
+        const categoriesResponse = await enhancedApi.get("categories");
+
+        if (categoriesResponse.data.success && categoriesResponse.data.data && categoriesResponse.data.data.length > 0) {
+          console.log("✅ Enhanced API categories loaded:", categoriesResponse.data.data.length);
+          setCategories(categoriesResponse.data.data.slice(0, 10));
+        } else {
+          throw new Error("Enhanced API returned no categories");
+        }
+      } catch (enhancedError) {
+        console.warn("⚠️ Enhanced API also failed:", enhancedError.message);
+        console.log("📂 Using default categories");
         setCategories(defaultCategories as any);
       }
 
-      // Try to fetch sliders, but don't fail if endpoint doesn't exist
-      try {
-        const slidersResponse = await enhancedApi.get("homepage-sliders");
-        const slidersData = slidersResponse.data;
-        if (slidersData.success && slidersData.data && slidersData.data.length > 0) {
-          setSliders(slidersData.data);
-        } else {
-          console.log("🎯 No homepage sliders found");
-          setSliders([]);
-        }
-      } catch (slidersError) {
-        console.log("ℹ️ Homepage sliders endpoint not available (this is normal)");
-        setSliders([]);
-      }
-
-      console.log("✅ Data fetch completed successfully");
-
     } catch (error) {
-      console.error("❌ Critical error fetching data:", error);
-      // Fallback to default data
+      console.error("❌ All fetch methods failed:", error);
       setCategories(defaultCategories as any);
-      setSliders([]);
     } finally {
       setLoading(false);
     }
