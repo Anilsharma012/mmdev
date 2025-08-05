@@ -182,12 +182,14 @@ function OLXStyleCategories() {
       {/* Categories Grid */}
       <div className="px-4 pb-12">
         <div className="grid grid-cols-5 gap-3">
-          {categories.slice(0, 10).map((category, index) => {
+          {(categories || []).slice(0, 10).map((category, index) => {
+            if (!category || !category.name) return null;
+
             const IconComponent = categoryIcons[category.name] || Building2;
 
             return (
               <div
-                key={category._id || category.slug}
+                key={category._id || category.slug || index}
                 onClick={() => handleCategoryClick(category)}
                 className="flex flex-col items-center cursor-pointer active:scale-95 transition-transform"
               >
@@ -195,7 +197,7 @@ function OLXStyleCategories() {
                   <IconComponent className="h-7 w-7 text-[#C70000]" />
                 </div>
                 <span className="text-xs text-gray-800 text-center font-medium leading-tight">
-                  {category.name.length > 12 ? `${category.name.substring(0, 12)}...` : category.name}
+                  {category.name && category.name.length > 12 ? `${category.name.substring(0, 12)}...` : category.name || 'Category'}
                 </span>
               </div>
             );
