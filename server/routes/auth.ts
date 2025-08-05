@@ -257,10 +257,8 @@ export const loginUser: RequestHandler = async (req, res) => {
       });
     }
 
-    // Add userType filter if specified
-    if (userType) {
-      query = { ...query, userType };
-    }
+    // Support unified login - don't filter by userType for login
+    // Users can login with any userType using the same credentialsialsng the same credentials
 
     // Find user by email, phone, or username
     const user = await db.collection("users").findOne(query);
