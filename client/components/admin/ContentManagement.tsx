@@ -208,6 +208,12 @@ export default function ContentManagement() {
           );
           setTimeout(() => setSuccessMessage(""), 5000);
           console.log("✅ Page update successful");
+
+          // Trigger footer refresh if page is published
+          if (formData.status === "published") {
+            console.log("🔄 Triggering footer refresh for updated published page");
+            window.dispatchEvent(new CustomEvent('footerUpdate'));
+          }
         } else {
           setError(data.error || "Failed to update page");
           console.error("❌ Update failed:", data.error);
