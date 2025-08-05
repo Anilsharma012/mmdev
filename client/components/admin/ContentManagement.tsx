@@ -147,6 +147,12 @@ export default function ContentManagement() {
               : "Page created as draft. Publish it to make it visible on the website footer."
           );
           setTimeout(() => setSuccessMessage(""), 5000);
+
+          // Trigger footer refresh if page is published
+          if (formData.status === "published") {
+            console.log("🔄 Triggering footer refresh for new published page");
+            window.dispatchEvent(new CustomEvent('footerUpdate'));
+          }
         } else {
           setError(data.error || "Failed to create page");
         }
