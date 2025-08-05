@@ -173,12 +173,12 @@ const HeroImageSlider: React.FC = () => {
 
       {/* Content Overlay */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="text-center text-white px-4">
-          <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-4 drop-shadow-lg">
-            Find Your Perfect Property
+        <div className="text-center text-white px-4 max-w-4xl mx-auto">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-2 md:mb-4 drop-shadow-lg">
+            {images[currentSlide]?.title || "Find Your Perfect Property"}
           </h1>
-          <p className="text-lg md:text-xl lg:text-2xl text-gray-200 mb-8 drop-shadow-md max-w-2xl mx-auto">
-            Discover amazing properties in your area with verified listings
+          <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-gray-200 mb-4 md:mb-8 drop-shadow-md max-w-2xl mx-auto">
+            {images[currentSlide]?.subtitle || "Discover amazing properties in your area with verified listings"}
           </p>
         </div>
       </div>
