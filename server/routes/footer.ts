@@ -270,8 +270,10 @@ export const getFooterSettings: RequestHandler = async (req, res) => {
 export const updateFooterSettings: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
-    const updateData = req.body;
+    const updateData = { ...req.body };
 
+    // Remove _id field to prevent MongoDB immutable field error
+    delete updateData._id;
     updateData.updatedAt = new Date();
 
     const result = await db
