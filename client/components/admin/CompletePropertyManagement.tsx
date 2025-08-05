@@ -467,7 +467,10 @@ function CompletePropertyManagement() {
     });
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string | null | undefined) => {
+    // Provide fallback for null/undefined status
+    const safeStatus = status || 'unknown';
+
     const config = {
       pending: { className: "bg-yellow-100 text-yellow-800", icon: AlertCircle },
       approved: { className: "bg-green-100 text-green-800", icon: Check },
@@ -476,14 +479,15 @@ function CompletePropertyManagement() {
       inactive: { className: "bg-gray-100 text-gray-800", icon: X },
       sold: { className: "bg-purple-100 text-purple-800", icon: Check },
       rented: { className: "bg-orange-100 text-orange-800", icon: Check },
+      unknown: { className: "bg-gray-100 text-gray-600", icon: AlertCircle },
     };
-    
-    const { className, icon: Icon } = config[status] || config.pending;
-    
+
+    const { className, icon: Icon } = config[safeStatus] || config.unknown;
+
     return (
       <Badge className={className}>
         <Icon className="h-3 w-3 mr-1" />
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {safeStatus.charAt(0).toUpperCase() + safeStatus.slice(1)}
       </Badge>
     );
   };
