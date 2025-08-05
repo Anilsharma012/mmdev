@@ -448,6 +448,9 @@ export default function AdminLayout({
         {/* Content Area */}
         <main className="flex-1 p-6 overflow-y-auto">{children}</main>
       </div>
+
+      {/* Footer Update Notifications */}
+      <FooterUpdateNotification />
     </div>
   );
 }
