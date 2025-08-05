@@ -263,14 +263,18 @@ export default function DynamicFooter() {
       </>
     );
 
-    return link.isExternal ? (
-      <a key={link._id} {...linkProps}>
-        {content}
-      </a>
-    ) : (
-      <Link key={link._id} {...linkProps}>
-        {content}
-      </Link>
+    return (
+      <li key={link._id}>
+        {link.isExternal ? (
+          <a {...linkProps}>
+            {content}
+          </a>
+        ) : (
+          <Link {...linkProps}>
+            {content}
+          </Link>
+        )}
+      </li>
     );
   };
 
