@@ -96,17 +96,8 @@ function OLXStyleCategories() {
       if (slidersData.success && slidersData.data && slidersData.data.length > 0) {
         setSliders(slidersData.data);
       } else {
-        // Set default slider if no sliders found or API fails
-        setSliders([{
-          _id: 'default',
-          title: 'Find Properties in Rohtak',
-          subtitle: 'Search from thousands of listings',
-          icon: '🏠',
-          backgroundColor: 'from-[#C70000] to-red-600',
-          textColor: 'text-white',
-          isActive: true,
-          order: 1
-        }]);
+        // Set empty sliders if no sliders found or API fails
+        setSliders([]);
       }
 
       // Show user-friendly message if using fallback data
