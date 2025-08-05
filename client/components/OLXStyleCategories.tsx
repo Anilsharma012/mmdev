@@ -76,37 +76,41 @@ function OLXStyleCategories() {
     try {
       const { enhancedApi } = await import('../lib/api-enhanced');
 
-      // Fetch both categories and sliders in parallel with enhanced error handling
-      const [categoriesResponse, slidersResponse] = await Promise.all([
-        enhancedApi.get("categories"),
-        enhancedApi.get("homepage-sliders")
-      ]);
-
-      // Handle categories
-      const categoriesData = categoriesResponse.data;
-      if (categoriesData.success && categoriesData.data && categoriesData.data.length > 0) {
-        setCategories(categoriesData.data.slice(0, 10));
-      } else {
-        // Use default categories if API fails
+      // Fetch categories with individual error handling
+      let categoriesResponse;
+      try {
+        categoriesResponse = await enhancedApi.get("categories");
+        const categoriesData = categoriesResponse.data;
+        if (categoriesData.success && categoriesData.data && categoriesData.data.length > 0) {
+          setCategories(categoriesData.data.slice(0, 10));
+        } else {
+          console.log("📂 No categories found, using defaults");
+          setCategories(defaultCategories as any);
+        }
+      } catch (categoriesError) {
+        console.warn("⚠️ Categories API failed:", categoriesError.message || categoriesError);
         setCategories(defaultCategories as any);
       }
 
-      // Handle sliders
-      const slidersData = slidersResponse.data;
-      if (slidersData.success && slidersData.data && slidersData.data.length > 0) {
-        setSliders(slidersData.data);
-      } else {
-        // Set empty sliders if no sliders found or API fails
+      // Try to fetch sliders, but don't fail if endpoint doesn't exist
+      try {
+        const slidersResponse = await enhancedApi.get("homepage-sliders");
+        const slidersData = slidersResponse.data;
+        if (slidersData.success && slidersData.data && slidersData.data.length > 0) {
+          setSliders(slidersData.data);
+        } else {
+          console.log("🎯 No homepage sliders found");
+          setSliders([]);
+        }
+      } catch (slidersError) {
+        console.log("ℹ️ Homepage sliders endpoint not available (this is normal)");
         setSliders([]);
       }
 
-      // Show user-friendly message if using fallback data
-      if (categoriesResponse.fromFallback || slidersResponse.fromFallback) {
-        console.warn("🔄 Using offline mode - some content may be limited");
-      }
+      console.log("✅ Data fetch completed successfully");
 
     } catch (error) {
-      console.error("Error fetching data:", error);
+      console.error("❌ Critical error fetching data:", error);
       // Fallback to default data
       setCategories(defaultCategories as any);
       setSliders([]);
