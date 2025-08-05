@@ -197,6 +197,16 @@ import {
   trackPageView,
 } from "./routes/content";
 
+// Homepage slider routes
+import {
+  getHomepageSliders,
+  getAdminHomepageSliders,
+  createHomepageSlider,
+  updateHomepageSlider,
+  deleteHomepageSlider,
+  initializeHomepageSliders,
+} from "./routes/homepage-sliders";
+
 // Database test routes
 import {
   testDatabase,
