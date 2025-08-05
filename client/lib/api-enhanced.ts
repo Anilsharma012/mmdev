@@ -139,7 +139,12 @@ export const safeApiRequest = async (
     }
 
     // Return fallback data after all retries failed
-    console.error(`❌ API request failed after ${retryCount + 1} attempts:`, error.message);
+    console.error(`❌ API request failed after ${retryCount + 1} attempts for ${endpoint}:`, {
+      error: error.message,
+      name: error.name,
+      stack: error.stack?.split('\n')[0],
+      url
+    });
     
     return {
       data: getFallbackData(endpoint),
