@@ -162,10 +162,13 @@ export default function DynamicFooter() {
 
       // Handle links
       if (linksResponse.success && linksResponse.data) {
-        const activeLinks = linksResponse.data.filter((link: FooterLink) => 
+        const activeLinks = linksResponse.data.filter((link: FooterLink) =>
           link.isActive
         ).sort((a: FooterLink, b: FooterLink) => a.order - b.order);
+        console.log('🔗 Footer Links Loaded:', activeLinks);
         setFooterLinks(activeLinks);
+      } else {
+        console.log('❌ Footer Links Failed:', linksResponse);
       }
 
       // Handle settings
