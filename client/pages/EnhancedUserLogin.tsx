@@ -272,6 +272,9 @@ const EnhancedUserLogin = () => {
                 </Alert>
               )}
 
+              {/* Unified Login Notice */}
+              <UnifiedLoginNotice className="mb-4" />
+
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="password" className="text-xs">
