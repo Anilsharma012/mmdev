@@ -88,6 +88,8 @@ const App = () => (
               <Route path="/contact-us" element={<ContentPage />} />
               {/* Footer Test Page */}
               <Route path="/footer-test" element={<FooterTest />} />
+              {/* Dynamic Pages from Admin */}
+              <Route path="/page/:slug" element={<DynamicPage />} />
               <Route path="/:slug" element={<ContentPage />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
