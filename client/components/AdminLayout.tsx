@@ -37,7 +37,7 @@ import {
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { cn } from "../lib/utils";
-import FooterUpdateNotification from "./admin/FooterUpdateNotification\";/FooterUpdateNotification\";n\";tification";
+import FooterUpdateNotification from "./admin/FooterUpdateNotification";
 
 interface AdminLayoutProps {
   children: React.ReactNode;

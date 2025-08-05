@@ -30,7 +30,7 @@ import CategoryProperties from "./pages/CategoryProperties";
 import PropertyDetail from "./pages/PropertyDetail";
 import ContentPage from "./pages/ContentPage";
 import DynamicPage from "./pages/DynamicPage";
-import StaffLogin from "./pages/StaffLogin\";ages/StaffLogin";
+import StaffLogin from "./pages/StaffLogin";
 import StaffDashboard from "./pages/StaffDashboard";
 import StaffAdmin from "./pages/StaffAdmin";
 import EnhancedSellerDashboard from "./pages/EnhancedSellerDashboard";
