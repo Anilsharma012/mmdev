@@ -155,8 +155,8 @@ export default function HomepageSliderManagement() {
 
           // Refresh data and trigger homepage update
           fetchSliders();
-          window.dispatchEvent(new CustomEvent('sliderUpdate'));
-          window.dispatchEvent(new CustomEvent('sliderUpdate'));
+          window.dispatchEvent(new CustomEvent("sliderUpdate"));
+          window.dispatchEvent(new CustomEvent("sliderUpdate"));
           console.log("🔄 Slider update event dispatched");
         } else {
           setError(data.error || "Failed to save slider");
@@ -190,7 +190,7 @@ export default function HomepageSliderManagement() {
           setSuccess("Slider deleted successfully!");
           setTimeout(() => setSuccess(""), 3000);
           fetchSliders();
-          window.dispatchEvent(new CustomEvent('sliderUpdate'));
+          window.dispatchEvent(new CustomEvent("sliderUpdate"));
         } else {
           setError(data.error || "Failed to delete slider");
         }
@@ -210,17 +210,20 @@ export default function HomepageSliderManagement() {
       setSaving(true);
       setError("");
 
-      const response = await fetch(`/api/admin/homepage-sliders/${slider._id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `/api/admin/homepage-sliders/${slider._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            ...slider,
+            isActive: !slider.isActive,
+          }),
         },
-        body: JSON.stringify({
-          ...slider,
-          isActive: !slider.isActive,
-        }),
-      });
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -230,7 +233,7 @@ export default function HomepageSliderManagement() {
           );
           setTimeout(() => setSuccess(""), 3000);
           fetchSliders();
-          window.dispatchEvent(new CustomEvent('sliderUpdate'));
+          window.dispatchEvent(new CustomEvent("sliderUpdate"));
         } else {
           setError(data.error || "Failed to update slider");
         }
@@ -251,7 +254,10 @@ export default function HomepageSliderManagement() {
     setIsDialogOpen(true);
   };
 
-  const handleMoveSlider = async (slider: SliderImage, direction: "up" | "down") => {
+  const handleMoveSlider = async (
+    slider: SliderImage,
+    direction: "up" | "down",
+  ) => {
     const currentOrder = slider.order || 0;
     const newOrder = direction === "up" ? currentOrder - 1 : currentOrder + 1;
 
@@ -259,17 +265,20 @@ export default function HomepageSliderManagement() {
 
     try {
       setSaving(true);
-      const response = await fetch(`/api/admin/homepage-sliders/${slider._id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `/api/admin/homepage-sliders/${slider._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            ...slider,
+            order: newOrder,
+          }),
         },
-        body: JSON.stringify({
-          ...slider,
-          order: newOrder,
-        }),
-      });
+      );
 
       if (response.ok) {
         fetchSliders();
@@ -392,7 +401,9 @@ export default function HomepageSliderManagement() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Title</label>
+                  <label className="block text-sm font-medium mb-2">
+                    Title
+                  </label>
                   <Input
                     value={formData.title || ""}
                     onChange={(e) =>

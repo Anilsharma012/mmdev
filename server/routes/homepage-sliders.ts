@@ -19,7 +19,7 @@ interface SliderImage {
 export const getHomepageSliders: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
-    
+
     const sliders = await db
       .collection("homepage_sliders")
       .find({ isActive: true })
@@ -45,7 +45,7 @@ export const getHomepageSliders: RequestHandler = async (req, res) => {
 export const getAdminHomepageSliders: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
-    
+
     const sliders = await db
       .collection("homepage_sliders")
       .find({})
@@ -128,10 +128,7 @@ export const updateHomepageSlider: RequestHandler = async (req, res) => {
 
     const result = await db
       .collection("homepage_sliders")
-      .updateOne(
-        { _id: new ObjectId(sliderId) },
-        { $set: updateData }
-      );
+      .updateOne({ _id: new ObjectId(sliderId) }, { $set: updateData });
 
     if (result.matchedCount === 0) {
       return res.status(404).json({
@@ -200,8 +197,10 @@ export const initializeHomepageSliders: RequestHandler = async (req, res) => {
     const db = getDatabase();
 
     // Check if sliders already exist
-    const existingCount = await db.collection("homepage_sliders").countDocuments();
-    
+    const existingCount = await db
+      .collection("homepage_sliders")
+      .countDocuments();
+
     if (existingCount > 0) {
       return res.json({
         success: true,
@@ -215,7 +214,8 @@ export const initializeHomepageSliders: RequestHandler = async (req, res) => {
         url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Ffa2e9286339c496d856e6de8806ef00c?format=webp&width=800",
         alt: "Property showcase 1",
         title: "Find Your Perfect Property",
-        subtitle: "Discover amazing properties in your area with verified listings",
+        subtitle:
+          "Discover amazing properties in your area with verified listings",
         isActive: true,
         order: 1,
         createdAt: new Date(),
@@ -257,9 +257,9 @@ export const initializeHomepageSliders: RequestHandler = async (req, res) => {
 
     const response: ApiResponse<{ message: string; count: number }> = {
       success: true,
-      data: { 
+      data: {
         message: "Default sliders initialized successfully",
-        count: defaultSliders.length 
+        count: defaultSliders.length,
       },
     };
 

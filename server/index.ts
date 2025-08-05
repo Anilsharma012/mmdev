@@ -439,7 +439,11 @@ export function createServer() {
   // Email verification routes
   app.post("/api/auth/send-verification", sendEmailVerification);
   app.get("/api/auth/verify-email", verifyEmail);
-  app.post("/api/auth/resend-verification", authenticateToken, resendEmailVerification);
+  app.post(
+    "/api/auth/resend-verification",
+    authenticateToken,
+    resendEmailVerification,
+  );
 
   // Property routes
   app.get("/api/properties", getProperties);
@@ -457,12 +461,30 @@ export function createServer() {
 
   // User notification routes
   app.get("/api/user/notifications", authenticateToken, getUserNotifications);
-  app.put("/api/user/notifications/:notificationId/read", authenticateToken, markUserNotificationAsRead);
-  app.delete("/api/user/notifications/:notificationId", authenticateToken, deleteUserNotification);
+  app.put(
+    "/api/user/notifications/:notificationId/read",
+    authenticateToken,
+    markUserNotificationAsRead,
+  );
+  app.delete(
+    "/api/user/notifications/:notificationId",
+    authenticateToken,
+    deleteUserNotification,
+  );
 
   // Admin property approval routes
-  app.get("/api/admin/properties/pending", authenticateToken, requireAdmin, getPendingProperties);
-  app.put("/api/admin/properties/:propertyId/approval", authenticateToken, requireAdmin, updatePropertyApproval);
+  app.get(
+    "/api/admin/properties/pending",
+    authenticateToken,
+    requireAdmin,
+    getPendingProperties,
+  );
+  app.put(
+    "/api/admin/properties/:propertyId/approval",
+    authenticateToken,
+    requireAdmin,
+    updatePropertyApproval,
+  );
 
   // Category routes
   app.get("/api/categories", getCategories);
@@ -472,17 +494,52 @@ export function createServer() {
   // Homepage slider routes
   app.get("/api/homepage-sliders", getHomepageSliders);
   app.post("/api/homepage-sliders/initialize", initializeHomepageSliders);
-  app.get("/api/admin/homepage-sliders", authenticateToken, requireAdmin, getAdminHomepageSliders);
-  app.post("/api/admin/homepage-sliders", authenticateToken, requireAdmin, createHomepageSlider);
-  app.put("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, updateHomepageSlider);
-  app.delete("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, deleteHomepageSlider);
+  app.get(
+    "/api/admin/homepage-sliders",
+    authenticateToken,
+    requireAdmin,
+    getAdminHomepageSliders,
+  );
+  app.post(
+    "/api/admin/homepage-sliders",
+    authenticateToken,
+    requireAdmin,
+    createHomepageSlider,
+  );
+  app.put(
+    "/api/admin/homepage-sliders/:sliderId",
+    authenticateToken,
+    requireAdmin,
+    updateHomepageSlider,
+  );
+  app.delete(
+    "/api/admin/homepage-sliders/:sliderId",
+    authenticateToken,
+    requireAdmin,
+    deleteHomepageSlider,
+  );
 
   // Admin routes
   app.get("/api/admin/users", authenticateToken, requireAdmin, getAllUsers);
   app.get("/api/admin/stats", authenticateToken, requireAdmin, getUserStats);
-  app.get("/api/admin/user-stats", authenticateToken, requireAdmin, getUserManagementStats);
-  app.get("/api/admin/user-analytics", authenticateToken, requireAdmin, getUserAnalytics);
-  app.get("/api/admin/users/export", authenticateToken, requireAdmin, exportUsers);
+  app.get(
+    "/api/admin/user-stats",
+    authenticateToken,
+    requireAdmin,
+    getUserManagementStats,
+  );
+  app.get(
+    "/api/admin/user-analytics",
+    authenticateToken,
+    requireAdmin,
+    getUserAnalytics,
+  );
+  app.get(
+    "/api/admin/users/export",
+    authenticateToken,
+    requireAdmin,
+    exportUsers,
+  );
   app.put(
     "/api/admin/users/:userId/status",
     authenticateToken,
@@ -577,7 +634,12 @@ export function createServer() {
   );
 
   app.post("/api/admin/initialize", initializeAdmin);
-  app.post("/api/admin/test-property", authenticateToken, requireAdmin, createTestProperty);
+  app.post(
+    "/api/admin/test-property",
+    authenticateToken,
+    requireAdmin,
+    createTestProperty,
+  );
   app.post("/api/create-test-properties", createTestProperty); // Temporary endpoint without auth for testing
   app.post("/api/seed-db", seedDatabase); // Temporary endpoint to seed database
   app.get("/api/debug-properties", debugProperties); // Debug endpoint to check properties
@@ -593,7 +655,7 @@ export function createServer() {
         success: true,
         receivedPropertyId: req.params.propertyId,
         receivedBody: req.body,
-        message: "Test endpoint working"
+        message: "Test endpoint working",
       });
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -691,7 +753,12 @@ export function createServer() {
   app.get("/api/app/info", getAppInfo);
   app.get("/api/app/download", downloadAPK);
   app.post("/api/admin/app/upload", authenticateToken, requireAdmin, uploadAPK);
-  app.get("/api/admin/app/stats", authenticateToken, requireAdmin, getDownloadStats);
+  app.get(
+    "/api/admin/app/stats",
+    authenticateToken,
+    requireAdmin,
+    getDownloadStats,
+  );
 
   // Chat routes
   app.get("/api/chat/conversations", authenticateToken, getUserConversations);
@@ -746,18 +813,8 @@ export function createServer() {
   // Blog routes
   app.get("/api/blog", getPublicBlogPosts);
   app.get("/api/blog/:slug", getBlogPostBySlug);
-  app.get(
-    "/api/admin/blog",
-    authenticateToken,
-    requireAdmin,
-    getAllBlogPosts,
-  );
-  app.post(
-    "/api/admin/blog",
-    authenticateToken,
-    requireAdmin,
-    createBlogPost,
-  );
+  app.get("/api/admin/blog", authenticateToken, requireAdmin, getAllBlogPosts);
+  app.post("/api/admin/blog", authenticateToken, requireAdmin, createBlogPost);
   app.put(
     "/api/admin/blog/:postId",
     authenticateToken,
@@ -848,10 +905,30 @@ export function createServer() {
   app.get("/api/content/pages", getPublishedPages);
   app.get("/api/content/pages/slug/:slug", getContentPageBySlug); // Public page by slug
   app.post("/api/content/pages/:pageId/view", trackPageView); // Track page view // Track page view
-  app.get("/api/admin/content", authenticateToken, requireAdmin, getAllContentPages);
-  app.post("/api/admin/content", authenticateToken, requireAdmin, createContentPage);
-  app.put("/api/admin/content/:pageId", authenticateToken, requireAdmin, updateContentPage);
-  app.delete("/api/admin/content/:pageId", authenticateToken, requireAdmin, deleteContentPage);
+  app.get(
+    "/api/admin/content",
+    authenticateToken,
+    requireAdmin,
+    getAllContentPages,
+  );
+  app.post(
+    "/api/admin/content",
+    authenticateToken,
+    requireAdmin,
+    createContentPage,
+  );
+  app.put(
+    "/api/admin/content/:pageId",
+    authenticateToken,
+    requireAdmin,
+    updateContentPage,
+  );
+  app.delete(
+    "/api/admin/content/:pageId",
+    authenticateToken,
+    requireAdmin,
+    deleteContentPage,
+  );
   app.post("/api/content/initialize", initializeContentPages);
 
   // Database test routes (for debugging)
@@ -867,86 +944,277 @@ export function createServer() {
   // Staff management routes
   app.get("/api/admin/staff", authenticateToken, requireAdmin, getAllStaff);
   app.post("/api/admin/staff", authenticateToken, requireAdmin, createStaff);
-  app.put("/api/admin/staff/:staffId", authenticateToken, requireAdmin, updateStaff);
-  app.delete("/api/admin/staff/:staffId", authenticateToken, requireAdmin, deleteStaff);
-  app.patch("/api/admin/staff/:staffId/status", authenticateToken, requireAdmin, updateStaffStatus);
-  app.put("/api/admin/staff/:staffId/password", authenticateToken, requireAdmin, updateStaffPassword);
-  app.get("/api/admin/roles", authenticateToken, requireAdmin, getRolesAndPermissions);
+  app.put(
+    "/api/admin/staff/:staffId",
+    authenticateToken,
+    requireAdmin,
+    updateStaff,
+  );
+  app.delete(
+    "/api/admin/staff/:staffId",
+    authenticateToken,
+    requireAdmin,
+    deleteStaff,
+  );
+  app.patch(
+    "/api/admin/staff/:staffId/status",
+    authenticateToken,
+    requireAdmin,
+    updateStaffStatus,
+  );
+  app.put(
+    "/api/admin/staff/:staffId/password",
+    authenticateToken,
+    requireAdmin,
+    updateStaffPassword,
+  );
+  app.get(
+    "/api/admin/roles",
+    authenticateToken,
+    requireAdmin,
+    getRolesAndPermissions,
+  );
 
   // Notification management routes
-  app.get("/api/admin/notifications", authenticateToken, requireAdmin, getAllNotifications);
-  app.post("/api/admin/notifications/send", authenticateToken, requireAdmin, sendNotification);
-  app.get("/api/admin/notifications/users", authenticateToken, requireAdmin, getUsers);
-  app.get("/api/admin/notifications/:notificationId", authenticateToken, requireAdmin, getNotificationById);
+  app.get(
+    "/api/admin/notifications",
+    authenticateToken,
+    requireAdmin,
+    getAllNotifications,
+  );
+  app.post(
+    "/api/admin/notifications/send",
+    authenticateToken,
+    requireAdmin,
+    sendNotification,
+  );
+  app.get(
+    "/api/admin/notifications/users",
+    authenticateToken,
+    requireAdmin,
+    getUsers,
+  );
+  app.get(
+    "/api/admin/notifications/:notificationId",
+    authenticateToken,
+    requireAdmin,
+    getNotificationById,
+  );
 
   // Homepage slider management routes
-  app.get("/api/admin/homepage-sliders", authenticateToken, requireAdmin, getHomepageSliders);
-  app.post("/api/admin/homepage-sliders", authenticateToken, requireAdmin, createHomepageSlider);
-  app.put("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, updateHomepageSlider);
-  app.put("/api/admin/homepage-sliders/:sliderId/toggle", authenticateToken, requireAdmin, toggleSliderStatus);
-  app.delete("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, deleteHomepageSlider);
-  app.post("/api/admin/homepage-sliders/initialize", authenticateToken, requireAdmin, initializeDefaultSlider);
+  app.get(
+    "/api/admin/homepage-sliders",
+    authenticateToken,
+    requireAdmin,
+    getHomepageSliders,
+  );
+  app.post(
+    "/api/admin/homepage-sliders",
+    authenticateToken,
+    requireAdmin,
+    createHomepageSlider,
+  );
+  app.put(
+    "/api/admin/homepage-sliders/:sliderId",
+    authenticateToken,
+    requireAdmin,
+    updateHomepageSlider,
+  );
+  app.put(
+    "/api/admin/homepage-sliders/:sliderId/toggle",
+    authenticateToken,
+    requireAdmin,
+    toggleSliderStatus,
+  );
+  app.delete(
+    "/api/admin/homepage-sliders/:sliderId",
+    authenticateToken,
+    requireAdmin,
+    deleteHomepageSlider,
+  );
+  app.post(
+    "/api/admin/homepage-sliders/initialize",
+    authenticateToken,
+    requireAdmin,
+    initializeDefaultSlider,
+  );
 
   // Public homepage slider routes
   app.get("/api/homepage-sliders", getActiveHomepageSliders);
 
   // Bank transfer management routes
-  app.get("/api/admin/bank-transfers", authenticateToken, requireAdmin, getAllBankTransfers);
-  app.get("/api/admin/bank-transfers/stats", authenticateToken, requireAdmin, getBankTransferStats);
-  app.get("/api/admin/bank-transfers/:transferId", authenticateToken, requireAdmin, getBankTransferById);
-  app.put("/api/admin/bank-transfers/:transferId/status", authenticateToken, requireAdmin, updateBankTransferStatus);
-  app.delete("/api/admin/bank-transfers/:transferId", authenticateToken, requireAdmin, deleteBankTransfer);
+  app.get(
+    "/api/admin/bank-transfers",
+    authenticateToken,
+    requireAdmin,
+    getAllBankTransfers,
+  );
+  app.get(
+    "/api/admin/bank-transfers/stats",
+    authenticateToken,
+    requireAdmin,
+    getBankTransferStats,
+  );
+  app.get(
+    "/api/admin/bank-transfers/:transferId",
+    authenticateToken,
+    requireAdmin,
+    getBankTransferById,
+  );
+  app.put(
+    "/api/admin/bank-transfers/:transferId/status",
+    authenticateToken,
+    requireAdmin,
+    updateBankTransferStatus,
+  );
+  app.delete(
+    "/api/admin/bank-transfers/:transferId",
+    authenticateToken,
+    requireAdmin,
+    deleteBankTransfer,
+  );
 
   // User bank transfer routes
   app.post("/api/bank-transfers", authenticateToken, createBankTransfer);
   app.get("/api/user/bank-transfers", authenticateToken, getUserBankTransfers);
 
   // Bank transfer test data route (development)
-  app.post("/api/admin/bank-transfers/init-test-data", authenticateToken, requireAdmin, async (req, res) => {
-    try {
-      await addBankTransferTestData();
-      res.json({ success: true, message: "Bank transfer test data initialized" });
-    } catch (error) {
-      console.error("Error initializing bank transfer test data:", error);
-      res.status(500).json({ success: false, error: "Failed to initialize test data" });
-    }
-  });
+  app.post(
+    "/api/admin/bank-transfers/init-test-data",
+    authenticateToken,
+    requireAdmin,
+    async (req, res) => {
+      try {
+        await addBankTransferTestData();
+        res.json({
+          success: true,
+          message: "Bank transfer test data initialized",
+        });
+      } catch (error) {
+        console.error("Error initializing bank transfer test data:", error);
+        res
+          .status(500)
+          .json({ success: false, error: "Failed to initialize test data" });
+      }
+    },
+  );
 
   // Seller dashboard routes
   app.get("/api/seller/properties", authenticateToken, getSellerProperties);
-  app.get("/api/seller/notifications", authenticateToken, getSellerNotifications);
-  app.put("/api/seller/notifications/:notificationId/read", authenticateToken, markNotificationAsRead);
-  app.delete("/api/seller/notifications/:notificationId", authenticateToken, deleteSellerNotification);
+  app.get(
+    "/api/seller/notifications",
+    authenticateToken,
+    getSellerNotifications,
+  );
+  app.put(
+    "/api/seller/notifications/:notificationId/read",
+    authenticateToken,
+    markNotificationAsRead,
+  );
+  app.delete(
+    "/api/seller/notifications/:notificationId",
+    authenticateToken,
+    deleteSellerNotification,
+  );
   app.get("/api/seller/messages", authenticateToken, getSellerMessages);
   app.get("/api/seller/packages", authenticateToken, getSellerPackages);
   app.get("/api/seller/payments", authenticateToken, getSellerPayments);
   app.put("/api/seller/profile", authenticateToken, updateSellerProfile);
-  app.put("/api/seller/change-password", authenticateToken, changeSellerPassword);
+  app.put(
+    "/api/seller/change-password",
+    authenticateToken,
+    changeSellerPassword,
+  );
   app.post("/api/seller/purchase-package", authenticateToken, purchasePackage);
   app.get("/api/seller/stats", authenticateToken, getSellerStats);
 
   // Chatbot routes
   app.post("/api/chatbot", sendChatbotMessage);
-  app.get("/api/admin/chat/conversations", authenticateToken, requireAdmin, getAdminChatConversations);
-  app.get("/api/admin/chat/conversations/:conversationId/messages", authenticateToken, requireAdmin, getAdminChatMessages);
-  app.post("/api/admin/chat/conversations/:conversationId/messages", authenticateToken, requireAdmin, sendAdminMessage);
-  app.delete("/api/admin/chat/conversations/:conversationId", authenticateToken, requireAdmin, deleteChatConversation);
-  app.get("/api/admin/chat/stats", authenticateToken, requireAdmin, getChatStatistics);
+  app.get(
+    "/api/admin/chat/conversations",
+    authenticateToken,
+    requireAdmin,
+    getAdminChatConversations,
+  );
+  app.get(
+    "/api/admin/chat/conversations/:conversationId/messages",
+    authenticateToken,
+    requireAdmin,
+    getAdminChatMessages,
+  );
+  app.post(
+    "/api/admin/chat/conversations/:conversationId/messages",
+    authenticateToken,
+    requireAdmin,
+    sendAdminMessage,
+  );
+  app.delete(
+    "/api/admin/chat/conversations/:conversationId",
+    authenticateToken,
+    requireAdmin,
+    deleteChatConversation,
+  );
+  app.get(
+    "/api/admin/chat/stats",
+    authenticateToken,
+    requireAdmin,
+    getChatStatistics,
+  );
 
   // Sample data routes (for testing)
-  app.post("/api/admin/sample-transactions", authenticateToken, requireAdmin, createSampleTransactions);
-  app.delete("/api/admin/clear-transactions", authenticateToken, requireAdmin, clearAllTransactions);
+  app.post(
+    "/api/admin/sample-transactions",
+    authenticateToken,
+    requireAdmin,
+    createSampleTransactions,
+  );
+  app.delete(
+    "/api/admin/clear-transactions",
+    authenticateToken,
+    requireAdmin,
+    clearAllTransactions,
+  );
 
   // Footer management routes
   app.get("/api/footer/links", getActiveFooterLinks);
-  app.get("/api/admin/footer-links", authenticateToken, requireAdmin, getAllFooterLinks);
-  app.post("/api/admin/footer-links", authenticateToken, requireAdmin, createFooterLink);
-  app.put("/api/admin/footer-links/:linkId", authenticateToken, requireAdmin, updateFooterLink);
-  app.delete("/api/admin/footer-links/:linkId", authenticateToken, requireAdmin, deleteFooterLink);
+  app.get(
+    "/api/admin/footer-links",
+    authenticateToken,
+    requireAdmin,
+    getAllFooterLinks,
+  );
+  app.post(
+    "/api/admin/footer-links",
+    authenticateToken,
+    requireAdmin,
+    createFooterLink,
+  );
+  app.put(
+    "/api/admin/footer-links/:linkId",
+    authenticateToken,
+    requireAdmin,
+    updateFooterLink,
+  );
+  app.delete(
+    "/api/admin/footer-links/:linkId",
+    authenticateToken,
+    requireAdmin,
+    deleteFooterLink,
+  );
 
   app.get("/api/footer/settings", getFooterSettings);
-  app.get("/api/admin/footer-settings", authenticateToken, requireAdmin, getFooterSettings);
-  app.put("/api/admin/footer-settings", authenticateToken, requireAdmin, updateFooterSettings);
+  app.get(
+    "/api/admin/footer-settings",
+    authenticateToken,
+    requireAdmin,
+    getFooterSettings,
+  );
+  app.put(
+    "/api/admin/footer-settings",
+    authenticateToken,
+    requireAdmin,
+    updateFooterSettings,
+  );
 
   app.post("/api/footer/initialize", initializeFooterData);
   app.get("/api/footer/test", testFooterData);
@@ -957,7 +1225,7 @@ export function createServer() {
       status: "ok",
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
-      environment: process.env.NODE_ENV || "development"
+      environment: process.env.NODE_ENV || "development",
     });
   });
 
@@ -971,7 +1239,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   // Initialize WebSocket server
   const chatWs = new ChatWebSocketServer(httpServer);
-  console.log('🔌 WebSocket server initialized');
+  console.log("🔌 WebSocket server initialized");
 
   const port = process.env.PORT || 3000;
   httpServer.listen(port, () => {

@@ -51,14 +51,25 @@ const HeroImageSlider: React.FC = () => {
         const response = await fetch("/api/homepage-sliders");
         if (response.ok) {
           const data = await response.json();
-          if (data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
+          if (
+            data.success &&
+            data.data &&
+            Array.isArray(data.data) &&
+            data.data.length > 0
+          ) {
             // Filter active slides and sort by order
             const activeSlides = data.data
               .filter((slide: SliderImage) => slide.isActive !== false)
-              .sort((a: SliderImage, b: SliderImage) => (a.order || 0) - (b.order || 0));
+              .sort(
+                (a: SliderImage, b: SliderImage) =>
+                  (a.order || 0) - (b.order || 0),
+              );
 
             setImages(activeSlides);
-            console.log("✅ Slider images loaded from admin:", activeSlides.length);
+            console.log(
+              "✅ Slider images loaded from admin:",
+              activeSlides.length,
+            );
           } else {
             console.log("📂 No slider images found, using defaults");
             setImages(defaultImages);
@@ -83,12 +94,12 @@ const HeroImageSlider: React.FC = () => {
       fetchSliderImages();
     };
 
-    window.addEventListener('sliderUpdate', handleSliderUpdate);
-    window.addEventListener('sliderRefresh', handleSliderUpdate);
+    window.addEventListener("sliderUpdate", handleSliderUpdate);
+    window.addEventListener("sliderRefresh", handleSliderUpdate);
 
     return () => {
-      window.removeEventListener('sliderUpdate', handleSliderUpdate);
-      window.removeEventListener('sliderRefresh', handleSliderUpdate);
+      window.removeEventListener("sliderUpdate", handleSliderUpdate);
+      window.removeEventListener("sliderRefresh", handleSliderUpdate);
     };
   }, []);
 
@@ -154,7 +165,7 @@ const HeroImageSlider: React.FC = () => {
               alt={image.alt}
               className="w-full h-full object-cover object-top"
               style={{
-                objectPosition: 'center top'
+                objectPosition: "center top",
               }}
               onError={(e) => {
                 // Fallback if image fails to load
@@ -192,7 +203,8 @@ const HeroImageSlider: React.FC = () => {
             {images[currentSlide]?.title || "Find Your Perfect Property"}
           </h1>
           <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-gray-200 mb-4 md:mb-8 drop-shadow-md max-w-2xl mx-auto">
-            {images[currentSlide]?.subtitle || "Discover amazing properties in your area with verified listings"}
+            {images[currentSlide]?.subtitle ||
+              "Discover amazing properties in your area with verified listings"}
           </p>
         </div>
       </div>

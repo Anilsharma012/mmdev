@@ -217,8 +217,6 @@ function OLXStyleCategories() {
           })}
         </div>
       </div>
-
-
     </div>
   );
 }
