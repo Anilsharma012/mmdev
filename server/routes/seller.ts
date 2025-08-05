@@ -37,10 +37,15 @@ export const getSellerNotifications: RequestHandler = async (req, res) => {
     const db = getDatabase();
     const sellerId = (req as any).userId;
 
-    // Get notifications for this seller
+    // Get notifications for this seller from unified collection
     const notifications = await db
-      .collection("seller_notifications")
-      .find({ sellerId: new ObjectId(sellerId) })
+      .collection("notifications")
+      .find({
+        $or: [
+          { userId: new ObjectId(sellerId), userType: "seller" },
+          { sellerId: new ObjectId(sellerId) } // Support legacy format
+        ]
+      })
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -65,7 +70,7 @@ export const getSellerNotifications: RequestHandler = async (req, res) => {
         },
       ];
 
-      await db.collection("seller_notifications").insertMany(sampleNotifications);
+      await db.collection("notifications").insertMany(sampleNotifications);
       
       const response: ApiResponse<any[]> = {
         success: true,
@@ -103,7 +108,7 @@ export const markNotificationAsRead: RequestHandler = async (req, res) => {
       });
     }
 
-    await db.collection("seller_notifications").updateOne(
+    await db.collection("notifications").updateOne(
       { 
         _id: new ObjectId(notificationId), 
         sellerId: new ObjectId(sellerId) 
@@ -138,7 +143,7 @@ export const deleteSellerNotification: RequestHandler = async (req, res) => {
       });
     }
 
-    await db.collection("seller_notifications").deleteOne({
+    await db.collection("notifications").deleteOne({
       _id: new ObjectId(notificationId),
       sellerId: new ObjectId(sellerId),
     });
@@ -217,8 +222,13 @@ export const getSellerPackages: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
 
-    // Get packages from database or create sample ones
-    let packages = await db.collection("seller_packages").find({}).toArray();
+    // Get packages from unified database or create sample ones
+    let packages = await db.collection("packages").find({
+      $or: [
+        { targetUserType: "seller" },
+        { category: "advertisement" } // Legacy support
+      ]
+    }).toArray();
 
     if (packages.length === 0) {
       // Create sample packages
@@ -272,7 +282,7 @@ export const getSellerPackages: RequestHandler = async (req, res) => {
         },
       ];
 
-      await db.collection("seller_packages").insertMany(samplePackages);
+      await db.collection("packages").insertMany(samplePackages);
       packages = samplePackages;
     }
 
@@ -298,8 +308,13 @@ export const getSellerPayments: RequestHandler = async (req, res) => {
     const sellerId = (req as any).userId;
 
     const payments = await db
-      .collection("seller_payments")
-      .find({ sellerId: new ObjectId(sellerId) })
+      .collection("payments")
+      .find({
+        $or: [
+          { userId: new ObjectId(sellerId), userType: "seller" },
+          { sellerId: new ObjectId(sellerId) } // Support legacy format
+        ]
+      })
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -450,8 +465,8 @@ export const purchasePackage: RequestHandler = async (req, res) => {
       });
     }
 
-    // Get package details
-    const packageDetails = await db.collection("seller_packages").findOne({
+    // Get package details from unified collection
+    const packageDetails = await db.collection("packages").findOne({
       _id: new ObjectId(packageId),
     });
 
@@ -475,7 +490,7 @@ export const purchasePackage: RequestHandler = async (req, res) => {
       createdAt: new Date(),
     };
 
-    await db.collection("seller_payments").insertOne(payment);
+    await db.collection("payments").insertOne(payment);
 
     // Update seller's package status
     await db.collection("users").updateOne(
@@ -492,7 +507,7 @@ export const purchasePackage: RequestHandler = async (req, res) => {
     );
 
     // Create notification for successful purchase
-    await db.collection("seller_notifications").insertOne({
+    await db.collection("notifications").insertOne({
       sellerId: new ObjectId(sellerId),
       title: "Package Purchase Successful",
       message: `You have successfully purchased the ${packageDetails.name}. Your account has been upgraded!`,
@@ -533,10 +548,12 @@ export const getSellerStats: RequestHandler = async (req, res) => {
 
     // Get notifications stats
     const unreadNotifications = await db
-      .collection("seller_notifications")
+      .collection("notifications")
       .countDocuments({
-        sellerId: new ObjectId(sellerId),
-        isRead: false,
+        $or: [
+          { userId: new ObjectId(sellerId), userType: "seller", isRead: false },
+          { sellerId: new ObjectId(sellerId), isRead: false } // Support legacy format
+        ]
       });
 
     // Get messages stats
