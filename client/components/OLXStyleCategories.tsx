@@ -109,16 +109,7 @@ function OLXStyleCategories() {
       console.error("Error fetching data:", error);
       // Fallback to default data
       setCategories(defaultCategories as any);
-      setSliders([{
-        _id: 'default',
-        title: 'Find Properties in Rohtak',
-        subtitle: 'Search from thousands of listings',
-        icon: '🏠',
-        backgroundColor: 'from-[#C70000] to-red-600',
-        textColor: 'text-white',
-        isActive: true,
-        order: 1
-      }]);
+      setSliders([]);
     } finally {
       setLoading(false);
     }
