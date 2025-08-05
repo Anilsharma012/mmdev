@@ -19,7 +19,7 @@ import {
   ArrowLeft
 } from "lucide-react";
 import OLXStyleHeader from "../components/OLXStyleHeader";
-import UnifiedLoginNotice from "../components/UnifiedLoginNotice\";LoginNotice\";ice";
+import UnifiedLoginNotice from "../components/UnifiedLoginNotice";
 
 const EnhancedUserLogin = () => {
   const navigate = useNavigate();

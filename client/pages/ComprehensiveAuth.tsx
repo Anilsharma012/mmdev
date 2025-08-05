@@ -22,7 +22,7 @@ import {
   UserCheck,
   Shield
 } from "lucide-react";
-import UnifiedLoginNotice from "../components/UnifiedLoginNotice\";/UnifiedLoginNotice\";e";
+import UnifiedLoginNotice from "../components/UnifiedLoginNotice";
 
 const ComprehensiveAuth = () => {
   const navigate = useNavigate();
