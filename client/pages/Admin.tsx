@@ -168,18 +168,24 @@ export default function Admin() {
     // Quick connectivity test
     const testConnectivity = async () => {
       try {
-        // Try a simple fetch with a very short timeout
+        // Try a simple fetch with a reasonable timeout
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
-        await fetch('/api/admin/stats', {
+        const response = await fetch('/api/admin/stats', {
           headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal
+          signal: controller.signal,
+          cache: 'no-cache'
         });
 
         clearTimeout(timeoutId);
 
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
         // If we get here, connectivity is working
+        console.log("✅ Connectivity test passed, loading admin data");
         if (!skipDataLoading) {
           fetchAdminData();
         } else {
@@ -187,9 +193,21 @@ export default function Admin() {
           setOfflineMode(true);
         }
       } catch (error) {
-        console.log("Connectivity test failed, enabling force offline mode");
-        setForceOfflineMode(true);
-        loadMockData();
+        console.warn("⚠️ Connectivity test failed:", error.message || error);
+        console.log("🔄 Enabling graceful offline mode with retry capability");
+        setOfflineMode(true);
+
+        // Try to load real data anyway, fallback to mock if it fails
+        if (!skipDataLoading) {
+          try {
+            await fetchAdminData();
+          } catch (dataError) {
+            console.log("📡 Data fetch also failed, using mock data");
+            loadMockData();
+          }
+        } else {
+          setLoading(false);
+        }
       }
     };
 
