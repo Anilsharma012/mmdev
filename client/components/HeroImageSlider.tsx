@@ -76,6 +76,20 @@ const HeroImageSlider: React.FC = () => {
     };
 
     fetchSliderImages();
+
+    // Listen for admin updates
+    const handleSliderUpdate = () => {
+      console.log("🔄 Slider update event received, refreshing...");
+      fetchSliderImages();
+    };
+
+    window.addEventListener('sliderUpdate', handleSliderUpdate);
+    window.addEventListener('sliderRefresh', handleSliderUpdate);
+
+    return () => {
+      window.removeEventListener('sliderUpdate', handleSliderUpdate);
+      window.removeEventListener('sliderRefresh', handleSliderUpdate);
+    };
   }, []);
 
   const nextSlide = () => {
