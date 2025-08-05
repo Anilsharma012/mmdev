@@ -46,7 +46,7 @@ export default function Index() {
       <BottomNavigation />
       <PWAInstallPrompt />
       <PWAInstallButton />
-      <Footer />
+      <DynamicFooter />
     </div>
   );
 }
