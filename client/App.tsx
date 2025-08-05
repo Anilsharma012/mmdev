@@ -89,6 +89,7 @@ const App = () => (
               <Route path="/contact-us" element={<ContentPage />} />
               {/* Footer Test Page */}
               <Route path="/footer-test" element={<FooterTest />} />
+              <Route path="/footer-debug" element={<FooterDebugPage />} />
               {/* Dynamic Pages from Admin */}
               <Route path="/page/:slug" element={<DynamicPage />} />
               <Route path="/:slug" element={<ContentPage />} />
