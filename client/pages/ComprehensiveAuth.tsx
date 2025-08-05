@@ -356,6 +356,9 @@ const ComprehensiveAuth = () => {
                 </Alert>
               )}
 
+              {/* Unified Login Notice */}
+              <UnifiedLoginNotice className="mb-4" />
+
               {/* Tab Selection */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
                 <TabsList className="grid w-full grid-cols-2">
