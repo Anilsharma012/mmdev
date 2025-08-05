@@ -153,8 +153,10 @@ export default function HomepageSliderManagement() {
           setEditingSlider(null);
           setIsDialogOpen(false);
 
-          // Refresh data
+          // Refresh data and trigger homepage update
           fetchSliders();
+          window.dispatchEvent(new CustomEvent('sliderUpdate'));
+          console.log("���� Slider update event dispatched");
         } else {
           setError(data.error || "Failed to save slider");
         }
