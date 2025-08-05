@@ -7,16 +7,18 @@ import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Alert, AlertDescription } from "../components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { 
-  Eye, 
-  EyeOff, 
-  Mail, 
-  Phone, 
-  Lock, 
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Phone,
+  Lock,
   MessageSquare,
   CheckCircle,
   Clock,
   ArrowLeft,
+  Home,
+  Home,
   Home,
   UserCheck,
   Shield
