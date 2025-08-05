@@ -828,7 +828,8 @@ export function createServer() {
 
   // Content Management routes
   app.get("/api/content/pages", getPublishedPages);
-  app.get("/api/content/pages/slug/:slug", getContentPageBySlug); // Public page by slugslugby slug page by slug
+  app.get("/api/content/pages/slug/:slug", getContentPageBySlug); // Public page by slug
+  app.post("/api/content/pages/:pageId/view", trackPageView); // Track page view // Track page view
   app.get("/api/admin/content", authenticateToken, requireAdmin, getAllContentPages);
   app.post("/api/admin/content", authenticateToken, requireAdmin, createContentPage);
   app.put("/api/admin/content/:pageId", authenticateToken, requireAdmin, updateContentPage);
