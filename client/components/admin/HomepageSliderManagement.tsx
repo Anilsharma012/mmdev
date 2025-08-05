@@ -156,7 +156,8 @@ export default function HomepageSliderManagement() {
           // Refresh data and trigger homepage update
           fetchSliders();
           window.dispatchEvent(new CustomEvent('sliderUpdate'));
-          console.log("���� Slider update event dispatched");
+          window.dispatchEvent(new CustomEvent('sliderUpdate'));
+          console.log("🔄 Slider update event dispatched");
         } else {
           setError(data.error || "Failed to save slider");
         }
@@ -189,6 +190,7 @@ export default function HomepageSliderManagement() {
           setSuccess("Slider deleted successfully!");
           setTimeout(() => setSuccess(""), 3000);
           fetchSliders();
+          window.dispatchEvent(new CustomEvent('sliderUpdate'));
         } else {
           setError(data.error || "Failed to delete slider");
         }
@@ -228,6 +230,7 @@ export default function HomepageSliderManagement() {
           );
           setTimeout(() => setSuccess(""), 3000);
           fetchSliders();
+          window.dispatchEvent(new CustomEvent('sliderUpdate'));
         } else {
           setError(data.error || "Failed to update slider");
         }
