@@ -154,10 +154,13 @@ export default function DynamicFooter() {
 
       // Handle pages
       if (pagesResponse.success && pagesResponse.data) {
-        const publishedPages = pagesResponse.data.filter((page: FooterPage) => 
+        const publishedPages = pagesResponse.data.filter((page: FooterPage) =>
           page.status === 'published'
         ).sort((a: FooterPage, b: FooterPage) => (a.order || 0) - (b.order || 0));
+        console.log('📄 Footer Pages Loaded:', publishedPages);
         setFooterPages(publishedPages);
+      } else {
+        console.log('❌ Footer Pages Failed:', pagesResponse);
       }
 
       // Handle links
