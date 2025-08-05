@@ -43,7 +43,7 @@ export class ChatWebSocketServer {
   }
 
   private handleConnection(ws: AuthenticatedWebSocket, request: IncomingMessage) {
-    console.log('📱 New WebSocket connection');
+    console.log('��� New WebSocket connection');
     
     ws.isAlive = true;
     
@@ -381,7 +381,7 @@ export class ChatWebSocketServer {
         }
 
         // Create notification in database
-        await db.collection("seller_notifications").insertOne({
+        await db.collection("notifications").insertOne({
           sellerId: new ObjectId(message.sellerId),
           title: "New Chat Request",
           message: "A potential buyer wants to chat with you directly about your property.",
