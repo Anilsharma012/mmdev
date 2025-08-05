@@ -232,8 +232,10 @@ export const sendChatbotMessage: RequestHandler = async (req, res) => {
 
     // Create notification for seller if handoff requested
     if (shouldHandoff && sellerId) {
-      await db.collection("seller_notifications").insertOne({
-        sellerId: new ObjectId(sellerId),
+      await db.collection("notifications").insertOne({
+        userId: new ObjectId(sellerId),
+        userType: "seller",
+        sellerId: new ObjectId(sellerId), // Keep for compatibility
         title: "New Chat Request",
         message: `A potential buyer wants to chat about your property${propertyData ? `: ${propertyData.title}` : ''}. They're ready to discuss details.`,
         type: "general",
