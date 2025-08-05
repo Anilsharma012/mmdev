@@ -99,13 +99,38 @@ const HeroImageSlider: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  if (loading) {
+    return (
+      <div className="relative w-full h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] overflow-hidden bg-gray-200 animate-pulse">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-gray-400">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!images || images.length === 0) {
+    return (
+      <div className="relative w-full h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] overflow-hidden bg-gradient-to-r from-[#C70000] to-red-600 flex items-center justify-center">
+        <div className="text-center text-white px-4">
+          <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4">
+            Find Your Perfect Property
+          </h1>
+          <p className="text-lg md:text-xl text-gray-200">
+            Discover amazing properties in your area with verified listings
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative w-full h-[400px] md:h-[500px] lg:h-[600px] overflow-hidden bg-gray-900">
+    <div className="relative w-full h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] overflow-hidden bg-gray-900">
       {/* Image Container */}
       <div className="relative w-full h-full">
         {images.map((image, index) => (
           <div
-            key={index}
+            key={image._id || index}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
               index === currentSlide ? "opacity-100" : "opacity-0"
             }`}
@@ -113,7 +138,10 @@ const HeroImageSlider: React.FC = () => {
             <img
               src={image.url}
               alt={image.alt}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-top"
+              style={{
+                objectPosition: 'center top'
+              }}
               onError={(e) => {
                 // Fallback if image fails to load
                 (e.target as HTMLImageElement).src =
@@ -121,7 +149,7 @@ const HeroImageSlider: React.FC = () => {
               }}
             />
             {/* Overlay for better text readability */}
-            <div className="absolute inset-0 bg-black bg-opacity-30"></div>
+            <div className="absolute inset-0 bg-black bg-opacity-40"></div>
           </div>
         ))}
       </div>
