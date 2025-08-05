@@ -188,17 +188,8 @@ const getFallbackData = (endpoint: string) => {
   if (cleanEndpoint.includes('homepage-sliders')) {
     return {
       success: true,
-      data: [{
-        _id: 'fallback-slider',
-        title: 'Find Properties in Rohtak',
-        subtitle: 'Search from thousands of listings',
-        icon: '🏠',
-        backgroundColor: 'from-[#C70000] to-red-600',
-        textColor: 'text-white',
-        isActive: true,
-        order: 1
-      }],
-      message: "Using default slider (offline mode)",
+      data: [], // Return empty array since we removed Rohtak section
+      message: "No sliders configured",
       fromFallback: true
     };
   }
