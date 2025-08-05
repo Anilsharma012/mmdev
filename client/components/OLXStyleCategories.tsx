@@ -218,16 +218,7 @@ function OLXStyleCategories() {
         </div>
       </div>
 
-      {/* Sell Button - OLX Style */}
-      <div className="px-4 pb-6">
-        <button
-          onClick={handleSellClick}
-          className="w-full bg-[#C70000] hover:bg-[#A60000] text-white py-4 rounded-lg font-bold text-lg flex items-center justify-center space-x-2 shadow-lg active:scale-98 transition-all"
-        >
-          <Plus className="h-6 w-6" />
-          <span>SELL</span>
-        </button>
-      </div>
+
     </div>
   );
 }
