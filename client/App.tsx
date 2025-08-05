@@ -37,7 +37,7 @@ import EnhancedSellerDashboard from "./pages/EnhancedSellerDashboard";
 import NotFound from "./pages/NotFound";
 import FooterTest from "./pages/FooterTest";
 import FooterDebugPage from "./pages/FooterDebugPage";
-import NetworkStatus from "./components/NetworkStatus\";tworkStatus";
+import NetworkStatus from "./components/NetworkStatus";
 
 const queryClient = new QueryClient();
 
