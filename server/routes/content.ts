@@ -478,40 +478,7 @@ export const getPublishedPages: RequestHandler = async (req, res) => {
   }
 };
 
-// Get content page by slug (public)
-export const getContentPageBySlug: RequestHandler = async (req, res) => {
-  try {
-    const db = getDatabase();
-    const { slug } = req.params;
 
-    const page = await db
-      .collection("content_pages")
-      .findOne({
-        slug: slug,
-        status: "published"
-      });
-
-    if (!page) {
-      return res.status(404).json({
-        success: false,
-        error: "Page not found",
-      });
-    }
-
-    const response: ApiResponse<ContentPage> = {
-      success: true,
-      data: page as ContentPage,
-    };
-
-    res.json(response);
-  } catch (error) {
-    console.error("Error fetching content page by slug:", error);
-    res.status(500).json({
-      success: false,
-      error: "Failed to fetch page",
-    });
-  }
-};
 
 // Track page view (public)
 export const trackPageView: RequestHandler = async (req, res) => {
