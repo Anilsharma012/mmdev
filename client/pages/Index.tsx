@@ -8,6 +8,7 @@ import PWAInstallButton from "../components/PWAInstallButton";
 import BottomNavigation from "../components/BottomNavigation";
 import HomepageBanner from "../components/HomepageBanner";
 import DynamicFooter from "../components/DynamicFooter";
+import HeroImageSlider from "../components/HeroImageSlider";
 
 export default function Index() {
   return (
