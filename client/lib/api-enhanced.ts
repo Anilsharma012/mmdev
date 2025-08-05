@@ -72,15 +72,22 @@ export const createApiUrl = (endpoint: string): string => {
 export const safeApiRequest = async (
   endpoint: string,
   options: RequestInit = {},
-  retryCount = 0
-): Promise<{ data: any; status: number; ok: boolean; fromFallback?: boolean }> => {
+  retryCount = 0,
+): Promise<{
+  data: any;
+  status: number;
+  ok: boolean;
+  fromFallback?: boolean;
+}> => {
   const url = createApiUrl(endpoint);
   const controller = new AbortController();
-  
+
   const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout);
 
   try {
-    console.log(`🔄 API Request [${retryCount + 1}/${API_CONFIG.retryAttempts + 1}]: ${url}`);
+    console.log(
+      `🔄 API Request [${retryCount + 1}/${API_CONFIG.retryAttempts + 1}]: ${url}`,
+    );
 
     const response = await fetch(url, {
       ...options,
@@ -95,7 +102,7 @@ export const safeApiRequest = async (
 
     let responseData;
     try {
-      if (response.headers.get('content-type')?.includes('application/json')) {
+      if (response.headers.get("content-type")?.includes("application/json")) {
         responseData = await response.json();
       } else {
         const responseText = await response.text();
@@ -103,54 +110,63 @@ export const safeApiRequest = async (
           try {
             responseData = JSON.parse(responseText);
           } catch {
-            responseData = { error: 'Invalid JSON format', raw: responseText };
+            responseData = { error: "Invalid JSON format", raw: responseText };
           }
         } else {
-          responseData = { message: 'Empty response' };
+          responseData = { message: "Empty response" };
         }
       }
     } catch (readError) {
-      responseData = response.ok 
-        ? { success: true, message: 'Operation completed successfully' }
-        : { success: false, error: `HTTP ${response.status}: ${response.statusText}` };
+      responseData = response.ok
+        ? { success: true, message: "Operation completed successfully" }
+        : {
+            success: false,
+            error: `HTTP ${response.status}: ${response.statusText}`,
+          };
     }
 
     return {
       data: responseData,
       status: response.status,
-      ok: response.ok
+      ok: response.ok,
     };
-
   } catch (error: any) {
     clearTimeout(timeoutId);
-    
-    const isRetryableError = 
-      error.name === "AbortError" || 
+
+    const isRetryableError =
+      error.name === "AbortError" ||
       error.message?.includes("Failed to fetch") ||
       error.message?.includes("NetworkError") ||
       error.message?.includes("timeout");
 
     // Retry logic
     if (isRetryableError && retryCount < API_CONFIG.retryAttempts) {
-      console.warn(`🔄 Retrying request (${retryCount + 1}/${API_CONFIG.retryAttempts}) in ${API_CONFIG.retryDelay}ms...`);
-      
-      await new Promise(resolve => setTimeout(resolve, API_CONFIG.retryDelay * (retryCount + 1)));
+      console.warn(
+        `🔄 Retrying request (${retryCount + 1}/${API_CONFIG.retryAttempts}) in ${API_CONFIG.retryDelay}ms...`,
+      );
+
+      await new Promise((resolve) =>
+        setTimeout(resolve, API_CONFIG.retryDelay * (retryCount + 1)),
+      );
       return safeApiRequest(endpoint, options, retryCount + 1);
     }
 
     // Return fallback data after all retries failed
-    console.error(`❌ API request failed after ${retryCount + 1} attempts for ${endpoint}:`, {
-      error: error.message,
-      name: error.name,
-      stack: error.stack?.split('\n')[0],
-      url
-    });
-    
+    console.error(
+      `❌ API request failed after ${retryCount + 1} attempts for ${endpoint}:`,
+      {
+        error: error.message,
+        name: error.name,
+        stack: error.stack?.split("\n")[0],
+        url,
+      },
+    );
+
     return {
       data: getFallbackData(endpoint),
       status: 0,
       ok: false,
-      fromFallback: true
+      fromFallback: true,
     };
   }
 };
@@ -158,44 +174,65 @@ export const safeApiRequest = async (
 // Fallback data for common endpoints
 const getFallbackData = (endpoint: string) => {
   const cleanEndpoint = endpoint.toLowerCase();
-  
-  if (cleanEndpoint.includes('properties')) {
+
+  if (cleanEndpoint.includes("properties")) {
     return {
       success: true,
       data: [],
       message: "No properties available (offline mode)",
-      fromFallback: true
-    };
-  }
-  
-  if (cleanEndpoint.includes('categories')) {
-    return {
-      success: true,
-      data: [
-        { _id: 'fallback-1', name: 'Residential', slug: 'residential', icon: 'building', active: true, order: 1 },
-        { _id: 'fallback-2', name: 'Commercial', slug: 'commercial', icon: 'office', active: true, order: 2 },
-        { _id: 'fallback-3', name: 'Plots', slug: 'plots', icon: 'map', active: true, order: 3 }
-      ],
-      message: "Using offline categories",
-      fromFallback: true
+      fromFallback: true,
     };
   }
 
-  if (cleanEndpoint.includes('packages')) {
+  if (cleanEndpoint.includes("categories")) {
+    return {
+      success: true,
+      data: [
+        {
+          _id: "fallback-1",
+          name: "Residential",
+          slug: "residential",
+          icon: "building",
+          active: true,
+          order: 1,
+        },
+        {
+          _id: "fallback-2",
+          name: "Commercial",
+          slug: "commercial",
+          icon: "office",
+          active: true,
+          order: 2,
+        },
+        {
+          _id: "fallback-3",
+          name: "Plots",
+          slug: "plots",
+          icon: "map",
+          active: true,
+          order: 3,
+        },
+      ],
+      message: "Using offline categories",
+      fromFallback: true,
+    };
+  }
+
+  if (cleanEndpoint.includes("packages")) {
     return {
       success: true,
       data: [],
       message: "No packages available (offline mode)",
-      fromFallback: true
+      fromFallback: true,
     };
   }
 
-  if (cleanEndpoint.includes('homepage-sliders')) {
+  if (cleanEndpoint.includes("homepage-sliders")) {
     return {
       success: true,
       data: [], // Return empty array since we removed Rohtak section
       message: "No sliders configured",
-      fromFallback: true
+      fromFallback: true,
     };
   }
 
@@ -203,7 +240,7 @@ const getFallbackData = (endpoint: string) => {
     success: false,
     error: "Service temporarily unavailable",
     message: "Please try again later",
-    fromFallback: true
+    fromFallback: true,
   };
 };
 
@@ -214,16 +251,16 @@ export const enhancedApi = {
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
-    
-    const result = await safeApiRequest(endpoint, { 
+
+    const result = await safeApiRequest(endpoint, {
       method: "GET",
-      headers 
+      headers,
     });
-    
+
     if (result.fromFallback) {
       console.warn(`🔄 Using fallback data for ${endpoint}`);
     }
-    
+
     return result;
   },
 

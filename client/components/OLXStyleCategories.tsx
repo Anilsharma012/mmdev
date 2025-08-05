@@ -15,16 +15,16 @@ import {
 import { withApiErrorBoundary } from "./ApiErrorBoundary";
 
 const categoryIcons: Record<string, any> = {
-  "Cars": Car,
-  "Properties": Building2,
-  "Mobiles": Smartphone,
-  "Jobs": Briefcase,
-  "Fashion": Shirt,
-  "Bikes": Bike,
+  Cars: Car,
+  Properties: Building2,
+  Mobiles: Smartphone,
+  Jobs: Briefcase,
+  Fashion: Shirt,
+  Bikes: Bike,
   "Electronics & Appliances": Tv,
   "Commercial Vehicles & Spares": Truck,
-  "Furniture": Sofa,
-  "Pets": Heart,
+  Furniture: Sofa,
+  Pets: Heart,
 };
 
 interface Category {
@@ -87,18 +87,26 @@ function OLXStyleCategories() {
 
       try {
         console.log("🔄 Fetching categories with timeout...");
-        const response = await fetch('/api/categories', {
-          headers: { 'Content-Type': 'application/json' },
-          cache: 'no-cache',
-          signal: controller.signal
+        const response = await fetch("/api/categories", {
+          headers: { "Content-Type": "application/json" },
+          cache: "no-cache",
+          signal: controller.signal,
         });
 
         clearTimeout(timeoutId);
 
         if (response.ok) {
           const data = await response.json();
-          if (data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
-            console.log("✅ Categories loaded successfully, replacing defaults:", data.data.length);
+          if (
+            data.success &&
+            data.data &&
+            Array.isArray(data.data) &&
+            data.data.length > 0
+          ) {
+            console.log(
+              "✅ Categories loaded successfully, replacing defaults:",
+              data.data.length,
+            );
             setCategories(data.data.slice(0, 10));
             return; // Success
           }
@@ -108,13 +116,16 @@ function OLXStyleCategories() {
       } catch (fetchError) {
         clearTimeout(timeoutId);
 
-        if (fetchError.name === 'AbortError') {
+        if (fetchError.name === "AbortError") {
           console.warn("⏰ Fetch timeout - keeping default categories");
         } else {
-          console.warn("⚠️ Fetch failed:", fetchError.message, "- keeping defaults");
+          console.warn(
+            "⚠️ Fetch failed:",
+            fetchError.message,
+            "- keeping defaults",
+          );
         }
       }
-
     } catch (error) {
       console.error("❌ Unexpected error:", error.message || error);
     } finally {
@@ -137,7 +148,7 @@ function OLXStyleCategories() {
         <div className="mx-4 mt-4 mb-6">
           <div className="bg-blue-100 rounded-lg h-20 animate-pulse"></div>
         </div>
-        
+
         {/* Categories grid placeholder */}
         <div className="px-4 pb-6">
           <div className="grid grid-cols-5 gap-3">
@@ -197,7 +208,9 @@ function OLXStyleCategories() {
                   <IconComponent className="h-7 w-7 text-[#C70000]" />
                 </div>
                 <span className="text-xs text-gray-800 text-center font-medium leading-tight">
-                  {category.name && category.name.length > 12 ? `${category.name.substring(0, 12)}...` : category.name || 'Category'}
+                  {category.name && category.name.length > 12
+                    ? `${category.name.substring(0, 12)}...`
+                    : category.name || "Category"}
                 </span>
               </div>
             );

@@ -92,7 +92,7 @@ export default function Admin() {
     totalUsers: 0,
     totalProperties: 0,
     activeProperties: 0,
-    usersByType: []
+    usersByType: [],
   });
   const [users, setUsers] = useState<any[]>([]);
   const [properties, setProperties] = useState<any[]>([]);
@@ -112,20 +112,56 @@ export default function Admin() {
         { _id: "buyer", count: 80 },
         { _id: "seller", count: 45 },
         { _id: "agent", count: 20 },
-        { _id: "admin", count: 5 }
-      ]
+        { _id: "admin", count: 5 },
+      ],
     });
 
     setUsers([
-      { _id: "1", name: "John Doe", email: "john@example.com", userType: "buyer", status: "active" },
-      { _id: "2", name: "Jane Smith", email: "jane@example.com", userType: "seller", status: "active" },
-      { _id: "3", name: "Mike Johnson", email: "mike@example.com", userType: "agent", status: "active" }
+      {
+        _id: "1",
+        name: "John Doe",
+        email: "john@example.com",
+        userType: "buyer",
+        status: "active",
+      },
+      {
+        _id: "2",
+        name: "Jane Smith",
+        email: "jane@example.com",
+        userType: "seller",
+        status: "active",
+      },
+      {
+        _id: "3",
+        name: "Mike Johnson",
+        email: "mike@example.com",
+        userType: "agent",
+        status: "active",
+      },
     ]);
 
     setProperties([
-      { _id: "1", title: "Modern Apartment", location: { city: "Mumbai" }, price: 5000000, status: "active" },
-      { _id: "2", title: "Villa in Suburbs", location: { city: "Delhi" }, price: 8000000, status: "active" },
-      { _id: "3", title: "Commercial Space", location: { city: "Bangalore" }, price: 12000000, status: "pending" }
+      {
+        _id: "1",
+        title: "Modern Apartment",
+        location: { city: "Mumbai" },
+        price: 5000000,
+        status: "active",
+      },
+      {
+        _id: "2",
+        title: "Villa in Suburbs",
+        location: { city: "Delhi" },
+        price: 8000000,
+        status: "active",
+      },
+      {
+        _id: "3",
+        title: "Commercial Space",
+        location: { city: "Bangalore" },
+        price: 12000000,
+        status: "pending",
+      },
     ]);
 
     setLoading(false);
@@ -172,10 +208,10 @@ export default function Admin() {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
-        const response = await fetch('/api/admin/stats', {
+        const response = await fetch("/api/admin/stats", {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
-          cache: 'no-cache'
+          cache: "no-cache",
         });
 
         clearTimeout(timeoutId);
@@ -212,7 +248,14 @@ export default function Admin() {
     };
 
     testConnectivity();
-  }, [isAuthenticated, user, token, authLoading, forceOfflineMode, skipDataLoading]);
+  }, [
+    isAuthenticated,
+    user,
+    token,
+    authLoading,
+    forceOfflineMode,
+    skipDataLoading,
+  ]);
 
   const fetchAdminData = async () => {
     if (!token) {
@@ -367,14 +410,23 @@ export default function Admin() {
         <div className="flex items-center space-x-4">
           <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
           <div className="flex items-center space-x-2">
-            <div className={`w-3 h-3 rounded-full ${
-              forceOfflineMode ? 'bg-blue-500' :
-              (offlineMode || apiErrors.length > 0 ? 'bg-yellow-500' : 'bg-green-500')
-            }`}></div>
+            <div
+              className={`w-3 h-3 rounded-full ${
+                forceOfflineMode
+                  ? "bg-blue-500"
+                  : offlineMode || apiErrors.length > 0
+                    ? "bg-yellow-500"
+                    : "bg-green-500"
+              }`}
+            ></div>
             <span className="text-sm text-gray-600">
-              {forceOfflineMode ? 'Force Offline (Mock Data)' :
-               offlineMode ? 'Offline Mode' :
-               apiErrors.length > 0 ? 'Limited Connectivity' : 'Online'}
+              {forceOfflineMode
+                ? "Force Offline (Mock Data)"
+                : offlineMode
+                  ? "Offline Mode"
+                  : apiErrors.length > 0
+                    ? "Limited Connectivity"
+                    : "Online"}
             </span>
           </div>
         </div>
@@ -456,7 +508,9 @@ export default function Admin() {
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
           <div className="flex items-center space-x-2 mb-2">
             <AlertTriangle className="h-5 w-5 text-yellow-500" />
-            <p className="text-yellow-700 font-medium">Some services are unavailable</p>
+            <p className="text-yellow-700 font-medium">
+              Some services are unavailable
+            </p>
           </div>
           <ul className="text-sm text-yellow-600 ml-7">
             {apiErrors.map((err, index) => (
@@ -491,14 +545,21 @@ export default function Admin() {
             >
               Load Dashboard Now (Mock Data)
             </Button>
-            <p className="text-xs text-gray-500 mt-2">Use this if loading takes too long</p>
+            <p className="text-xs text-gray-500 mt-2">
+              Use this if loading takes too long
+            </p>
           </div>
         </div>
       ) : offlineMode || apiErrors.length > 2 ? (
         <div className="text-center py-12">
           <AlertTriangle className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Admin Dashboard - Safe Mode</h2>
-          <p className="text-gray-600 mb-6">Some services are temporarily unavailable. You can still access admin functions using the sidebar menu.</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Admin Dashboard - Safe Mode
+          </h2>
+          <p className="text-gray-600 mb-6">
+            Some services are temporarily unavailable. You can still access
+            admin functions using the sidebar menu.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
             <Button
               onClick={() => setActiveSection("users")}
@@ -642,7 +703,9 @@ export default function Admin() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium">Create New Page</p>
-                  <p className="text-xs text-gray-500">Add About Us, Privacy Policy, etc.</p>
+                  <p className="text-xs text-gray-500">
+                    Add About Us, Privacy Policy, etc.
+                  </p>
                 </div>
                 <QuickCreatePage />
               </div>
@@ -758,125 +821,125 @@ export default function Admin() {
     </div>
   );
 
-
-
-
-
   const renderContent = () => {
     try {
       switch (activeSection) {
-      case "dashboard":
-        return renderDashboard();
-      case "all-users":
-        return <AllUsersManagement />;
-      case "user-analytics":
-        return <UserAnalytics />;
-      case "ads-listing":
-        return <CompletePropertyManagement />;
-      case "seller-verification":
-        return <SellerVerificationManagement />;
-      case "user-reports":
-        return <ReportsManagement />;
-      case "categories":
-        return <CompleteCategoryManagement />;
-      case "custom-fields":
-        return <CustomFieldsManagement />;
-      case "ad-management":
-        return <PropertyImageManager />;
-      case "ad-requested":
-        return <PendingPropertiesApproval />;
-      case "pending-approval":
-        return <PendingPropertiesApproval />;
-      case "premium-approvals":
-        return <PremiumListingApprovals />;
-      case "ad-tips":
-        return <FAQManagement />;
-      case "package-management":
-        return <PackageManagement />;
-      case "listing-package":
-        return <AdvertisementListingPackage />;
-      case "feature-package":
-        return <FeatureAdvertisementPackage />;
-      case "transactions":
-        return <PaymentTransactions />;
-      case "manual-payment-approval":
-        return <ManualPaymentApproval />;
-      case "bank-transfer":
-        return <BankTransferManagement />;
-      case "seller-management":
-        return <UserManagement />;
-      case "verification-fields":
-        return <SellerVerificationFields />;
-      case "seller-review":
-        return <TestimonialManagement />;
-      case "seller-review-report":
-        return <TestimonialManagement />;
-      case "slider":
-        return <HomepageSliderManagement />;
-      case "feature-section":
-        return <PropertyManagement />;
-      case "countries":
-        return <CategoryManagement />;
-      case "states":
-        return <CategoryManagement />;
-      case "cities":
-        return <CategoryManagement />;
-      case "areas":
-        return <CategoryManagement />;
-      case "report-reasons":
-        return <ReportsManagement />;
-      case "send-notification":
-        return <NotificationManagement />;
-      case "customers":
-        return <AllUsersManagement />;
-      case "role":
-        return <StaffManagement />;
-      case "staff-management":
-        return <StaffManagement />;
-      case "blog-management":
-        return <FAQManagement />;
-      case "blogs":
-        return <FAQManagement />;
-      case "faq":
-        return <FAQManagement />;
-      case "faqs":
-        return <FAQManagement />;
-      case "web-queries":
-        return <TestimonialManagement />;
-      case "settings":
-        return <AdminSettings />;
-      case "system-update":
-        return <SystemUpdate />;
-      case "auth-debug":
-        return <AuthDebug />;
-      case "system-status":
-        return <SystemStatus />;
-      case "login-test":
-        return <LoginTestSuite />;
-      case "content-management":
-        return <ContentManagement />;
-      case "pages":
-        return <ContentManagement />;
-      case "static-pages":
-        return <ContentManagement />;
-      case "footer-management":
-        return <FooterManagement />;
-      case "database-diagnostics":
-        return <DatabaseDiagnostics />;
-      case "db-test":
-        return <DatabaseDiagnostics />;
-      default:
-        return renderDashboard();
+        case "dashboard":
+          return renderDashboard();
+        case "all-users":
+          return <AllUsersManagement />;
+        case "user-analytics":
+          return <UserAnalytics />;
+        case "ads-listing":
+          return <CompletePropertyManagement />;
+        case "seller-verification":
+          return <SellerVerificationManagement />;
+        case "user-reports":
+          return <ReportsManagement />;
+        case "categories":
+          return <CompleteCategoryManagement />;
+        case "custom-fields":
+          return <CustomFieldsManagement />;
+        case "ad-management":
+          return <PropertyImageManager />;
+        case "ad-requested":
+          return <PendingPropertiesApproval />;
+        case "pending-approval":
+          return <PendingPropertiesApproval />;
+        case "premium-approvals":
+          return <PremiumListingApprovals />;
+        case "ad-tips":
+          return <FAQManagement />;
+        case "package-management":
+          return <PackageManagement />;
+        case "listing-package":
+          return <AdvertisementListingPackage />;
+        case "feature-package":
+          return <FeatureAdvertisementPackage />;
+        case "transactions":
+          return <PaymentTransactions />;
+        case "manual-payment-approval":
+          return <ManualPaymentApproval />;
+        case "bank-transfer":
+          return <BankTransferManagement />;
+        case "seller-management":
+          return <UserManagement />;
+        case "verification-fields":
+          return <SellerVerificationFields />;
+        case "seller-review":
+          return <TestimonialManagement />;
+        case "seller-review-report":
+          return <TestimonialManagement />;
+        case "slider":
+          return <HomepageSliderManagement />;
+        case "feature-section":
+          return <PropertyManagement />;
+        case "countries":
+          return <CategoryManagement />;
+        case "states":
+          return <CategoryManagement />;
+        case "cities":
+          return <CategoryManagement />;
+        case "areas":
+          return <CategoryManagement />;
+        case "report-reasons":
+          return <ReportsManagement />;
+        case "send-notification":
+          return <NotificationManagement />;
+        case "customers":
+          return <AllUsersManagement />;
+        case "role":
+          return <StaffManagement />;
+        case "staff-management":
+          return <StaffManagement />;
+        case "blog-management":
+          return <FAQManagement />;
+        case "blogs":
+          return <FAQManagement />;
+        case "faq":
+          return <FAQManagement />;
+        case "faqs":
+          return <FAQManagement />;
+        case "web-queries":
+          return <TestimonialManagement />;
+        case "settings":
+          return <AdminSettings />;
+        case "system-update":
+          return <SystemUpdate />;
+        case "auth-debug":
+          return <AuthDebug />;
+        case "system-status":
+          return <SystemStatus />;
+        case "login-test":
+          return <LoginTestSuite />;
+        case "content-management":
+          return <ContentManagement />;
+        case "pages":
+          return <ContentManagement />;
+        case "static-pages":
+          return <ContentManagement />;
+        case "footer-management":
+          return <FooterManagement />;
+        case "database-diagnostics":
+          return <DatabaseDiagnostics />;
+        case "db-test":
+          return <DatabaseDiagnostics />;
+        default:
+          return renderDashboard();
       }
     } catch (error) {
-      console.error('Error rendering admin section:', error);
+      console.error("Error rendering admin section:", error);
       return (
         <div className="text-center py-12">
           <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h2>
-          <p className="text-gray-600 mb-6">There was an error loading this admin section.</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Something went wrong
+          </h2>
+          <p className="text-gray-600 mb-6">
+            There was an error loading this admin section.
+          </p>
           <Button
-            onClick={() => setActiveSection('dashboard')}
+            onClick={() => setActiveSection("dashboard")}
             className="bg-[#C70000] hover:bg-[#A60000]"
           >
             Go to Dashboard

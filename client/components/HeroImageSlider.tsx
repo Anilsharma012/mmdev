@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const HeroImageSlider: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -7,20 +7,20 @@ const HeroImageSlider: React.FC = () => {
   const images = [
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Ffa2e9286339c496d856e6de8806ef00c?format=webp&width=800",
-      alt: "Property showcase 1"
+      alt: "Property showcase 1",
     },
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Fdcba62406a134729a34be08c488ddbab?format=webp&width=800",
-      alt: "Property showcase 2"
+      alt: "Property showcase 2",
     },
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Feb795a9f70554d888ddf9669d4b3441d?format=webp&width=800",
-      alt: "Property showcase 3"
+      alt: "Property showcase 3",
     },
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2F817b72ff3e4f40ee830c7ab0fcd5d25a?format=webp&width=800",
-      alt: "Property showcase 4"
-    }
+      alt: "Property showcase 4",
+    },
   ];
 
   const nextSlide = () => {
@@ -52,7 +52,7 @@ const HeroImageSlider: React.FC = () => {
           <div
             key={index}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              index === currentSlide ? 'opacity-100' : 'opacity-0'
+              index === currentSlide ? "opacity-100" : "opacity-0"
             }`}
           >
             <img
@@ -61,7 +61,8 @@ const HeroImageSlider: React.FC = () => {
               className="w-full h-full object-cover"
               onError={(e) => {
                 // Fallback if image fails to load
-                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&h=600&fit=crop';
+                (e.target as HTMLImageElement).src =
+                  "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&h=600&fit=crop";
               }}
             />
             {/* Overlay for better text readability */}
@@ -107,8 +108,8 @@ const HeroImageSlider: React.FC = () => {
             onClick={() => goToSlide(index)}
             className={`w-3 h-3 rounded-full transition-all duration-200 ${
               index === currentSlide
-                ? 'bg-white scale-110'
-                : 'bg-white bg-opacity-50 hover:bg-opacity-75'
+                ? "bg-white scale-110"
+                : "bg-white bg-opacity-50 hover:bg-opacity-75"
             }`}
             aria-label={`Go to slide ${index + 1}`}
           />
