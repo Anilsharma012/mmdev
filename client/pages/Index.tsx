@@ -16,17 +16,8 @@ export default function Index() {
       <OLXStyleHeader />
 
       <main className="pb-16 bg-gradient-to-b from-red-50 to-white">
-        {/* Hero Section with Red & White Theme */}
-        <div className="bg-gradient-to-r from-[#C70000] to-red-600 text-white py-8">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Find Your Perfect Property
-            </h1>
-            <p className="text-xl md:text-2xl text-red-100 mb-6">
-              Discover amazing properties in your area with verified listings
-            </p>
-          </div>
-        </div>
+        {/* Hero Image Slider */}
+        <HeroImageSlider />
 
         <OLXStyleCategories />
 
