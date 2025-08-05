@@ -7,7 +7,7 @@ import PWAInstallPrompt from "../components/PWAInstallPrompt";
 import PWAInstallButton from "../components/PWAInstallButton";
 import BottomNavigation from "../components/BottomNavigation";
 import HomepageBanner from "../components/HomepageBanner";
-import Footer from "../components/Footer";
+import DynamicFooter from "../components/DynamicFooter";
 
 export default function Index() {
   return (
