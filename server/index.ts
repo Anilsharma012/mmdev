@@ -469,6 +469,14 @@ export function createServer() {
   app.get("/api/categories/:slug", getCategoryBySlug);
   app.post("/api/categories/initialize", initializeCategories);
 
+  // Homepage slider routes
+  app.get("/api/homepage-sliders", getHomepageSliders);
+  app.post("/api/homepage-sliders/initialize", initializeHomepageSliders);
+  app.get("/api/admin/homepage-sliders", authenticateToken, requireAdmin, getAdminHomepageSliders);
+  app.post("/api/admin/homepage-sliders", authenticateToken, requireAdmin, createHomepageSlider);
+  app.put("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, updateHomepageSlider);
+  app.delete("/api/admin/homepage-sliders/:sliderId", authenticateToken, requireAdmin, deleteHomepageSlider);
+
   // Admin routes
   app.get("/api/admin/users", authenticateToken, requireAdmin, getAllUsers);
   app.get("/api/admin/stats", authenticateToken, requireAdmin, getUserStats);
