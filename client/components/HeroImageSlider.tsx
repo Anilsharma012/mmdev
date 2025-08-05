@@ -1,27 +1,82 @@
 import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+interface SliderImage {
+  _id?: string;
+  url: string;
+  alt: string;
+  title?: string;
+  subtitle?: string;
+  isActive?: boolean;
+  order?: number;
+}
+
 const HeroImageSlider: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [images, setImages] = useState<SliderImage[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const images = [
+  // Default fallback images
+  const defaultImages: SliderImage[] = [
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Ffa2e9286339c496d856e6de8806ef00c?format=webp&width=800",
       alt: "Property showcase 1",
+      title: "Find Your Perfect Property",
+      subtitle: "Discover amazing properties in your area",
     },
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Fdcba62406a134729a34be08c488ddbab?format=webp&width=800",
       alt: "Property showcase 2",
+      title: "Premium Properties",
+      subtitle: "Luxury homes and commercial spaces",
     },
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2Feb795a9f70554d888ddf9669d4b3441d?format=webp&width=800",
       alt: "Property showcase 3",
+      title: "Your Dream Home Awaits",
+      subtitle: "Browse verified listings with expert guidance",
     },
     {
       url: "https://cdn.builder.io/api/v1/image/assets%2F4993b79b8ae445d4ae5618117571cced%2F817b72ff3e4f40ee830c7ab0fcd5d25a?format=webp&width=800",
       alt: "Property showcase 4",
+      title: "Trusted Property Partner",
+      subtitle: "Professional service you can rely on",
     },
   ];
+
+  // Fetch slider images from admin
+  useEffect(() => {
+    const fetchSliderImages = async () => {
+      try {
+        const response = await fetch("/api/homepage-sliders");
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
+            // Filter active slides and sort by order
+            const activeSlides = data.data
+              .filter((slide: SliderImage) => slide.isActive !== false)
+              .sort((a: SliderImage, b: SliderImage) => (a.order || 0) - (b.order || 0));
+
+            setImages(activeSlides);
+            console.log("✅ Slider images loaded from admin:", activeSlides.length);
+          } else {
+            console.log("📂 No slider images found, using defaults");
+            setImages(defaultImages);
+          }
+        } else {
+          throw new Error("API response not ok");
+        }
+      } catch (error) {
+        console.warn("⚠️ Failed to fetch slider images:", error);
+        console.log("📂 Using default slider images");
+        setImages(defaultImages);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSliderImages();
+  }, []);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % images.length);
