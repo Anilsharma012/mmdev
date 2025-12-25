@@ -23,6 +23,8 @@ import {
   IndianRupee,
   Package,
   CheckCircle,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { ROHTAK_AREAS } from "@shared/types";
 
@@ -222,25 +224,35 @@ export default function PostProperty() {
   const validateStep = (step: number) => {
     switch (step) {
       case 1:
-        return (
-          formData.title &&
-          formData.description &&
-          formData.propertyType &&
-          formData.subCategory
-        );
+        // Basic validation: title, description, property type are required
+        // Subcategory is only required if property type is selected and options are available
+        const hasBasicInfo = formData.title.trim() &&
+                            formData.description.trim() &&
+                            formData.propertyType;
+
+        if (!hasBasicInfo) return false;
+
+        // If property type is selected, subcategory becomes required
+        if (formData.propertyType && subCategories[formData.propertyType]) {
+          return formData.subCategory.trim() !== '';
+        }
+
+        return true;
       case 2:
         return (
-          formData.price && formData.location.area && formData.location.address
+          formData.price.trim() &&
+          formData.location.area.trim() &&
+          formData.location.address.trim()
         );
       case 3:
-        return formData.specifications.area;
+        return formData.specifications.area.trim() !== '';
       case 4:
         return formData.images.length > 0;
       case 5:
         return (
-          formData.contactInfo.name &&
-          formData.contactInfo.phone &&
-          formData.contactInfo.email
+          formData.contactInfo.name.trim() &&
+          formData.contactInfo.phone.trim() &&
+          formData.contactInfo.email.trim()
         );
       default:
         return true;
@@ -251,7 +263,21 @@ export default function PostProperty() {
     if (validateStep(currentStep)) {
       setCurrentStep((prev) => prev + 1);
     } else {
-      alert("Please fill all required fields");
+      // Provide specific feedback based on current step
+      let missingFields = [];
+
+      if (currentStep === 1) {
+        if (!formData.title.trim()) missingFields.push("Property Title");
+        if (!formData.description.trim()) missingFields.push("Description");
+        if (!formData.propertyType) missingFields.push("Property Type");
+        if (formData.propertyType && !formData.subCategory) missingFields.push("Sub Category");
+      }
+
+      if (missingFields.length > 0) {
+        alert(`Please fill the following required fields: ${missingFields.join(", ")}`);
+      } else {
+        alert("Please fill all required fields");
+      }
     }
   };
 
@@ -464,8 +490,12 @@ export default function PostProperty() {
                   value={formData.title}
                   onChange={(e) => handleInputChange("title", e.target.value)}
                   placeholder="e.g., 3 BHK Luxury Apartment in Sector 12"
+                  className={!formData.title.trim() ? "border-red-300" : ""}
                   required
                 />
+                {!formData.title.trim() && (
+                  <p className="text-red-500 text-xs mt-1">Property title is required</p>
+                )}
               </div>
 
               <div>
@@ -474,11 +504,13 @@ export default function PostProperty() {
                 </label>
                 <Select
                   value={formData.propertyType}
-                  onValueChange={(value) =>
-                    handleInputChange("propertyType", value)
-                  }
+                  onValueChange={(value) => {
+                    handleInputChange("propertyType", value);
+                    // Clear subcategory when property type changes
+                    handleInputChange("subCategory", "");
+                  }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className={!formData.propertyType ? "border-red-300" : ""}>
                     <SelectValue placeholder="Select property type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -502,7 +534,7 @@ export default function PostProperty() {
                       handleInputChange("subCategory", value)
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className={!formData.subCategory ? "border-red-300" : ""}>
                       <SelectValue placeholder="Select sub category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -513,6 +545,9 @@ export default function PostProperty() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {!formData.subCategory && (
+                    <p className="text-red-500 text-xs mt-1">Please select a sub category</p>
+                  )}
                 </div>
               )}
 
@@ -526,9 +561,13 @@ export default function PostProperty() {
                     handleInputChange("description", e.target.value)
                   }
                   placeholder="Describe your property in detail..."
+                  className={!formData.description.trim() ? "border-red-300" : ""}
                   rows={4}
                   required
                 />
+                {!formData.description.trim() && (
+                  <p className="text-red-500 text-xs mt-1">Property description is required</p>
+                )}
               </div>
             </div>
           )}
@@ -1015,28 +1054,54 @@ export default function PostProperty() {
           )}
         </div>
 
-        {/* Navigation Buttons */}
+        {/* Navigation Buttons - Enhanced for better visibility */}
         {currentStep < 6 && (
-          <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 mt-6 -mx-4 mb-0">
-            <div className="flex justify-between items-center max-w-full">
-              <Button
-                onClick={handlePrevStep}
-                disabled={currentStep === 1}
-                variant="outline"
-                className="px-6 py-3 text-base min-w-[100px]"
-              >
-                Previous
-              </Button>
-              <div className="text-sm text-gray-500 hidden sm:block">
-                Step {currentStep} of {stepTitles.length}
+          <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 mt-6 z-50 shadow-lg">
+            <div className="max-w-7xl mx-auto">
+              <div className="flex justify-between items-center w-full">
+                <Button
+                  onClick={handlePrevStep}
+                  disabled={currentStep === 1}
+                  variant="outline"
+                  className="px-6 py-3 text-base min-w-[100px] border-2 hover:bg-gray-50 flex items-center"
+                >
+                  <ChevronLeft className="h-4 w-4 mr-2" />
+                  Previous
+                </Button>
+
+                {/* Enhanced Step indicator - visible on all screens */}
+                <div className="flex flex-col items-center">
+                  <div className="text-sm text-gray-600 font-medium mb-1">
+                    Step {currentStep} of {stepTitles.length}
+                  </div>
+                  <div className="flex space-x-1">
+                    {stepTitles.map((_, index) => (
+                      <div
+                        key={index}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          index + 1 <= currentStep
+                            ? 'bg-[#C70000]'
+                            : 'bg-gray-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleNextStep}
+                  disabled={!validateStep(currentStep)}
+                  className={`px-6 py-3 text-base min-w-[100px] flex items-center transition-all ${
+                    validateStep(currentStep)
+                      ? 'bg-[#C70000] hover:bg-[#A60000] text-white'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                  title={!validateStep(currentStep) ? 'Please fill all required fields' : ''}
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4 ml-2" />
+                </Button>
               </div>
-              <Button
-                onClick={handleNextStep}
-                disabled={!validateStep(currentStep)}
-                className="bg-[#C70000] hover:bg-[#A60000] text-white px-6 py-3 text-base min-w-[100px]"
-              >
-                Next
-              </Button>
             </div>
           </div>
         )}

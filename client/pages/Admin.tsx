@@ -22,6 +22,7 @@ import {
   Clock,
   CheckCircle,
   XCircle,
+  RefreshCw,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -48,6 +49,8 @@ import FeatureAdvertisementPackage from "../components/admin/FeatureAdvertisemen
 import ContentManagement from "../components/admin/ContentManagement";
 import DatabaseDiagnostics from "../components/admin/DatabaseDiagnostics";
 import QuickCreatePage from "../components/admin/QuickCreatePage";
+import FooterManagement from "../components/admin/FooterManagement";
+import HomepageSliderManagement from "../components/admin/HomepageSliderManagement";
 import StaffManagement from "../components/admin/StaffManagement";
 
 import PropertyImageManager from "../components/admin/PropertyImageManager";
@@ -85,11 +88,86 @@ import {
 export default function Admin() {
   const { user, token, isAuthenticated, loading: authLoading } = useAuth();
   const [activeSection, setActiveSection] = useState("dashboard");
-  const [stats, setStats] = useState<any>({});
+  const [stats, setStats] = useState<any>({
+    totalUsers: 0,
+    totalProperties: 0,
+    activeProperties: 0,
+    usersByType: [],
+  });
   const [users, setUsers] = useState<any[]>([]);
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
+  const [apiErrors, setApiErrors] = useState<string[]>([]);
+  const [offlineMode, setOfflineMode] = useState(false);
+  const [skipDataLoading, setSkipDataLoading] = useState(false);
+  const [forceOfflineMode, setForceOfflineMode] = useState(false);
+
+  const loadMockData = () => {
+    setStats({
+      totalUsers: 150,
+      totalProperties: 85,
+      activeProperties: 72,
+      usersByType: [
+        { _id: "buyer", count: 80 },
+        { _id: "seller", count: 45 },
+        { _id: "agent", count: 20 },
+        { _id: "admin", count: 5 },
+      ],
+    });
+
+    setUsers([
+      {
+        _id: "1",
+        name: "John Doe",
+        email: "john@example.com",
+        userType: "buyer",
+        status: "active",
+      },
+      {
+        _id: "2",
+        name: "Jane Smith",
+        email: "jane@example.com",
+        userType: "seller",
+        status: "active",
+      },
+      {
+        _id: "3",
+        name: "Mike Johnson",
+        email: "mike@example.com",
+        userType: "agent",
+        status: "active",
+      },
+    ]);
+
+    setProperties([
+      {
+        _id: "1",
+        title: "Modern Apartment",
+        location: { city: "Mumbai" },
+        price: 5000000,
+        status: "active",
+      },
+      {
+        _id: "2",
+        title: "Villa in Suburbs",
+        location: { city: "Delhi" },
+        price: 8000000,
+        status: "active",
+      },
+      {
+        _id: "3",
+        title: "Commercial Space",
+        location: { city: "Bangalore" },
+        price: 12000000,
+        status: "pending",
+      },
+    ]);
+
+    setLoading(false);
+    setOfflineMode(true);
+    setApiErrors([]);
+  };
 
   useEffect(() => {
     // Wait for auth to load
@@ -114,10 +192,70 @@ export default function Admin() {
       return;
     }
 
-    console.log("Admin user authenticated, fetching data");
-    // Fetch admin data
-    fetchAdminData();
-  }, [isAuthenticated, user, token, authLoading]);
+    console.log("Admin user authenticated, checking data loading mode");
+
+    // Check if force offline mode is enabled
+    if (forceOfflineMode) {
+      console.log("Force offline mode enabled, loading mock data");
+      loadMockData();
+      return;
+    }
+
+    // Quick connectivity test
+    const testConnectivity = async () => {
+      try {
+        // Try a simple fetch with a reasonable timeout
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+        const response = await fetch("/api/admin/stats", {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+          cache: "no-cache",
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        // If we get here, connectivity is working
+        console.log("✅ Connectivity test passed, loading admin data");
+        if (!skipDataLoading) {
+          fetchAdminData();
+        } else {
+          setLoading(false);
+          setOfflineMode(true);
+        }
+      } catch (error) {
+        console.warn("⚠️ Connectivity test failed:", error.message || error);
+        console.log("🔄 Enabling graceful offline mode with retry capability");
+        setOfflineMode(true);
+
+        // Try to load real data anyway, fallback to mock if it fails
+        if (!skipDataLoading) {
+          try {
+            await fetchAdminData();
+          } catch (dataError) {
+            console.log("📡 Data fetch also failed, using mock data");
+            loadMockData();
+          }
+        } else {
+          setLoading(false);
+        }
+      }
+    };
+
+    testConnectivity();
+  }, [
+    isAuthenticated,
+    user,
+    token,
+    authLoading,
+    forceOfflineMode,
+    skipDataLoading,
+  ]);
 
   const fetchAdminData = async () => {
     if (!token) {
@@ -125,15 +263,18 @@ export default function Admin() {
       return;
     }
 
-    try {
-      setLoading(true);
-      setError("");
-      console.log(
-        "Fetching admin data with token:",
-        token.substring(0, 20) + "...",
-      );
+    setLoading(true);
+    setError("");
+    setApiErrors([]);
+    const errors: string[] = [];
 
-      // Fetch stats
+    console.log(
+      "Fetching admin data with token:",
+      token.substring(0, 20) + "...",
+    );
+
+    // Fetch stats with individual error handling
+    try {
       console.log("Fetching admin stats...");
       const statsResponse = await fetch("/api/admin/stats", {
         headers: { Authorization: `Bearer ${token}` },
@@ -146,6 +287,7 @@ export default function Admin() {
           setStats(statsData.data);
         } else {
           console.error("Stats fetch failed:", statsData.error);
+          errors.push("Stats API failed");
         }
       } else {
         console.error(
@@ -153,9 +295,15 @@ export default function Admin() {
           statsResponse.status,
           statsResponse.statusText,
         );
+        errors.push(`Stats API error: ${statsResponse.status}`);
       }
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      errors.push("Stats API unreachable");
+    }
 
-      // Fetch users
+    // Fetch users with individual error handling
+    try {
       console.log("Fetching admin users...");
       const usersResponse = await fetch("/api/admin/users?limit=10", {
         headers: { Authorization: `Bearer ${token}` },
@@ -168,6 +316,7 @@ export default function Admin() {
           setUsers(usersData.data.users);
         } else {
           console.error("Users fetch failed:", usersData.error);
+          errors.push("Users API failed");
         }
       } else {
         console.error(
@@ -175,9 +324,15 @@ export default function Admin() {
           usersResponse.status,
           usersResponse.statusText,
         );
+        errors.push(`Users API error: ${usersResponse.status}`);
       }
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      errors.push("Users API unreachable");
+    }
 
-      // Fetch properties
+    // Fetch properties with individual error handling
+    try {
       console.log("Fetching admin properties...");
       const propertiesResponse = await fetch("/api/admin/properties?limit=10", {
         headers: { Authorization: `Bearer ${token}` },
@@ -190,6 +345,7 @@ export default function Admin() {
           setProperties(propertiesData.data.properties);
         } else {
           console.error("Properties fetch failed:", propertiesData.error);
+          errors.push("Properties API failed");
         }
       } else {
         console.error(
@@ -197,13 +353,30 @@ export default function Admin() {
           propertiesResponse.status,
           propertiesResponse.statusText,
         );
+        errors.push(`Properties API error: ${propertiesResponse.status}`);
       }
     } catch (error) {
-      console.error("Error fetching admin data:", error);
-      setError("Failed to load admin data. Please try refreshing the page.");
-    } finally {
-      setLoading(false);
+      console.error("Error fetching properties:", error);
+      errors.push("Properties API unreachable");
     }
+
+    setApiErrors(errors);
+
+    // Auto-enable force offline mode if all APIs are failing
+    if (errors.length >= 3) {
+      console.log("All APIs failing, auto-enabling force offline mode");
+      setForceOfflineMode(true);
+      loadMockData();
+      return;
+    }
+
+    // Enable offline mode if most APIs are failing
+    if (errors.length >= 2) {
+      setOfflineMode(true);
+      console.log("Enabling offline mode due to API failures");
+    }
+
+    setLoading(false);
   };
 
   // Show loading while auth is being determined
@@ -232,6 +405,86 @@ export default function Admin() {
 
   const renderDashboard = () => (
     <div className="space-y-6">
+      {/* Status Header */}
+      <div className="bg-white border rounded-lg p-4 flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+          <div className="flex items-center space-x-2">
+            <div
+              className={`w-3 h-3 rounded-full ${
+                forceOfflineMode
+                  ? "bg-blue-500"
+                  : offlineMode || apiErrors.length > 0
+                    ? "bg-yellow-500"
+                    : "bg-green-500"
+              }`}
+            ></div>
+            <span className="text-sm text-gray-600">
+              {forceOfflineMode
+                ? "Force Offline (Mock Data)"
+                : offlineMode
+                  ? "Offline Mode"
+                  : apiErrors.length > 0
+                    ? "Limited Connectivity"
+                    : "Online"}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          {offlineMode && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setOfflineMode(false);
+                setApiErrors([]);
+                fetchAdminData();
+              }}
+            >
+              <RefreshCw className="h-4 w-4 mr-1" />
+              Reconnect
+            </Button>
+          )}
+          {!offlineMode && apiErrors.length === 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setOfflineMode(true)}
+            >
+              Offline Mode
+            </Button>
+          )}
+          {apiErrors.length > 0 && (
+            <div className="flex space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setForceOfflineMode(true);
+                  loadMockData();
+                }}
+                className="text-green-600 border-green-300 hover:bg-green-50"
+              >
+                Force Offline Mode
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSkipDataLoading(true);
+                  setOfflineMode(true);
+                  setApiErrors([]);
+                  setLoading(false);
+                }}
+                className="text-orange-600 border-orange-300 hover:bg-orange-50"
+              >
+                Skip Data Loading
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
           <div className="flex items-center space-x-2">
@@ -251,10 +504,85 @@ export default function Admin() {
           </Button>
         </div>
       )}
+      {apiErrors.length > 0 && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center space-x-2 mb-2">
+            <AlertTriangle className="h-5 w-5 text-yellow-500" />
+            <p className="text-yellow-700 font-medium">
+              Some services are unavailable
+            </p>
+          </div>
+          <ul className="text-sm text-yellow-600 ml-7">
+            {apiErrors.map((err, index) => (
+              <li key={index}>• {err}</li>
+            ))}
+          </ul>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setApiErrors([]);
+              fetchAdminData();
+            }}
+            className="mt-2"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
       {loading ? (
         <div className="text-center py-8">
           <div className="animate-spin w-8 h-8 border-2 border-[#C70000] border-t-transparent rounded-full mx-auto mb-4"></div>
           <p className="text-gray-600">Loading dashboard...</p>
+          <div className="mt-6">
+            <Button
+              onClick={() => {
+                setForceOfflineMode(true);
+                loadMockData();
+              }}
+              variant="outline"
+              className="text-blue-600 border-blue-300 hover:bg-blue-50"
+            >
+              Load Dashboard Now (Mock Data)
+            </Button>
+            <p className="text-xs text-gray-500 mt-2">
+              Use this if loading takes too long
+            </p>
+          </div>
+        </div>
+      ) : offlineMode || apiErrors.length > 2 ? (
+        <div className="text-center py-12">
+          <AlertTriangle className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Admin Dashboard - Safe Mode
+          </h2>
+          <p className="text-gray-600 mb-6">
+            Some services are temporarily unavailable. You can still access
+            admin functions using the sidebar menu.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+            <Button
+              onClick={() => setActiveSection("users")}
+              className="bg-[#C70000] hover:bg-[#A60000] p-6 h-auto flex flex-col"
+            >
+              <Users className="h-8 w-8 mb-2" />
+              <span>Manage Users</span>
+            </Button>
+            <Button
+              onClick={() => setActiveSection("properties")}
+              className="bg-[#C70000] hover:bg-[#A60000] p-6 h-auto flex flex-col"
+            >
+              <Package className="h-8 w-8 mb-2" />
+              <span>Manage Properties</span>
+            </Button>
+            <Button
+              onClick={() => setActiveSection("content-management")}
+              className="bg-[#C70000] hover:bg-[#A60000] p-6 h-auto flex flex-col"
+            >
+              <Edit className="h-8 w-8 mb-2" />
+              <span>Manage Content</span>
+            </Button>
+          </div>
         </div>
       ) : (
         <>
@@ -375,7 +703,9 @@ export default function Admin() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium">Create New Page</p>
-                  <p className="text-xs text-gray-500">Add About Us, Privacy Policy, etc.</p>
+                  <p className="text-xs text-gray-500">
+                    Add About Us, Privacy Policy, etc.
+                  </p>
                 </div>
                 <QuickCreatePage />
               </div>
@@ -491,112 +821,131 @@ export default function Admin() {
     </div>
   );
 
-
-
-
-
   const renderContent = () => {
-    switch (activeSection) {
-      case "dashboard":
-        return renderDashboard();
-      case "all-users":
-        return <AllUsersManagement />;
-      case "user-analytics":
-        return <UserAnalytics />;
-      case "ads-listing":
-        return <CompletePropertyManagement />;
-      case "seller-verification":
-        return <SellerVerificationManagement />;
-      case "user-reports":
-        return <ReportsManagement />;
-      case "categories":
-        return <CompleteCategoryManagement />;
-      case "custom-fields":
-        return <CustomFieldsManagement />;
-      case "ad-management":
-        return <PropertyImageManager />;
-      case "ad-requested":
-        return <PendingPropertiesApproval />;
-      case "pending-approval":
-        return <PendingPropertiesApproval />;
-      case "premium-approvals":
-        return <PremiumListingApprovals />;
-      case "ad-tips":
-        return <FAQManagement />;
-      case "package-management":
-        return <PackageManagement />;
-      case "listing-package":
-        return <AdvertisementListingPackage />;
-      case "feature-package":
-        return <FeatureAdvertisementPackage />;
-      case "transactions":
-        return <PaymentTransactions />;
-      case "manual-payment-approval":
-        return <ManualPaymentApproval />;
-      case "bank-transfer":
-        return <BankTransferManagement />;
-      case "seller-management":
-        return <UserManagement />;
-      case "verification-fields":
-        return <SellerVerificationFields />;
-      case "seller-review":
-        return <TestimonialManagement />;
-      case "seller-review-report":
-        return <TestimonialManagement />;
-      case "slider":
-        return <PropertyManagement />;
-      case "feature-section":
-        return <PropertyManagement />;
-      case "countries":
-        return <CategoryManagement />;
-      case "states":
-        return <CategoryManagement />;
-      case "cities":
-        return <CategoryManagement />;
-      case "areas":
-        return <CategoryManagement />;
-      case "report-reasons":
-        return <ReportsManagement />;
-      case "send-notification":
-        return <NotificationManagement />;
-      case "customers":
-        return <AllUsersManagement />;
-      case "role":
-        return <StaffManagement />;
-      case "staff-management":
-        return <StaffManagement />;
-      case "blog-management":
-        return <FAQManagement />;
-      case "blogs":
-        return <FAQManagement />;
-      case "faq":
-        return <FAQManagement />;
-      case "faqs":
-        return <FAQManagement />;
-      case "web-queries":
-        return <TestimonialManagement />;
-      case "settings":
-        return <AdminSettings />;
-      case "system-update":
-        return <SystemUpdate />;
-      case "auth-debug":
-        return <AuthDebug />;
-      case "system-status":
-        return <SystemStatus />;
-      case "login-test":
-        return <LoginTestSuite />;
-      case "content-management":
-        return <ContentManagement />;
-      case "pages":
-        return <ContentManagement />;
-      case "static-pages":
-        return <ContentManagement />;
-      case "database-diagnostics":
-        return <DatabaseDiagnostics />;
-      case "db-test":
-        return <DatabaseDiagnostics />;
-      default:
-        return renderDashboard();
+    try {
+      switch (activeSection) {
+        case "dashboard":
+          return renderDashboard();
+        case "all-users":
+          return <AllUsersManagement />;
+        case "user-analytics":
+          return <UserAnalytics />;
+        case "ads-listing":
+          return <CompletePropertyManagement />;
+        case "seller-verification":
+          return <SellerVerificationManagement />;
+        case "user-reports":
+          return <ReportsManagement />;
+        case "categories":
+          return <CompleteCategoryManagement />;
+        case "custom-fields":
+          return <CustomFieldsManagement />;
+        case "ad-management":
+          return <PropertyImageManager />;
+        case "ad-requested":
+          return <PendingPropertiesApproval />;
+        case "pending-approval":
+          return <PendingPropertiesApproval />;
+        case "premium-approvals":
+          return <PremiumListingApprovals />;
+        case "ad-tips":
+          return <FAQManagement />;
+        case "package-management":
+          return <PackageManagement />;
+        case "listing-package":
+          return <AdvertisementListingPackage />;
+        case "feature-package":
+          return <FeatureAdvertisementPackage />;
+        case "transactions":
+          return <PaymentTransactions />;
+        case "manual-payment-approval":
+          return <ManualPaymentApproval />;
+        case "bank-transfer":
+          return <BankTransferManagement />;
+        case "seller-management":
+          return <UserManagement />;
+        case "verification-fields":
+          return <SellerVerificationFields />;
+        case "seller-review":
+          return <TestimonialManagement />;
+        case "seller-review-report":
+          return <TestimonialManagement />;
+        case "slider":
+          return <HomepageSliderManagement />;
+        case "feature-section":
+          return <PropertyManagement />;
+        case "countries":
+          return <CategoryManagement />;
+        case "states":
+          return <CategoryManagement />;
+        case "cities":
+          return <CategoryManagement />;
+        case "areas":
+          return <CategoryManagement />;
+        case "report-reasons":
+          return <ReportsManagement />;
+        case "send-notification":
+          return <NotificationManagement />;
+        case "customers":
+          return <AllUsersManagement />;
+        case "role":
+          return <StaffManagement />;
+        case "staff-management":
+          return <StaffManagement />;
+        case "blog-management":
+          return <FAQManagement />;
+        case "blogs":
+          return <FAQManagement />;
+        case "faq":
+          return <FAQManagement />;
+        case "faqs":
+          return <FAQManagement />;
+        case "web-queries":
+          return <TestimonialManagement />;
+        case "settings":
+          return <AdminSettings />;
+        case "system-update":
+          return <SystemUpdate />;
+        case "auth-debug":
+          return <AuthDebug />;
+        case "system-status":
+          return <SystemStatus />;
+        case "login-test":
+          return <LoginTestSuite />;
+        case "content-management":
+          return <ContentManagement />;
+        case "pages":
+          return <ContentManagement />;
+        case "static-pages":
+          return <ContentManagement />;
+        case "footer-management":
+          return <FooterManagement />;
+        case "database-diagnostics":
+          return <DatabaseDiagnostics />;
+        case "db-test":
+          return <DatabaseDiagnostics />;
+        default:
+          return renderDashboard();
+      }
+    } catch (error) {
+      console.error("Error rendering admin section:", error);
+      return (
+        <div className="text-center py-12">
+          <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Something went wrong
+          </h2>
+          <p className="text-gray-600 mb-6">
+            There was an error loading this admin section.
+          </p>
+          <Button
+            onClick={() => setActiveSection("dashboard")}
+            className="bg-[#C70000] hover:bg-[#A60000]"
+          >
+            Go to Dashboard
+          </Button>
+        </div>
+      );
     }
   };
 

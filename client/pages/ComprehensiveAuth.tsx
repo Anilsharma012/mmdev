@@ -7,20 +7,22 @@ import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Alert, AlertDescription } from "../components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { 
-  Eye, 
-  EyeOff, 
-  Mail, 
-  Phone, 
-  Lock, 
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Phone,
+  Lock,
   MessageSquare,
   CheckCircle,
   Clock,
   ArrowLeft,
   Home,
   UserCheck,
+  ShieldserCheck,
   Shield
 } from "lucide-react";
+import UnifiedLoginNotice from "../components/UnifiedLoginNotice";
 
 const ComprehensiveAuth = () => {
   const navigate = useNavigate();
@@ -353,6 +355,9 @@ const ComprehensiveAuth = () => {
                   </AlertDescription>
                 </Alert>
               )}
+
+              {/* Unified Login Notice */}
+              <UnifiedLoginNotice className="mb-4" />
 
               {/* Tab Selection */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">

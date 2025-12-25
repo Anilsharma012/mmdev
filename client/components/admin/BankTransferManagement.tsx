@@ -78,6 +78,14 @@ export default function BankTransferManagement() {
     fetchBankTransfers();
   }, [token]);
 
+  useEffect(() => {
+    const debounceTimer = setTimeout(() => {
+      fetchBankTransfers();
+    }, 500);
+
+    return () => clearTimeout(debounceTimer);
+  }, [searchTerm, selectedStatus]);
+
   const fetchBankTransfers = async () => {
     if (!token) return;
 
@@ -85,77 +93,29 @@ export default function BankTransferManagement() {
       setLoading(true);
       setError("");
 
-      // Mock data for demonstration
-      const mockTransfers: BankTransfer[] = [
-        {
-          _id: "1",
-          userId: "user1",
-          userName: "Rajesh Kumar",
-          userEmail: "rajesh@example.com",
-          amount: 599,
-          referenceNumber: "REF123456789",
-          bankName: "State Bank of India",
-          accountHolderName: "Rajesh Kumar",
-          transactionDate: "2024-01-15T10:30:00Z",
-          status: "pending",
-          proofDocument: "https://example.com/proof1.jpg",
-          createdAt: "2024-01-15T10:30:00Z",
-          updatedAt: "2024-01-15T10:30:00Z",
-        },
-        {
-          _id: "2",
-          userId: "user2",
-          userName: "Priya Sharma",
-          userEmail: "priya@example.com",
-          amount: 299,
-          referenceNumber: "REF123456790",
-          bankName: "HDFC Bank",
-          accountHolderName: "Priya Sharma",
-          transactionDate: "2024-01-14T15:45:00Z",
-          status: "verified",
-          proofDocument: "https://example.com/proof2.jpg",
-          verifiedBy: "Admin",
-          verificationDate: "2024-01-14T16:00:00Z",
-          remarks: "Transaction verified successfully",
-          createdAt: "2024-01-14T15:45:00Z",
-          updatedAt: "2024-01-14T16:00:00Z",
-        },
-        {
-          _id: "3",
-          userId: "user3",
-          userName: "Amit Singh",
-          userEmail: "amit@example.com",
-          amount: 199,
-          referenceNumber: "REF123456791",
-          bankName: "ICICI Bank",
-          accountHolderName: "Amit Singh",
-          transactionDate: "2024-01-13T09:20:00Z",
-          status: "rejected",
-          proofDocument: "https://example.com/proof3.jpg",
-          verifiedBy: "Admin",
-          verificationDate: "2024-01-13T11:00:00Z",
-          remarks: "Insufficient proof or invalid transaction",
-          createdAt: "2024-01-13T09:20:00Z",
-          updatedAt: "2024-01-13T11:00:00Z",
-        },
-        {
-          _id: "4",
-          userId: "user4",
-          userName: "Sunita Devi",
-          userEmail: "sunita@example.com",
-          amount: 999,
-          referenceNumber: "REF123456792",
-          bankName: "Punjab National Bank",
-          accountHolderName: "Sunita Devi",
-          transactionDate: "2024-01-12T14:10:00Z",
-          status: "pending",
-          proofDocument: "https://example.com/proof4.jpg",
-          createdAt: "2024-01-12T14:10:00Z",
-          updatedAt: "2024-01-12T14:10:00Z",
-        }
-      ];
+      const queryParams = new URLSearchParams({
+        page: "1",
+        limit: "50",
+        ...(selectedStatus !== "all" && { status: selectedStatus }),
+        ...(searchTerm && { search: searchTerm }),
+      });
 
-      setTransfers(mockTransfers);
+      const response = await fetch(`/api/admin/bank-transfers?${queryParams}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch bank transfers');
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        setTransfers(data.data.transfers || []);
+      } else {
+        setError(data.error || 'Failed to fetch bank transfers');
+      }
 
     } catch (error) {
       console.error("Error fetching bank transfers:", error);
@@ -165,26 +125,64 @@ export default function BankTransferManagement() {
     }
   };
 
+  const initializeTestData = async () => {
+    if (!token) return;
+
+    try {
+      setLoading(true);
+      const response = await fetch('/api/admin/bank-transfers/init-test-data', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          alert('Test data initialized successfully!');
+          await fetchBankTransfers();
+        } else {
+          alert(data.error || 'Failed to initialize test data');
+        }
+      } else {
+        alert('Failed to initialize test data');
+      }
+    } catch (error) {
+      console.error('Error initializing test data:', error);
+      alert('Failed to initialize test data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const updateTransferStatus = async (transferId: string, status: "verified" | "rejected", remarks: string = "") => {
     if (!token) return;
 
     try {
-      // Mock update - in real app, this would call API
-      setTransfers(transfers.map(transfer => 
-        transfer._id === transferId 
-          ? { 
-              ...transfer, 
-              status, 
-              remarks, 
-              verifiedBy: "Admin",
-              verificationDate: new Date().toISOString(),
-              updatedAt: new Date().toISOString()
-            }
-          : transfer
-      ));
-      
-      setVerificationRemarks("");
-      setSelectedTransfer(null);
+      const response = await fetch(`/api/admin/bank-transfers/${transferId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status, remarks }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update transfer status');
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        // Refresh the transfers list
+        await fetchBankTransfers();
+        setVerificationRemarks("");
+        setSelectedTransfer(null);
+        alert(`Bank transfer ${status} successfully!`);
+      } else {
+        setError(data.error || 'Failed to update transfer status');
+      }
     } catch (error) {
       console.error("Error updating transfer status:", error);
       setError("Failed to update transfer status");
@@ -525,8 +523,27 @@ export default function BankTransferManagement() {
               ))}
               {filteredTransfers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-gray-500 py-8">
-                    No bank transfers found
+                  <TableCell colSpan={7} className="text-center py-12">
+                    <div className="space-y-4">
+                      <div className="text-gray-500">
+                        <Building2 className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                        <p className="text-lg font-medium">No bank transfers found</p>
+                        <p className="text-sm">Bank transfer payments will appear here once users submit them.</p>
+                      </div>
+                      {transfers.length === 0 && (
+                        <div className="space-y-2">
+                          <p className="text-xs text-gray-400">For testing purposes, you can add sample data:</p>
+                          <Button
+                            onClick={initializeTestData}
+                            disabled={loading}
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700 text-white"
+                          >
+                            {loading ? 'Adding...' : 'Add Test Data'}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               )}

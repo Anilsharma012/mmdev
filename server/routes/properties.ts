@@ -365,6 +365,107 @@ export const getUserProperties: RequestHandler = async (req, res) => {
   }
 };
 
+// Get user's notifications
+export const getUserNotifications: RequestHandler = async (req, res) => {
+  try {
+    const userId = (req as any).userId;
+    const db = getDatabase();
+
+    const notifications = await db
+      .collection("user_notifications")
+      .find({ userId: new ObjectId(userId) })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.json({
+      success: true,
+      data: notifications,
+    });
+  } catch (error) {
+    console.error("Error fetching user notifications:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to fetch notifications",
+    });
+  }
+};
+
+// Mark user notification as read
+export const markUserNotificationAsRead: RequestHandler = async (req, res) => {
+  try {
+    const userId = (req as any).userId;
+    const { notificationId } = req.params;
+    const db = getDatabase();
+
+    if (!ObjectId.isValid(notificationId)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid notification ID",
+      });
+    }
+
+    await db
+      .collection("user_notifications")
+      .updateOne(
+        {
+          _id: new ObjectId(notificationId),
+          userId: new ObjectId(userId)
+        },
+        {
+          $set: {
+            isRead: true,
+            readAt: new Date()
+          }
+        }
+      );
+
+    res.json({
+      success: true,
+      message: "Notification marked as read",
+    });
+  } catch (error) {
+    console.error("Error marking notification as read:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to mark notification as read",
+    });
+  }
+};
+
+// Delete user notification
+export const deleteUserNotification: RequestHandler = async (req, res) => {
+  try {
+    const userId = (req as any).userId;
+    const { notificationId } = req.params;
+    const db = getDatabase();
+
+    if (!ObjectId.isValid(notificationId)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid notification ID",
+      });
+    }
+
+    await db
+      .collection("user_notifications")
+      .deleteOne({
+        _id: new ObjectId(notificationId),
+        userId: new ObjectId(userId)
+      });
+
+    res.json({
+      success: true,
+      message: "Notification deleted",
+    });
+  } catch (error) {
+    console.error("Error deleting notification:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to delete notification",
+    });
+  }
+};
+
 // Get pending properties (for admin approval)
 export const getPendingProperties: RequestHandler = async (req, res) => {
   try {

@@ -5,6 +5,7 @@ import { ObjectId } from "mongodb";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import { sendWelcomeNotification } from "./notifications";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 const SALT_ROUNDS = 10;
@@ -146,6 +147,14 @@ export const registerUser: RequestHandler = async (req, res) => {
     const result = await db.collection("users").insertOne(newUser);
     console.log("✅ User inserted successfully:", result.insertedId);
 
+    // Send welcome notification to new user
+    try {
+      await sendWelcomeNotification(result.insertedId.toString(), name, userType);
+    } catch (notificationError) {
+      console.warn("⚠️ Failed to send welcome notification:", notificationError);
+      // Don't fail registration if notification fails
+    }
+
     // Generate JWT token
     console.log("🎟️ Generating JWT token...");
     const token = jwt.sign(
@@ -229,7 +238,13 @@ export const loginUser: RequestHandler = async (req, res) => {
     // Build query based on provided fields
     let query: any = {};
 
-    if (email && phone) {
+    // Check if login is by username (for staff) or email/phone
+    const { username } = req.body;
+
+    if (username) {
+      // Staff login by username
+      query = { username };
+    } else if (email && phone) {
       query = { $or: [{ email }, { phone }] };
     } else if (email) {
       query = { email };
@@ -238,16 +253,14 @@ export const loginUser: RequestHandler = async (req, res) => {
     } else {
       return res.status(400).json({
         success: false,
-        error: "Email or phone number is required",
+        error: "Email, phone number, or username is required",
       });
     }
 
-    // Add userType filter if specified (for admin login)
-    if (userType) {
-      query = { ...query, userType };
-    }
+    // Support unified login - don't filter by userType for login
+    // Users can login with any userType using the same credentialsialsng the same credentials
 
-    // Find user by email or phone
+    // Find user by email, phone, or username
     const user = await db.collection("users").findOne(query);
 
     if (!user) {
@@ -266,30 +279,65 @@ export const loginUser: RequestHandler = async (req, res) => {
       });
     }
 
-    // Generate JWT token
+    // Update last login time
+    await db.collection("users").updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          lastLogin: new Date(),
+          updatedAt: new Date()
+        },
+        $unset: user.isFirstLogin ? { isFirstLogin: 1 } : {}
+      }
+    );
+
+    // Generate JWT token with role information
     const token = jwt.sign(
       {
         userId: user._id.toString(),
         userType: user.userType,
         email: user.email,
+        role: user.role || user.userType, // Include role for staff members
       },
       JWT_SECRET,
       { expiresIn: "7d" },
     );
 
+    // Prepare user response with role information
+    const userResponse: any = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      userType: user.userType,
+    };
+
+    // Add role information for staff members
+    if (user.userType === "staff" || user.role) {
+      userResponse.role = user.role;
+      userResponse.permissions = user.permissions || [];
+      userResponse.isFirstLogin = user.isFirstLogin || false;
+      userResponse.username = user.username;
+
+      // Add role display information
+      const roleInfo = {
+        super_admin: { displayName: "Super Admin", color: "purple" },
+        content_manager: { displayName: "Content Manager", color: "blue" },
+        sales_manager: { displayName: "Sales Manager", color: "green" },
+        support_executive: { displayName: "Support Executive", color: "orange" },
+        admin: { displayName: "Admin", color: "gray" },
+      };
+
+      userResponse.roleInfo = roleInfo[user.role] || { displayName: user.role, color: "gray" };
+    }
+
     const response: ApiResponse<{ token: string; user: any }> = {
       success: true,
       data: {
         token,
-        user: {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          userType: user.userType,
-        },
+        user: userResponse,
       },
-      message: "Login successful",
+      message: user.isFirstLogin ? "First login successful - please change your password" : "Login successful",
     };
 
     res.json(response);
@@ -404,6 +452,14 @@ export const verifyOTP: RequestHandler = async (req, res) => {
         _id: result.insertedId,
         ...newUser,
       };
+
+      // Send welcome notification to new user
+      try {
+        await sendWelcomeNotification(result.insertedId.toString(), newUser.name, "seller");
+      } catch (notificationError) {
+        console.warn("⚠️ Failed to send welcome notification:", notificationError);
+        // Don't fail registration if notification fails
+      }
     }
 
     // Generate JWT token
@@ -577,6 +633,14 @@ export const googleAuth: RequestHandler = async (req, res) => {
         _id: result.insertedId,
         ...newUser,
       };
+
+      // Send welcome notification to new user
+      try {
+        await sendWelcomeNotification(result.insertedId.toString(), user.name, user.userType);
+      } catch (notificationError) {
+        console.warn("⚠️ Failed to send welcome notification:", notificationError);
+        // Don't fail registration if notification fails
+      }
     }
 
     // Generate JWT token

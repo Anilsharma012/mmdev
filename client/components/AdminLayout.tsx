@@ -37,6 +37,7 @@ import {
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { cn } from "../lib/utils";
+import FooterUpdateNotification from "./admin/FooterUpdateNotification";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -58,16 +59,7 @@ const menuItems: MenuItem[] = [
     label: "Dashboard",
     icon: LayoutDashboard,
   },
-  {
-    id: "pages",
-    label: "Page Management",
-    icon: FileText,
-    children: [
-      { id: "content-management", label: "Create New Page", icon: Plus },
-      { id: "static-pages", label: "All Pages", icon: FileText },
-      { id: "pages", label: "Manage Pages", icon: Edit },
-    ],
-  },
+
   {
     id: "advertisements",
     label: "Advertisement Management",
@@ -81,12 +73,7 @@ const menuItems: MenuItem[] = [
         label: "Advertisement Management",
         icon: Megaphone,
       },
-      {
-        id: "ad-requested",
-        label: "Advertisement Requested",
-        icon: Flag,
-        badge: "5",
-      },
+
       {
         id: "pending-approval",
         label: "Pending Approvals",
@@ -206,15 +193,14 @@ const menuItems: MenuItem[] = [
   },
   {
     id: "content",
-    label: "Content Management",
+    label: "Page Management",
     icon: FileText,
     children: [
-      { id: "content-management", label: "Create Pages", icon: FileText },
+      { id: "content-management", label: "Create New Page", icon: Plus },
       { id: "static-pages", label: "All Pages", icon: FileText },
+      { id: "footer-management", label: "Footer Settings", icon: Globe },
       { id: "blog-management", label: "Blog Management", icon: FileText },
-      { id: "blogs", label: "Blogs", icon: FileText },
-      { id: "faq", label: "FAQ", icon: HelpCircle },
-      { id: "faqs", label: "FAQs", icon: HelpCircle },
+      { id: "faq", label: "FAQ Management", icon: HelpCircle },
       {
         id: "web-queries",
         label: "Web User Queries",
@@ -462,6 +448,9 @@ export default function AdminLayout({
         {/* Content Area */}
         <main className="flex-1 p-6 overflow-y-auto">{children}</main>
       </div>
+
+      {/* Footer Update Notifications */}
+      <FooterUpdateNotification />
     </div>
   );
 }

@@ -370,6 +370,15 @@ export const getAllProperties: RequestHandler = async (req, res) => {
 
     const total = await db.collection("properties").countDocuments(filter);
 
+    console.log(`📊 Found ${properties.length} properties out of ${total} total`);
+    if (properties.length > 0) {
+      console.log(`📊 First property:`, {
+        _id: properties[0]._id,
+        title: properties[0].title,
+        approvalStatus: properties[0].approvalStatus
+      });
+    }
+
     const response: ApiResponse<{
       properties: any[];
       pagination: {
@@ -1066,12 +1075,192 @@ export const updatePropertyPromotion: RequestHandler = async (req, res) => {
   }
 };
 
+// Debug endpoint to check database properties
+export const debugProperties: RequestHandler = async (req, res) => {
+  try {
+    const db = getDatabase();
+
+    console.log("🔍 Debugging database properties...");
+
+    const totalProperties = await db.collection("properties").countDocuments();
+    const properties = await db.collection("properties").find({}).limit(5).toArray();
+
+    console.log(`📊 Total properties in database: ${totalProperties}`);
+    console.log(`📊 Sample properties:`, properties.map(p => ({
+      _id: p._id,
+      title: p.title,
+      approvalStatus: p.approvalStatus
+    })));
+
+    res.json({
+      success: true,
+      data: {
+        totalProperties,
+        sampleProperties: properties.map(p => ({
+          _id: p._id,
+          title: p.title,
+          approvalStatus: p.approvalStatus,
+          hasAllFields: !!(p._id && p.title && p.approvalStatus)
+        }))
+      }
+    });
+  } catch (error) {
+    console.error("Error debugging properties:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to debug properties"
+    });
+  }
+};
+
+// Create test property with pending approval
+export const createTestProperty: RequestHandler = async (req, res) => {
+  try {
+    const db = getDatabase();
+
+    console.log("🏗️ Creating test property...");
+
+    const testProperty = {
+      title: "Test Property for Approval - " + new Date().toLocaleString(),
+      description: "This is a test property created to test the approval system",
+      price: 2500000,
+      priceType: "sale",
+      propertyType: "residential",
+      subCategory: "2bhk",
+      location: {
+        sector: "Sector 14",
+        area: "Sector 14",
+        city: "Rohtak",
+        state: "Haryana",
+        address: "Sector 14, Rohtak, Haryana",
+        coordinates: { lat: 28.8955, lng: 76.6066 }
+      },
+      specifications: {
+        bedrooms: 2,
+        bathrooms: 2,
+        area: 1200,
+        facing: "North",
+        floor: 3,
+        totalFloors: 5,
+        parking: true,
+        furnished: "semi-furnished"
+      },
+      images: ["/placeholder.svg"],
+      amenities: ["Power Backup", "Lift", "Security", "Parking"],
+      ownerId: "687546eb215b93d0cdf0f552", // Admin user ID
+      ownerType: "admin",
+      contactInfo: {
+        name: "Admin Test",
+        phone: "9876543210",
+        email: "admin@rohtakolx.com"
+      },
+      status: "active",
+      featured: false,
+      views: 0,
+      approvalStatus: "pending",
+      approvedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    const result = await db.collection("properties").insertOne(testProperty);
+    console.log("✅ Test property created with ID:", result.insertedId);
+
+    // Also create a few more test properties for testing
+    const moreTestProperties = [
+      {
+        ...testProperty,
+        title: "Second Test Property - Pending Approval",
+        price: 3500000,
+        subCategory: "3bhk",
+        approvalStatus: "pending"
+      },
+      {
+        ...testProperty,
+        title: "Third Test Property - Already Approved",
+        price: 4500000,
+        subCategory: "4bhk",
+        approvalStatus: "approved",
+        approvedAt: new Date()
+      }
+    ];
+
+    const moreResults = await db.collection("properties").insertMany(moreTestProperties);
+    console.log("✅ Additional test properties created:", moreResults.insertedIds);
+
+    res.json({
+      success: true,
+      data: {
+        message: `${moreTestProperties.length + 1} test properties created successfully`,
+        propertyIds: [result.insertedId, ...Object.values(moreResults.insertedIds)],
+        mainProperty: { ...testProperty, _id: result.insertedId }
+      }
+    });
+  } catch (error) {
+    console.error("Error creating test property:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to create test property"
+    });
+  }
+};
+
 // Update property approval status
 export const updatePropertyApproval: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
     const { propertyId } = req.params;
     const { approvalStatus } = req.body;
+
+    console.log(`🔄 Property approval request received:`);
+    console.log(`📋 URL path: ${req.path}`);
+    console.log(`📋 Route params:`, req.params);
+    console.log(`📋 Property ID: ${propertyId}`);
+    console.log(`📋 Approval status: ${approvalStatus}`);
+
+    // Validate propertyId format
+    if (!propertyId) {
+      console.error(`❌ Property ID is missing`);
+      return res.status(400).json({
+        success: false,
+        error: "Property ID is required",
+      });
+    }
+
+    if (!ObjectId.isValid(propertyId)) {
+      console.error(`❌ Invalid property ID format: ${propertyId}`);
+      return res.status(400).json({
+        success: false,
+        error: "Invalid property ID format",
+      });
+    }
+
+    // Validate approvalStatus
+    if (!["approved", "rejected", "pending"].includes(approvalStatus)) {
+      console.error(`❌ Invalid approval status: ${approvalStatus}`);
+      return res.status(400).json({
+        success: false,
+        error: "Invalid approval status",
+      });
+    }
+
+    // First check if property exists
+    const existingProperty = await db
+      .collection("properties")
+      .findOne({ _id: new ObjectId(propertyId) });
+
+    if (!existingProperty) {
+      console.error(`❌ Property not found: ${propertyId}`);
+      console.log(`🔍 Available properties in DB:`,
+        await db.collection("properties").find({}, { projection: { _id: 1, title: 1 } }).limit(5).toArray()
+      );
+      return res.status(404).json({
+        success: false,
+        error: "Property not found",
+      });
+    }
+
+    console.log(`✅ Found property: ${existingProperty.title}`);
 
     const result = await db
       .collection("properties")
@@ -1086,12 +1275,7 @@ export const updatePropertyApproval: RequestHandler = async (req, res) => {
         }
       );
 
-    if (result.matchedCount === 0) {
-      return res.status(404).json({
-        success: false,
-        error: "Property not found",
-      });
-    }
+    console.log(`✅ Property approval updated: ${result.modifiedCount} documents modified`);
 
     const response: ApiResponse<{ message: string }> = {
       success: true,

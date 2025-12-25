@@ -19,6 +19,7 @@ import {
   UserX,
   Lock,
   Unlock,
+  CheckCircle,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -160,6 +161,13 @@ export default function StaffManagement() {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
+  const [generatedCredentials, setGeneratedCredentials] = useState<{
+    username: string;
+    password: string;
+    email: string;
+    role: string;
+  } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -229,6 +237,11 @@ export default function StaffManagement() {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
+          // Show generated credentials if available
+          if (data.data.loginCredentials) {
+            setGeneratedCredentials(data.data.loginCredentials);
+            setSuccess(data.message || "Staff member created successfully!");
+          }
           fetchStaff();
           resetForm();
           setShowCreateDialog(false);
@@ -368,7 +381,7 @@ export default function StaffManagement() {
     return (
       <Badge className={className}>
         <Icon className="h-3 w-3 mr-1" />
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown'}
       </Badge>
     );
   };
@@ -424,6 +437,91 @@ export default function StaffManagement() {
             Retry
           </Button>
         </div>
+      )}
+
+      {success && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <p className="text-green-700">{success}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSuccess("")}
+            className="mt-2"
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
+
+      {/* Generated Credentials Dialog */}
+      {generatedCredentials && (
+        <Dialog open={!!generatedCredentials} onOpenChange={() => setGeneratedCredentials(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center space-x-2">
+                <Shield className="h-5 w-5 text-green-500" />
+                <span>Login Credentials Generated</span>
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <p className="text-green-800 text-sm mb-3">
+                  Staff member has been created successfully! Here are the login credentials:
+                </p>
+
+                <div className="space-y-3">
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Username</label>
+                    <code className="text-sm font-mono text-gray-900">{generatedCredentials.username}</code>
+                  </div>
+
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Password</label>
+                    <code className="text-sm font-mono text-gray-900">{generatedCredentials.password}</code>
+                  </div>
+
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Role</label>
+                    <span className="text-sm capitalize">{generatedCredentials.role.replace('_', ' ')}</span>
+                  </div>
+
+                  <div className="bg-white rounded p-3 border">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Staff Login URL</label>
+                    <code className="text-sm font-mono text-blue-600">/staff/login</code>
+                  </div>
+                </div>
+
+                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                  <p className="text-yellow-800 text-xs">
+                    ⚠️ <strong>Important:</strong> Please share these credentials securely with the staff member.
+                    They will be required to change their password on first login.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      `POSTTRR Staff Login Credentials\n\nUsername: ${generatedCredentials.username}\nPassword: ${generatedCredentials.password}\nRole: ${generatedCredentials.role}\nLogin URL: ${window.location.origin}/staff/login\n\nPlease change your password after first login.`
+                    );
+                    setSuccess("Credentials copied to clipboard!");
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Copy All Details
+                </Button>
+                <Button
+                  onClick={() => setGeneratedCredentials(null)}
+                  className="flex-1 bg-[#C70000] hover:bg-[#A60000]"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Header */}
@@ -542,7 +640,7 @@ export default function StaffManagement() {
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-[#C70000] rounded-full flex items-center justify-center">
                           <span className="text-sm font-medium text-white">
-                            {member.name.charAt(0)}
+                            {member.name ? member.name.charAt(0) : 'U'}
                           </span>
                         </div>
                         <div>

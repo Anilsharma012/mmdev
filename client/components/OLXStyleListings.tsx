@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, MapPin, Clock } from "lucide-react";
+import { Heart, MapPin, Clock, MessageCircle } from "lucide-react";
 import PropertyLoadingSkeleton from "./PropertyLoadingSkeleton";
 
 interface Property {
@@ -33,8 +33,9 @@ export default function OLXStyleListings() {
 
   const fetchProperties = async () => {
     try {
-      const response = await fetch("/api/properties?limit=20");
-      const data = await response.json();
+      const { enhancedApi } = await import('../lib/api-enhanced');
+      const response = await enhancedApi.get("properties?limit=20");
+      const data = response.data;
 
       if (data.success && data.data.properties && data.data.properties.length > 0) {
         setProperties(data.data.properties);
@@ -319,7 +320,7 @@ export default function OLXStyleListings() {
                   </span>
                 </div>
                 
-                <div className="flex items-center justify-between text-xs text-gray-400">
+                <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
                   <div className="flex items-center">
                     <Clock className="h-3 w-3 mr-1" />
                     <span>{getTimeAgo(property.createdAt)}</span>
@@ -328,6 +329,25 @@ export default function OLXStyleListings() {
                     {property.propertyType}
                   </span>
                 </div>
+
+                {/* Chat Button */}
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    // Handle chat functionality
+                    const token = localStorage.getItem('token');
+                    if (token) {
+                      window.location.href = `/chat?propertyId=${property._id}&sellerId=${property.ownerId || property.contactInfo?.name}`;
+                    } else {
+                      window.location.href = `/login?redirect=/property/${property._id}`;
+                    }
+                  }}
+                  className="w-full bg-[#C70000] hover:bg-[#A60000] text-white text-xs py-2 px-3 rounded-md flex items-center justify-center space-x-1 transition-colors"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                  <span>Chat</span>
+                </button>
               </div>
             </div>
           ))}

@@ -11,7 +11,16 @@ interface User {
   name: string;
   email: string;
   phone: string;
-  userType: "buyer" | "seller" | "agent" | "admin";
+  userType: "buyer" | "seller" | "agent" | "admin" | "staff";
+  role?: string;
+  username?: string;
+  permissions?: string[];
+  roleInfo?: {
+    displayName: string;
+    permissions: string[];
+  };
+  isFirstLogin?: boolean;
+  lastLogin?: string;
 }
 
 interface AuthContextType {

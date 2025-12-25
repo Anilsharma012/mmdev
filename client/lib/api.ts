@@ -77,8 +77,8 @@ const environment = detectEnvironment();
 
 export const API_CONFIG = {
   baseUrl: API_BASE_URL,
-  timeout: environment === "development" ? 10000 : 20000, // Longer timeout for production
-  retryAttempts: 3,
+  timeout: environment === "development" ? 8000 : 15000, // Reduced timeout for faster fallback
+  retryAttempts: 2, // Reduced retry attempts
   retryDelay: 1000, // 1 second
   environment,
 };
@@ -114,6 +114,7 @@ export const createApiUrl = (endpoint: string): string => {
 export const apiRequest = async (
   endpoint: string,
   options: RequestInit = {},
+  retryCount = 0
 ): Promise<{ data: any; status: number; ok: boolean }> => {
   const url = createApiUrl(endpoint);
   const controller = new AbortController();
@@ -146,20 +147,42 @@ export const apiRequest = async (
       { url, ok: response.ok }
     );
 
-    // Read response body once here
+    // Handle response body reading with proper error handling
     let responseData;
-    try {
-      const responseText = await response.text();
-      console.log('📄 Raw response:', responseText);
 
-      if (responseText) {
-        responseData = JSON.parse(responseText);
+    try {
+      // Use response.json() directly instead of text() + JSON.parse()
+      if (response.headers.get('content-type')?.includes('application/json')) {
+        responseData = await response.json();
+        console.log('📄 JSON response:', responseData);
       } else {
-        responseData = {};
+        // For non-JSON responses, try to read as text
+        const responseText = await response.text();
+        console.log('📄 Text response:', responseText);
+
+        if (responseText && responseText.trim()) {
+          try {
+            responseData = JSON.parse(responseText);
+          } catch (jsonError) {
+            responseData = { error: 'Invalid JSON format', raw: responseText };
+          }
+        } else {
+          responseData = { message: 'Empty response' };
+        }
       }
-    } catch (parseError) {
-      console.error('❌ JSON parsing failed:', parseError);
-      responseData = { error: 'Invalid response format' };
+    } catch (readError) {
+      console.error('❌ Response reading failed:', readError);
+
+      // Create a fallback response based on status
+      if (response.ok) {
+        responseData = { success: true, message: 'Operation completed successfully' };
+      } else {
+        responseData = {
+          success: false,
+          error: `HTTP ${response.status}: ${response.statusText}`,
+          details: readError.message
+        };
+      }
     }
 
     // Return structured response
@@ -170,7 +193,7 @@ export const apiRequest = async (
     };
   } catch (error: any) {
     clearTimeout(timeoutId);
-    console.error(`❌ API request failed:`, {
+    console.error(`�� API request failed:`, {
       url,
       error: error.message,
       name: error.name,

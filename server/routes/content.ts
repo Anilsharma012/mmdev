@@ -477,3 +477,35 @@ export const getPublishedPages: RequestHandler = async (req, res) => {
     });
   }
 };
+
+
+
+// Track page view (public)
+export const trackPageView: RequestHandler = async (req, res) => {
+  try {
+    const db = getDatabase();
+    const { pageId } = req.params;
+
+    // Increment view count
+    await db
+      .collection("content_pages")
+      .updateOne(
+        { _id: new ObjectId(pageId) },
+        {
+          $inc: { views: 1 },
+          $set: { lastViewed: new Date() }
+        }
+      );
+
+    res.json({
+      success: true,
+      message: "View tracked successfully",
+    });
+  } catch (error) {
+    console.error("Error tracking page view:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to track view",
+    });
+  }
+};

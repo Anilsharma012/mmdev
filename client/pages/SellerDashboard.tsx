@@ -47,7 +47,7 @@ export default function SellerDashboard() {
       navigate('/simple-login');
       return;
     }
-    
+
     if (user.userType !== 'seller') {
       // Redirect to appropriate dashboard
       switch (user.userType) {
@@ -62,8 +62,12 @@ export default function SellerDashboard() {
       }
       return;
     }
-    
-    fetchUserProperties();
+
+    // Redirect to enhanced dashboard
+    navigate('/enhanced-seller-dashboard');
+    return;
+
+    // fetchUserProperties();
   }, [user, navigate]);
 
   const fetchUserProperties = async () => {

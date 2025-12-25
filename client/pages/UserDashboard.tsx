@@ -6,15 +6,26 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
-import { Plus, Home, Eye, MessageSquare, Heart, Phone, User, Settings, LogOut } from "lucide-react";
+import { Plus, Home, Eye, MessageSquare, Heart, Phone, User, Settings, LogOut, Bell, Clock, CheckCircle } from "lucide-react";
 import OLXStyleHeader from "../components/OLXStyleHeader";
 import BottomNavigation from "../components/BottomNavigation";
+
+interface Notification {
+  _id: string;
+  title: string;
+  message: string;
+  type: string;
+  isRead: boolean;
+  createdAt: string;
+}
 
 const UserDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [properties, setProperties] = useState<Property[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [stats, setStats] = useState({
     totalProperties: 0,
     pendingApproval: 0,
@@ -25,6 +36,7 @@ const UserDashboard = () => {
     premiumApproved: 0,
     totalViews: 0,
     totalInquiries: 0,
+    unreadNotifications: 0,
   });
 
   useEffect(() => {
@@ -32,10 +44,10 @@ const UserDashboard = () => {
       navigate("/login");
       return;
     }
-    fetchUserProperties();
+    fetchUserData();
   }, [user]);
 
-  const fetchUserProperties = async () => {
+  const fetchUserData = async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) {
@@ -43,14 +55,26 @@ const UserDashboard = () => {
         return;
       }
 
-      const response = await api.get("/user/properties", token);
-      if (response.data.success) {
-        const userProperties = response.data.data as Property[];
+      // Fetch both properties and notifications
+      const [propertiesRes, notificationsRes] = await Promise.all([
+        api.get("/user/properties", token),
+        api.get("/user/notifications", token)
+      ]);
+
+      // Handle properties
+      if (propertiesRes.data.success) {
+        const userProperties = propertiesRes.data.data as Property[];
         setProperties(userProperties);
+
+        // Handle notifications
+        if (notificationsRes.data.success) {
+          setNotifications(notificationsRes.data.data || []);
+        }
 
         // Calculate stats
         const totalViews = userProperties.reduce((sum, prop) => sum + prop.views, 0);
         const totalInquiries = userProperties.reduce((sum, prop) => sum + prop.inquiries, 0);
+        const unreadNotifications = (notificationsRes.data.data || []).filter((n: Notification) => !n.isRead).length;
 
         setStats({
           totalProperties: userProperties.length,
@@ -62,6 +86,7 @@ const UserDashboard = () => {
           premiumApproved: userProperties.filter(p => p.premium && p.premiumApprovalStatus === "approved").length,
           totalViews,
           totalInquiries,
+          unreadNotifications,
         });
       }
     } catch (error: any) {
@@ -79,6 +104,48 @@ const UserDashboard = () => {
       alert("Failed to load your properties. Please try again later.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const markNotificationAsRead = async (notificationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      await api.put(`/user/notifications/${notificationId}/read`, {}, token);
+      setNotifications(notifications.map(n =>
+        n._id === notificationId ? { ...n, isRead: true } : n
+      ));
+      // Update stats
+      setStats(prev => ({ ...prev, unreadNotifications: prev.unreadNotifications - 1 }));
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    }
+  };
+
+  const deleteNotification = async (notificationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      await api.delete(`/user/notifications/${notificationId}`, token);
+      const deletedNotification = notifications.find(n => n._id === notificationId);
+      setNotifications(notifications.filter(n => n._id !== notificationId));
+      // Update stats if deleted notification was unread
+      if (deletedNotification && !deletedNotification.isRead) {
+        setStats(prev => ({ ...prev, unreadNotifications: prev.unreadNotifications - 1 }));
+      }
+    } catch (error) {
+      console.error('Error deleting notification:', error);
+    }
+  };
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'welcome':
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'property':
+        return <Home className="h-4 w-4 text-blue-500" />;
+      case 'message':
+        return <MessageSquare className="h-4 w-4 text-purple-500" />;
+      default:
+        return <Bell className="h-4 w-4 text-gray-500" />;
     }
   };
 
@@ -173,6 +240,23 @@ const UserDashboard = () => {
             <p className="text-gray-600">Manage your properties and track your listings</p>
           </div>
           <div className="mt-4 md:mt-0 flex flex-col sm:flex-row gap-2">
+            {/* Notification Bell */}
+            <div className="relative">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab('notifications')}
+                className="relative"
+              >
+                <Bell className="h-4 w-4" />
+                {stats.unreadNotifications > 0 && (
+                  <Badge className="absolute -top-2 -right-2 h-5 w-5 text-xs bg-red-500 text-white rounded-full flex items-center justify-center">
+                    {stats.unreadNotifications}
+                  </Badge>
+                )}
+              </Button>
+            </div>
+
             <Button asChild className="bg-[#C70000] hover:bg-[#A50000] text-white">
               <Link to="/post-property">
                 <Plus className="h-4 w-4 mr-2" />
@@ -187,7 +271,7 @@ const UserDashboard = () => {
         </div>
 
         {/* Basic Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
           <Card>
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-[#C70000] mb-1">{stats.totalProperties}</div>
@@ -220,6 +304,25 @@ const UserDashboard = () => {
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-purple-600 mb-1">{stats.totalInquiries}</div>
               <div className="text-sm text-gray-600">Inquiries</div>
+            </CardContent>
+          </Card>
+
+          <Card
+            className={`cursor-pointer transition-all duration-200 ${
+              activeTab === 'notifications' ? 'border-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+            }`}
+            onClick={() => setActiveTab('notifications')}
+          >
+            <CardContent className="p-4 text-center">
+              <div className="relative">
+                <div className="text-2xl font-bold text-blue-600 mb-1">{notifications.length}</div>
+                <div className="text-sm text-gray-600">Notifications</div>
+                {stats.unreadNotifications > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-4 w-4 text-xs bg-red-500 text-white rounded-full flex items-center justify-center">
+                    {stats.unreadNotifications}
+                  </Badge>
+                )}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -258,6 +361,75 @@ const UserDashboard = () => {
           </div>
         )}
 
+        {/* Notifications Section */}
+        {activeTab === 'notifications' && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Bell className="h-5 w-5" />
+                <span>Notifications</span>
+                {stats.unreadNotifications > 0 && (
+                  <Badge className="bg-red-500 text-white">
+                    {stats.unreadNotifications} unread
+                  </Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {notifications.length === 0 ? (
+                <div className="text-center py-8">
+                  <Bell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                  <p className="text-gray-500">No notifications yet</p>
+                  <p className="text-gray-400 text-sm">We'll notify you about important updates</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {notifications.map((notification) => (
+                    <div
+                      key={notification._id}
+                      className={`border rounded-lg p-4 ${
+                        notification.isRead ? 'bg-gray-50' : 'bg-blue-50 border-blue-200'
+                      }`}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className="flex items-start space-x-3 flex-1">
+                          {getNotificationIcon(notification.type)}
+                          <div className="flex-1">
+                            <h4 className="font-medium text-gray-900">{notification.title}</h4>
+                            <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
+                            <p className="text-xs text-gray-400 mt-2">
+                              {new Date(notification.createdAt).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          {!notification.isRead && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => markNotificationAsRead(notification._id)}
+                              className="text-xs"
+                            >
+                              Mark as Read
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => deleteNotification(notification._id)}
+                            className="text-xs text-red-600 hover:text-red-700"
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* My Properties Section */}
         <Card>

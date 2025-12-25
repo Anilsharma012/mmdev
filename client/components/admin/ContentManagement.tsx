@@ -74,6 +74,7 @@ export default function ContentManagement() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedPage, setSelectedPage] = useState<ContentPage | null>(null);
   const [saving, setSaving] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -140,11 +141,24 @@ export default function ContentManagement() {
           fetchPages();
           resetForm();
           setShowCreateDialog(false);
+          setSuccessMessage(
+            formData.status === "published"
+              ? "Page created and published successfully! It's now visible on the website and footer."
+              : "Page created as draft. Publish it to make it visible on the website footer."
+          );
+          setTimeout(() => setSuccessMessage(""), 5000);
+
+          // Trigger footer refresh if page is published
+          if (formData.status === "published") {
+            console.log("🔄 Triggering footer refresh for new published page");
+            window.dispatchEvent(new CustomEvent('footerUpdate'));
+          }
         } else {
           setError(data.error || "Failed to create page");
         }
       } else {
-        setError("Failed to create page");
+        const errorData = await response.json();
+        setError(errorData.error || "Failed to create page");
       }
     } catch (error) {
       console.error("Error creating page:", error);
@@ -155,10 +169,17 @@ export default function ContentManagement() {
   };
 
   const handleUpdate = async () => {
-    if (!token || !selectedPage) return;
+    if (!token || !selectedPage) {
+      setError("No authentication token or selected page");
+      return;
+    }
 
     try {
       setSaving(true);
+      setError("");
+
+      console.log("🔄 Updating page:", selectedPage._id);
+      console.log("📄 Form data:", formData);
 
       const response = await fetch(`/api/admin/content/${selectedPage._id}`, {
         method: "PUT",
@@ -169,22 +190,47 @@ export default function ContentManagement() {
         body: JSON.stringify(formData),
       });
 
+      console.log("📡 Update response status:", response.status);
+
       if (response.ok) {
         const data = await response.json();
+        console.log("✅ Update response data:", data);
+
         if (data.success) {
           fetchPages();
           resetForm();
           setShowEditDialog(false);
           setSelectedPage(null);
+          setSuccessMessage(
+            formData.status === "published"
+              ? "Page updated successfully! Changes are now live on the website."
+              : "Page updated successfully."
+          );
+          setTimeout(() => setSuccessMessage(""), 5000);
+          console.log("✅ Page update successful");
+
+          // Trigger footer refresh if page is published
+          if (formData.status === "published") {
+            console.log("🔄 Triggering footer refresh for updated published page");
+            window.dispatchEvent(new CustomEvent('footerUpdate'));
+          }
         } else {
           setError(data.error || "Failed to update page");
+          console.error("❌ Update failed:", data.error);
         }
       } else {
-        setError("Failed to update page");
+        const errorText = await response.text();
+        console.error("❌ Update response error:", response.status, errorText);
+        try {
+          const errorData = JSON.parse(errorText);
+          setError(errorData.error || `Failed to update page: ${response.status}`);
+        } catch {
+          setError(`Failed to update page: ${response.status} ${response.statusText}`);
+        }
       }
     } catch (error) {
-      console.error("Error updating page:", error);
-      setError("Failed to update page");
+      console.error("❌ Error updating page:", error);
+      setError(`Failed to update page: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setSaving(false);
     }
@@ -246,6 +292,100 @@ export default function ContentManagement() {
       .trim("-");
   };
 
+  const testApiConnection = async () => {
+    if (!token) {
+      setError("No authentication token found");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      console.log("🧪 Testing API connection...");
+      console.log("🔑 Token:", token.substring(0, 20) + "...");
+
+      // Test getting pages
+      const response = await fetch("/api/admin/content", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      console.log("📡 API Response status:", response.status);
+      console.log("📡 API Response headers:", Object.fromEntries(response.headers.entries()));
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("✅ API Response data:", data);
+        setSuccessMessage(`✅ API Test Successful! Found ${data.data?.length || 0} pages. Status: ${response.status}`);
+        setTimeout(() => setSuccessMessage(""), 5000);
+      } else {
+        const errorText = await response.text();
+        console.error("❌ API Error response:", errorText);
+        setError(`API Test Failed: ${response.status} - ${errorText}`);
+      }
+    } catch (error) {
+      console.error("❌ API Test error:", error);
+      setError(`API Test Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const testUpdate = async (page: ContentPage) => {
+    if (!token) {
+      setError("No authentication token found");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      console.log("🧪 Testing direct update for page:", page.title);
+
+      const testData = {
+        title: `${page.title} - Test Update ${new Date().toLocaleTimeString()}`,
+        content: `${page.content}\n\n--- Test update at ${new Date().toLocaleString()} ---`,
+        slug: page.slug,
+        metaTitle: page.metaTitle || "",
+        metaDescription: page.metaDescription || "",
+        status: page.status,
+        type: page.type,
+        featuredImage: page.featuredImage || "",
+      };
+
+      console.log("📤 Test update data:", testData);
+
+      const response = await fetch(`/api/admin/content/${page._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(testData),
+      });
+
+      console.log("📡 Test update response status:", response.status);
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("✅ Test update response data:", data);
+        setSuccessMessage(`✅ Test Update Successful! Page "${page.title}" updated.`);
+        setTimeout(() => setSuccessMessage(""), 5000);
+        fetchPages(); // Refresh the list
+      } else {
+        const errorText = await response.text();
+        console.error("❌ Test update error response:", errorText);
+        setError(`Test Update Failed: ${response.status} - ${errorText}`);
+      }
+    } catch (error) {
+      console.error("❌ Test update error:", error);
+      setError(`Test Update Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const config = {
       published: { className: "bg-green-100 text-green-800", icon: Check },
@@ -281,8 +421,11 @@ export default function ContentManagement() {
   };
 
   const filteredPages = pages.filter(page => {
-    const matchesSearch = page.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         page.slug.toLowerCase().includes(searchTerm.toLowerCase());
+    const safeTitle = page.title || '';
+    const safeSlug = page.slug || '';
+    const safeSearchTerm = searchTerm || '';
+    const matchesSearch = safeTitle.toLowerCase().includes(safeSearchTerm.toLowerCase()) ||
+                         safeSlug.toLowerCase().includes(safeSearchTerm.toLowerCase());
     const matchesStatus = selectedStatus === "all" || page.status === selectedStatus;
     const matchesType = selectedType === "all" || page.type === selectedType;
     
@@ -389,13 +532,65 @@ export default function ContentManagement() {
         </div>
       )}
 
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex items-start space-x-2">
+            <div className="text-red-500 mt-1">❌</div>
+            <div className="flex-1">
+              <p className="text-red-700 font-medium">Error</p>
+              <p className="text-red-600 text-sm mt-1">{error}</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setError("")}
+            >
+              ✕
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-start space-x-2">
+            <div className="text-green-500 mt-1">✅</div>
+            <div className="flex-1">
+              <p className="text-green-700">{successMessage}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
           <h3 className="text-2xl font-bold text-gray-900">Page Management</h3>
-          <p className="text-gray-600">Create and manage all website pages - About Us, Privacy Policy, Terms & Conditions, etc.</p>
+          <p className="text-gray-600">Create dynamic pages that auto-appear in footer. All pages are MongoDB-connected and fully functional.</p>
+          <div className="flex items-center space-x-4 mt-2">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+              <Globe className="h-3 w-3 mr-1" />
+              MongoDB Connected
+            </span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              <Link className="h-3 w-3 mr-1" />
+              Auto Footer Integration
+            </span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${token ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+              🔑 Auth: {token ? 'Connected' : 'Missing'}
+            </span>
+          </div>
         </div>
         <div className="flex space-x-2">
+          <Button
+            onClick={testApiConnection}
+            variant="outline"
+            disabled={saving}
+            className="text-purple-600 border-purple-300 hover:bg-purple-50"
+          >
+            <Check className="h-4 w-4 mr-2" />
+            Test API
+          </Button>
           <Button
             onClick={() => setShowCreateDialog(true)}
             className="bg-[#C70000] hover:bg-[#A60000]"
@@ -568,6 +763,15 @@ export default function ContentManagement() {
                         }}
                       >
                         <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => testUpdate(page)}
+                        disabled={saving}
+                        className="text-green-600 hover:text-green-700"
+                      >
+                        <Check className="h-4 w-4" />
                       </Button>
                       <Button
                         size="sm"

@@ -56,6 +56,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
+import { withAdminErrorBoundary } from "./AdminErrorBoundary";
 
 interface Property {
   _id: string;
@@ -91,7 +92,7 @@ interface Property {
   ownerName: string;
 }
 
-export default function CompletePropertyManagement() {
+function CompletePropertyManagement() {
   const { token } = useAuth();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
@@ -170,20 +171,15 @@ export default function CompletePropertyManagement() {
       if (selectedApproval !== "all") params.append("approvalStatus", selectedApproval);
       if (searchTerm) params.append("search", searchTerm);
 
-      const response = await fetch(`/api/admin/properties?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          setProperties(data.data.properties);
-          setPagination(data.data.pagination);
-        } else {
-          setError(data.error || "Failed to fetch properties");
-        }
+      const { api } = await import('../../lib/api');
+      const response = await api.get(`admin/properties?${params}`, token);
+      if (response.data.success) {
+        console.log("📊 Properties fetched:", response.data.data.properties);
+        console.log("📊 First property structure:", response.data.data.properties[0]);
+        setProperties(response.data.data.properties);
+        setPagination(response.data.data.pagination);
       } else {
-        setError(`Failed to fetch properties: ${response.status} ${response.statusText}`);
+        setError(response.data.error || "Failed to fetch properties");
       }
     } catch (error) {
       console.error("Error fetching properties:", error);
@@ -201,23 +197,37 @@ export default function CompletePropertyManagement() {
       
       const formDataObj = new FormData();
       
-      // Add all form fields
+      // Add all form fields with safe undefined handling
       Object.keys(formData).forEach(key => {
+        const value = formData[key];
+
+        // Skip undefined or null values
+        if (value === undefined || value === null) {
+          return;
+        }
+
         if (key === 'location' || key === 'contactInfo' || key === 'specifications') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else if (key === 'amenities') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else {
-          formDataObj.append(key, formData[key].toString());
+          // Convert to string safely
+          formDataObj.append(key, String(value));
         }
       });
 
-      // Add images
-      selectedImages.forEach((image, index) => {
-        formDataObj.append(`images`, image);
-      });
+      // Add images safely
+      if (selectedImages && Array.isArray(selectedImages)) {
+        selectedImages.forEach((image, index) => {
+          if (image) {
+            formDataObj.append(`images`, image);
+          }
+        });
+      }
 
-      const response = await fetch("/api/admin/properties", {
+      const { createApiUrl } = await import('../../lib/api');
+      const url = createApiUrl("admin/properties");
+      const response = await fetch(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formDataObj,
@@ -251,23 +261,37 @@ export default function CompletePropertyManagement() {
       
       const formDataObj = new FormData();
       
-      // Add all form fields
+      // Add all form fields with safe undefined handling
       Object.keys(formData).forEach(key => {
+        const value = formData[key];
+
+        // Skip undefined or null values
+        if (value === undefined || value === null) {
+          return;
+        }
+
         if (key === 'location' || key === 'contactInfo' || key === 'specifications') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else if (key === 'amenities') {
-          formDataObj.append(key, JSON.stringify(formData[key]));
+          formDataObj.append(key, JSON.stringify(value));
         } else {
-          formDataObj.append(key, formData[key].toString());
+          // Convert to string safely
+          formDataObj.append(key, String(value));
         }
       });
 
-      // Add new images
-      selectedImages.forEach((image, index) => {
-        formDataObj.append(`images`, image);
-      });
+      // Add new images safely
+      if (selectedImages && Array.isArray(selectedImages)) {
+        selectedImages.forEach((image, index) => {
+          if (image) {
+            formDataObj.append(`images`, image);
+          }
+        });
+      }
 
-      const response = await fetch(`/api/admin/properties/${selectedProperty._id}`, {
+      const { createApiUrl } = await import('../../lib/api');
+      const url = createApiUrl(`admin/properties/${selectedProperty._id}`);
+      const response = await fetch(url, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
         body: formDataObj,
@@ -298,20 +322,12 @@ export default function CompletePropertyManagement() {
     if (!token || !confirm("Are you sure you want to delete this property? This action cannot be undone.")) return;
 
     try {
-      const response = await fetch(`/api/admin/properties/${propertyId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        setProperties(properties.filter(prop => prop._id !== propertyId));
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to delete property");
-      }
-    } catch (error) {
+      const { api } = await import('../../lib/api');
+      await api.delete(`admin/properties/${propertyId}`, token);
+      setProperties(properties.filter(prop => prop._id !== propertyId));
+    } catch (error: any) {
       console.error("Error deleting property:", error);
-      setError("Failed to delete property");
+      setError(error.message || "Failed to delete property");
     }
   };
 
@@ -319,49 +335,70 @@ export default function CompletePropertyManagement() {
     if (!token) return;
 
     try {
-      const response = await fetch(`/api/admin/properties/${propertyId}/promotion`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ [field]: value }),
-      });
-
-      if (response.ok) {
-        fetchProperties();
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to update promotion");
-      }
-    } catch (error) {
+      const { api } = await import('../../lib/api');
+      await api.put(`admin/properties/${propertyId}/promotion`,
+        { [field]: value },
+        token
+      );
+      fetchProperties();
+    } catch (error: any) {
       console.error("Error updating promotion:", error);
-      setError("Failed to update promotion");
+      setError(error.message || "Failed to update promotion");
     }
   };
 
   const updateApprovalStatus = async (propertyId: string, status: "approved" | "rejected") => {
-    if (!token) return;
+    if (!token) {
+      setError("Authentication required");
+      return;
+    }
+
+    if (!propertyId || propertyId === 'undefined' || propertyId === 'null') {
+      console.error("❌ Invalid property ID:", propertyId);
+      setError("Property ID is required");
+      return;
+    }
+
+    // Find the property to ensure it exists
+    const property = properties.find(p => p._id === propertyId || p.id === propertyId);
+    if (!property) {
+      console.error("❌ Property not found in local state:", propertyId);
+      setError("Property not found");
+      return;
+    }
+
+    console.log(`�� Updating approval status for property: ${propertyId} -> ${status}`);
+    console.log(`🔍 Property object:`, properties.find(p => p._id === propertyId));
+    console.log(`🔗 API endpoint will be: admin/properties/${propertyId}/approval`);
 
     try {
-      const response = await fetch(`/api/admin/properties/${propertyId}/approval`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ approvalStatus: status }),
-      });
+      const { api } = await import('../../lib/api');
+      console.log(`📤 Sending PUT request to: admin/properties/${propertyId}/approval`);
+      const response = await api.put(`admin/properties/${propertyId}/approval`,
+        { approvalStatus: status },
+        token
+      );
 
-      if (response.ok) {
-        fetchProperties();
-      } else {
-        const data = await response.json();
-        setError(data.error || "Failed to update approval status");
-      }
-    } catch (error) {
+      console.log(`✅ Approval status updated successfully`);
+
+      // Update the local state immediately for better UX
+      setProperties(prevProperties =>
+        prevProperties.map(prop =>
+          prop._id === propertyId
+            ? { ...prop, approvalStatus: status }
+            : prop
+        )
+      );
+
+      // Clear any previous errors
+      setError("");
+
+      // Refresh the full data from server
+      fetchProperties();
+    } catch (error: any) {
       console.error("Error updating approval status:", error);
-      setError("Failed to update approval status");
+      const errorMessage = error.message || "Failed to update approval status";
+      setError(`Failed to ${status} property: ${errorMessage}`);
     }
   };
 
@@ -430,7 +467,10 @@ export default function CompletePropertyManagement() {
     });
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string | null | undefined) => {
+    // Provide fallback for null/undefined status
+    const safeStatus = status || 'unknown';
+
     const config = {
       pending: { className: "bg-yellow-100 text-yellow-800", icon: AlertCircle },
       approved: { className: "bg-green-100 text-green-800", icon: Check },
@@ -439,14 +479,15 @@ export default function CompletePropertyManagement() {
       inactive: { className: "bg-gray-100 text-gray-800", icon: X },
       sold: { className: "bg-purple-100 text-purple-800", icon: Check },
       rented: { className: "bg-orange-100 text-orange-800", icon: Check },
+      unknown: { className: "bg-gray-100 text-gray-600", icon: AlertCircle },
     };
-    
-    const { className, icon: Icon } = config[status] || config.pending;
-    
+
+    const { className, icon: Icon } = config[safeStatus] || config.unknown;
+
     return (
       <Badge className={className}>
         <Icon className="h-3 w-3 mr-1" />
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {safeStatus.charAt(0).toUpperCase() + safeStatus.slice(1)}
       </Badge>
     );
   };
@@ -493,13 +534,73 @@ export default function CompletePropertyManagement() {
           <h3 className="text-2xl font-bold text-gray-900">Complete Property Management</h3>
           <p className="text-gray-600">Full CRUD operations for all property listings with promotion controls</p>
         </div>
-        <Button 
-          onClick={() => setShowCreateDialog(true)}
-          className="bg-[#C70000] hover:bg-[#A60000]"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Add Property
-        </Button>
+        <div className="flex space-x-2">
+          <Button
+            onClick={async () => {
+              try {
+                const response = await fetch('/api/create-test-properties', { method: 'POST' });
+                const data = await response.json();
+                console.log("Test properties created:", data);
+                fetchProperties();
+              } catch (error) {
+                console.error("Error creating test properties:", error);
+              }
+            }}
+            variant="outline"
+            className="bg-blue-500 text-white hover:bg-blue-600"
+          >
+            Create Test Properties
+          </Button>
+          <Button
+            onClick={async () => {
+              try {
+                const response = await fetch('/api/debug-properties');
+                const data = await response.json();
+                console.log("Database debug:", data);
+                alert(`Total properties: ${data.data.totalProperties}`);
+              } catch (error) {
+                console.error("Error debugging:", error);
+              }
+            }}
+            variant="outline"
+          >
+            Debug DB
+          </Button>
+          <Button
+            onClick={async () => {
+              try {
+                if (properties.length > 0) {
+                  const testPropertyId = properties[0]._id || properties[0].id;
+                  console.log("🧪 Testing approval with property ID:", testPropertyId);
+
+                  const response = await fetch(`/api/test-property-approval/${testPropertyId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approvalStatus: 'approved' })
+                  });
+                  const data = await response.json();
+                  console.log("🧪 Test response:", data);
+                  alert(`Test result: ${JSON.stringify(data)}`);
+                } else {
+                  alert("No properties available for testing");
+                }
+              } catch (error) {
+                console.error("Error testing:", error);
+              }
+            }}
+            variant="outline"
+            className="bg-orange-500 text-white hover:bg-orange-600"
+          >
+            Test Approval
+          </Button>
+          <Button
+            onClick={() => setShowCreateDialog(true)}
+            className="bg-[#C70000] hover:bg-[#A60000]"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Property
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -618,26 +719,32 @@ export default function CompletePropertyManagement() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {properties.map((property) => (
-                <TableRow key={property._id}>
+              {properties.map((property) => {
+                console.log(`🔍 Rendering property:`, {
+                  id: property._id,
+                  title: property.title,
+                  approvalStatus: property.approvalStatus
+                });
+                return (
+                <TableRow key={property._id || property.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-start space-x-3">
-                      {property.images.length > 0 && (
-                        <img 
-                          src={property.images[0]} 
-                          alt={property.title}
+                      {property.images && property.images.length > 0 && (
+                        <img
+                          src={property.images[0]}
+                          alt={property.title || 'Property'}
                           className="w-16 h-16 object-cover rounded-lg"
                         />
                       )}
                       <div>
-                        <p className="font-semibold">{property.title}</p>
-                        <p className="text-sm text-gray-500">{property.propertyType} • {property.subCategory}</p>
+                        <p className="font-semibold">{property.title || 'Untitled Property'}</p>
+                        <p className="text-sm text-gray-500">{property.propertyType || 'Unknown Type'} • {property.subCategory || 'Unknown Category'}</p>
                         <p className="text-sm text-gray-500 flex items-center">
                           <MapPin className="h-3 w-3 mr-1" />
-                          {property.location.area}, {property.location.city}
+                          {property.location?.area ? `${property.location.area}, ` : ''}{property.location?.city || 'Unknown Location'}
                         </p>
                         <p className="text-lg font-bold text-[#C70000]">
-                          ₹{property.price.toLocaleString()}
+                          ₹{(property.price || 0).toLocaleString()}
                           {property.priceType === "rent" && "/month"}
                         </p>
                       </div>
@@ -645,12 +752,12 @@ export default function CompletePropertyManagement() {
                   </TableCell>
                   <TableCell>
                     <div>
-                      <p className="font-medium">{property.ownerName || property.contactInfo.name}</p>
+                      <p className="font-medium">{property.ownerName || property.contactInfo?.name || 'Unknown Owner'}</p>
                       <p className="text-sm text-gray-500 flex items-center">
                         <Phone className="h-3 w-3 mr-1" />
-                        {property.contactInfo.phone}
+                        {property.contactInfo?.phone || 'No phone'}
                       </p>
-                      {property.contactInfo.whatsappNumber && (
+                      {property.contactInfo?.whatsappNumber && (
                         <p className="text-sm text-gray-500">
                           WhatsApp: {property.contactInfo.whatsappNumber}
                         </p>
@@ -690,11 +797,11 @@ export default function CompletePropertyManagement() {
                     <div className="space-y-1">
                       <div className="flex items-center space-x-1">
                         <Eye className="h-3 w-3 text-gray-400" />
-                        <span className="text-sm">{property.views} views</span>
+                        <span className="text-sm">{property.views || 0} views</span>
                       </div>
                       <div className="flex items-center space-x-1">
                         <Phone className="h-3 w-3 text-gray-400" />
-                        <span className="text-sm">{property.inquiries} inquiries</span>
+                        <span className="text-sm">{property.inquiries || 0} inquiries</span>
                       </div>
                     </div>
                   </TableCell>
@@ -734,14 +841,14 @@ export default function CompletePropertyManagement() {
                           <Button
                             size="sm"
                             className="bg-green-600 hover:bg-green-700"
-                            onClick={() => updateApprovalStatus(property._id, "approved")}
+                            onClick={() => updateApprovalStatus(property._id || property.id, "approved")}
                           >
                             <Check className="h-4 w-4" />
                           </Button>
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => updateApprovalStatus(property._id, "rejected")}
+                            onClick={() => updateApprovalStatus(property._id || property.id, "rejected")}
                           >
                             <X className="h-4 w-4" />
                           </Button>
@@ -750,7 +857,8 @@ export default function CompletePropertyManagement() {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
@@ -1073,3 +1181,5 @@ export default function CompletePropertyManagement() {
     </div>
   );
 }
+
+export default withAdminErrorBoundary(CompletePropertyManagement);

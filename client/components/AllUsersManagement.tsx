@@ -93,6 +93,8 @@ export default function AllUsersManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalUsers, setTotalUsers] = useState(0);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState<User | null>(null);
   const [stats, setStats] = useState({
     totalUsers: 0,
     activeUsers: 0,
@@ -223,6 +225,38 @@ export default function AllUsersManagement() {
       }
     } catch (err) {
       setError('Network error while updating user status');
+    }
+  };
+
+  const deleteUser = async (userId: string) => {
+    if (!token) return;
+
+    try {
+      setDeletingUserId(userId);
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          // Refresh users list
+          fetchUsers();
+          fetchStats();
+          setConfirmDeleteUser(null);
+        } else {
+          setError(data.error || 'Failed to delete user');
+        }
+      } else {
+        setError('Failed to delete user');
+      }
+    } catch (err) {
+      setError('Network error while deleting user');
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
@@ -506,12 +540,19 @@ export default function AllUsersManagement() {
                                 <><UserCheck className="h-4 w-4 mr-2" />Activate</>
                               )}
                             </DropdownMenuItem>
-                            <DropdownMenuItem 
+                            <DropdownMenuItem
                               onClick={() => updateUserStatus(user._id, 'suspended')}
                               className="text-red-600"
                             >
                               <XCircle className="h-4 w-4 mr-2" />
                               Suspend
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => setConfirmDeleteUser(user)}
+                              className="text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete User
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -657,6 +698,74 @@ export default function AllUsersManagement() {
                   onClick={() => updateUserStatus(selectedUser._id, 'suspended')}
                 >
                   Suspend User
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!confirmDeleteUser} onOpenChange={() => setConfirmDeleteUser(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete User</DialogTitle>
+          </DialogHeader>
+          {confirmDeleteUser && (
+            <div className="space-y-4">
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center space-x-2">
+                  <AlertTriangle className="h-5 w-5 text-red-500" />
+                  <p className="text-red-700 font-medium">Warning: This action cannot be undone!</p>
+                </div>
+                <p className="text-red-600 text-sm mt-2">
+                  Deleting this user will also permanently remove all their properties and associated data.
+                </p>
+              </div>
+
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <p className="font-medium">User to be deleted:</p>
+                <div className="mt-2 flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-[#C70000] rounded-full flex items-center justify-center">
+                    <span className="text-sm font-medium text-white">
+                      {confirmDeleteUser.name?.charAt(0) || 'U'}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="font-medium">{confirmDeleteUser.name}</p>
+                    <p className="text-sm text-gray-500">{confirmDeleteUser.email}</p>
+                    <div className="flex items-center space-x-2 mt-1">
+                      {getUserTypeIcon(confirmDeleteUser.userType)}
+                      <span className="text-xs capitalize">{confirmDeleteUser.userType}</span>
+                      {getStatusBadge(confirmDeleteUser.status)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex space-x-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmDeleteUser(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => deleteUser(confirmDeleteUser._id)}
+                  disabled={deletingUserId === confirmDeleteUser._id}
+                >
+                  {deletingUserId === confirmDeleteUser._id ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete User
+                    </>
+                  )}
                 </Button>
               </div>
             </div>

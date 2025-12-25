@@ -54,11 +54,17 @@ interface Transaction {
   amount: number;
   type: "package_purchase" | "listing_fee" | "featured_upgrade" | "refund";
   status: "pending" | "completed" | "failed" | "cancelled";
-  paymentMethod: "upi" | "card" | "netbanking" | "wallet";
+  paymentMethod: "upi" | "card" | "netbanking" | "wallet" | "bank_transfer";
   transactionId: string;
   packageId?: string;
   packageName?: string;
   description: string;
+  paymentDetails?: {
+    upiId?: string;
+    bankAccount?: string;
+    transactionId?: string;
+    gatewayResponse?: any;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -192,12 +198,12 @@ export default function PaymentTransactions() {
   };
 
   const filteredTransactions = transactions.filter(transaction => {
-    const matchesSearch = transaction.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         transaction.userEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         transaction.transactionId.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (transaction.userName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+                         (transaction.userEmail?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+                         (transaction.transactionId?.toLowerCase() || "").includes(searchTerm.toLowerCase());
     const matchesStatus = selectedStatus === "all" || transaction.status === selectedStatus;
     const matchesType = selectedType === "all" || transaction.type === selectedType;
-    
+
     return matchesSearch && matchesStatus && matchesType;
   });
 
@@ -292,60 +298,64 @@ export default function PaymentTransactions() {
         </Card>
       </div>
 
-      {/* Filters */}
-      <div className="flex space-x-4">
+      {/* Filters - Responsive Layout */}
+      <div className="flex flex-col space-y-4 md:flex-row md:space-y-0 md:space-x-4">
         <Input
           placeholder="Search transactions..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm"
+          className="w-full md:max-w-sm"
         />
-        <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-          <SelectTrigger className="w-[150px]">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={selectedType} onValueChange={setSelectedType}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Transaction Type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="package_purchase">Package Purchase</SelectItem>
-            <SelectItem value="featured_upgrade">Featured Upgrade</SelectItem>
-            <SelectItem value="listing_fee">Listing Fee</SelectItem>
-            <SelectItem value="refund">Refund</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button variant="outline">
-          <Filter className="h-4 w-4 mr-2" />
-          Filter
-        </Button>
+        <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4 w-full md:w-auto">
+          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+            <SelectTrigger className="w-full sm:w-[150px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={selectedType} onValueChange={setSelectedType}>
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Transaction Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="package_purchase">Package Purchase</SelectItem>
+              <SelectItem value="featured_upgrade">Featured Upgrade</SelectItem>
+              <SelectItem value="listing_fee">Listing Fee</SelectItem>
+              <SelectItem value="refund">Refund</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" className="w-full sm:w-auto">
+            <Filter className="h-4 w-4 mr-2" />
+            Filter
+          </Button>
+        </div>
       </div>
 
-      {/* Transactions Table */}
+      {/* Transactions Table - Responsive */}
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Transaction ID</TableHead>
-                <TableHead>User</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Payment Method</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="overflow-x-auto">
+            <Table className="min-w-full">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="whitespace-nowrap">Transaction ID</TableHead>
+                  <TableHead className="whitespace-nowrap">User</TableHead>
+                  <TableHead className="whitespace-nowrap">Amount</TableHead>
+                  <TableHead className="whitespace-nowrap">Type</TableHead>
+                  <TableHead className="whitespace-nowrap">Status</TableHead>
+                  <TableHead className="whitespace-nowrap">Payment Method</TableHead>
+                  <TableHead className="whitespace-nowrap">Payment Details</TableHead>
+                  <TableHead className="whitespace-nowrap">Date</TableHead>
+                  <TableHead className="whitespace-nowrap">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {filteredTransactions.map((transaction) => (
                 <TableRow key={transaction._id}>
@@ -368,7 +378,7 @@ export default function PaymentTransactions() {
                       variant="outline"
                       className={getTypeColor(transaction.type)}
                     >
-                      {transaction.type.replace("_", " ")}
+                      {transaction.type ? transaction.type.replace("_", " ") : "Unknown"}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -384,6 +394,31 @@ export default function PaymentTransactions() {
                   </TableCell>
                   <TableCell>
                     <span className="capitalize">{transaction.paymentMethod}</span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">
+                      {transaction.paymentDetails?.upiId && (
+                        <div>
+                          <span className="text-xs text-gray-500">UPI ID:</span>
+                          <p className="font-mono text-xs">{transaction.paymentDetails.upiId}</p>
+                        </div>
+                      )}
+                      {transaction.paymentDetails?.bankAccount && (
+                        <div>
+                          <span className="text-xs text-gray-500">Bank A/c:</span>
+                          <p className="font-mono text-xs">{transaction.paymentDetails.bankAccount}</p>
+                        </div>
+                      )}
+                      {transaction.paymentDetails?.transactionId && (
+                        <div>
+                          <span className="text-xs text-gray-500">Txn ID:</span>
+                          <p className="font-mono text-xs">{transaction.paymentDetails.transactionId}</p>
+                        </div>
+                      )}
+                      {!transaction.paymentDetails?.upiId && !transaction.paymentDetails?.bankAccount && !transaction.paymentDetails?.transactionId && (
+                        <span className="text-xs text-gray-400">No details</span>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     {new Date(transaction.createdAt).toLocaleDateString()}
@@ -422,9 +457,39 @@ export default function PaymentTransactions() {
                                 <p className="text-sm text-gray-500">{selectedTransaction.userEmail}</p>
                               </div>
                               <div>
-                                <label className="font-semibold">Payment Method:</label>
-                                <p className="capitalize">{selectedTransaction.paymentMethod}</p>
+                              <label className="font-semibold">Payment Method:</label>
+                              <p className="capitalize">{selectedTransaction.paymentMethod}</p>
+                            </div>
+                          </div>
+
+                          {/* Payment Details Section */}
+                          {(selectedTransaction.paymentDetails?.upiId || selectedTransaction.paymentDetails?.bankAccount || selectedTransaction.paymentDetails?.transactionId) && (
+                            <div className="border-t pt-4">
+                              <label className="font-semibold block mb-3">Payment Details:</label>
+                              <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                                {selectedTransaction.paymentDetails?.upiId && (
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <span className="text-sm font-medium text-gray-600">UPI ID:</span>
+                                    <span className="text-sm font-mono break-all">{selectedTransaction.paymentDetails.upiId}</span>
+                                  </div>
+                                )}
+                                {selectedTransaction.paymentDetails?.bankAccount && (
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <span className="text-sm font-medium text-gray-600">Bank Account:</span>
+                                    <span className="text-sm font-mono break-all">{selectedTransaction.paymentDetails.bankAccount}</span>
+                                  </div>
+                                )}
+                                {selectedTransaction.paymentDetails?.transactionId && (
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <span className="text-sm font-medium text-gray-600">Transaction ID:</span>
+                                    <span className="text-sm font-mono break-all">{selectedTransaction.paymentDetails.transactionId}</span>
+                                  </div>
+                                )}
                               </div>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-2 gap-4">
                             </div>
                             <div>
                               <label className="font-semibold">Description:</label>
@@ -482,13 +547,14 @@ export default function PaymentTransactions() {
               ))}
               {filteredTransactions.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-gray-500 py-8">
+                  <TableCell colSpan={9} className="text-center text-gray-500 py-8">
                     No transactions found
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

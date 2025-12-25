@@ -180,9 +180,34 @@ export const getAllTransactions: RequestHandler = async (req, res) => {
       .aggregate([
         { $match: filter },
         {
+          $addFields: {
+            userObjectId: {
+              $cond: {
+                if: { $type: "$userId" },
+                then: { $toObjectId: "$userId" },
+                else: "$userId"
+              }
+            },
+            packageObjectId: {
+              $cond: {
+                if: { $type: "$packageId" },
+                then: { $toObjectId: "$packageId" },
+                else: "$packageId"
+              }
+            },
+            propertyObjectId: {
+              $cond: {
+                if: { $type: "$propertyId" },
+                then: { $toObjectId: "$propertyId" },
+                else: "$propertyId"
+              }
+            }
+          }
+        },
+        {
           $lookup: {
             from: "users",
-            localField: "userId",
+            localField: "userObjectId",
             foreignField: "_id",
             as: "user",
           },
@@ -190,7 +215,7 @@ export const getAllTransactions: RequestHandler = async (req, res) => {
         {
           $lookup: {
             from: "ad_packages",
-            localField: "packageId",
+            localField: "packageObjectId",
             foreignField: "_id",
             as: "package",
           },
@@ -198,10 +223,41 @@ export const getAllTransactions: RequestHandler = async (req, res) => {
         {
           $lookup: {
             from: "properties",
-            localField: "propertyId",
+            localField: "propertyObjectId",
             foreignField: "_id",
             as: "property",
           },
+        },
+        {
+          $addFields: {
+            userName: { $arrayElemAt: ["$user.name", 0] },
+            userEmail: { $arrayElemAt: ["$user.email", 0] },
+            packageName: { $arrayElemAt: ["$package.name", 0] },
+            propertyTitle: { $arrayElemAt: ["$property.title", 0] },
+            // Ensure paymentDetails is preserved in the response
+            paymentDetails: { $ifNull: ["$paymentDetails", {}] }
+          }
+        },
+        {
+          $project: {
+            _id: 1,
+            userId: 1,
+            propertyId: 1,
+            packageId: 1,
+            amount: 1,
+            paymentMethod: 1,
+            paymentDetails: 1,
+            status: 1,
+            type: 1,
+            description: 1,
+            transactionId: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            userName: 1,
+            userEmail: 1,
+            packageName: 1,
+            propertyTitle: 1
+          }
         },
         { $sort: { createdAt: -1 } },
         { $skip: skip },

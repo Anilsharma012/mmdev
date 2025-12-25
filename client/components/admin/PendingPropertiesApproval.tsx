@@ -42,7 +42,7 @@ const PendingPropertiesApproval = () => {
         setError("Authentication required");
         return;
       }
-      const response = await api.get("/admin/properties/pending", token);
+      const response = await api.get("admin/properties/pending", token);
       if (response.data.success) {
         setProperties(response.data.data);
       }
@@ -76,7 +76,11 @@ const PendingPropertiesApproval = () => {
         setError("Authentication required");
         return;
       }
-      const response = await api.put(`/admin/properties/${propertyId}/approval`, payload, token);
+      console.log(`📤 Sending approval request:`, { propertyId, payload });
+
+      const response = await api.put(`admin/properties/${propertyId}/approval`, payload, token);
+
+      console.log(`📨 Approval response received:`, response);
 
       if (response.data.success) {
         setSuccess(`Property ${approvalStatus} successfully`);
@@ -88,7 +92,8 @@ const PendingPropertiesApproval = () => {
         setError(response.data.error || "Failed to update property status");
       }
     } catch (error: any) {
-      setError(error.response?.data?.error || "Network error occurred");
+      console.error(`❌ Approval error:`, error);
+      setError(error.message || "Network error occurred");
     } finally {
       setProcessing(null);
     }

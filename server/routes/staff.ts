@@ -20,42 +20,30 @@ interface StaffMember {
 }
 
 const rolePermissions = {
-  super_admin: ["*"],
+  super_admin: [
+    "dashboard.view", "content.manage", "content.create", "content.view",
+    "ads.manage", "ads.view", "ads.approve", "categories.manage",
+    "packages.manage", "payments.manage", "payments.view", "payments.approve",
+    "users.manage", "users.view", "sellers.manage", "sellers.verify", "sellers.view",
+    "locations.manage", "reports.manage", "reports.view", "promotions.manage",
+    "notifications.send", "staff.manage", "roles.manage", "blog.manage", "blog.view",
+    "support.view", "system.manage", "system.view", "system.test", "system.update", "system.debug",
+    "analytics.view"
+  ],
   content_manager: [
-    "content.view",
-    "content.create", 
-    "content.edit",
-    "content.delete",
-    "categories.view",
-    "categories.edit",
-    "faq.view",
-    "faq.edit",
+    "dashboard.view", "content.manage", "content.create", "content.view",
+    "blog.manage", "blog.view", "ads.view", "support.view"
   ],
   sales_manager: [
-    "properties.view",
-    "properties.edit",
-    "properties.approve",
-    "users.view",
-    "analytics.view",
-    "packages.view",
-    "transactions.view",
+    "dashboard.view", "users.view", "sellers.manage", "sellers.verify", "sellers.view",
+    "payments.view", "packages.manage", "ads.view", "analytics.view"
   ],
   support_executive: [
-    "users.view",
-    "users.support",
-    "reports.view",
-    "reports.resolve",
-    "chat.view",
-    "chat.manage",
-    "faq.view",
+    "dashboard.view", "users.view", "support.view", "reports.view", "content.view"
   ],
   admin: [
-    "properties.view",
-    "properties.edit",
-    "users.view",
-    "categories.view",
-    "analytics.view",
-  ],
+    "dashboard.view", "content.view", "users.view", "ads.view", "analytics.view"
+  ]
 };
 
 // Get all staff members
@@ -98,7 +86,7 @@ export const getAllStaff: RequestHandler = async (req, res) => {
   }
 };
 
-// Create new staff member
+// Create new staff member with auto-generated credentials
 export const createStaff: RequestHandler = async (req, res) => {
   try {
     const db = getDatabase();
@@ -106,17 +94,17 @@ export const createStaff: RequestHandler = async (req, res) => {
       name,
       email,
       phone,
-      password,
       role = "admin",
       status = "active",
+      autoGeneratePassword = true,
     } = req.body;
     const createdBy = (req as any).userId;
 
     // Validate required fields
-    if (!name || !email || !password) {
+    if (!name || !email) {
       return res.status(400).json({
         success: false,
-        error: "Name, email, and password are required",
+        error: "Name and email are required",
       });
     }
 
@@ -132,11 +120,25 @@ export const createStaff: RequestHandler = async (req, res) => {
       });
     }
 
+    // Generate password if not provided
+    let password = req.body.password;
+    if (autoGeneratePassword || !password) {
+      // Generate a secure random password
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$&';
+      password = '';
+      for (let i = 0; i < 12; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+    }
+
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Get permissions for role
     const permissions = rolePermissions[role] || rolePermissions.admin;
+
+    // Create username from email (first part before @)
+    const username = email.split('@')[0].toLowerCase();
 
     const newStaff: Omit<StaffMember, "_id"> = {
       name,
@@ -146,7 +148,14 @@ export const createStaff: RequestHandler = async (req, res) => {
       role,
       permissions,
       status,
-      userType: role === "super_admin" ? "admin" : "staff",
+      userType: "staff", // All staff members are userType: "staff"
+      username, // Add username for login
+      isFirstLogin: true, // Flag to force password change on first login
+      loginCredentials: {
+        username,
+        tempPassword: password, // Store temporarily for email notification
+        generatedAt: new Date(),
+      },
       createdAt: new Date(),
       updatedAt: new Date(),
       createdBy,
@@ -154,9 +163,44 @@ export const createStaff: RequestHandler = async (req, res) => {
 
     const result = await db.collection("users").insertOne(newStaff);
 
-    const response: ApiResponse<{ _id: string }> = {
+    // Log the credential creation for admin notification
+    await db.collection("staff_notifications").insertOne({
+      staffId: result.insertedId,
+      type: "credentials_created",
+      data: {
+        name,
+        email,
+        username,
+        role,
+        password, // This will be shown to admin and sent via email
+      },
+      createdAt: new Date(),
+      notifiedAt: null,
+    });
+
+    // Remove temporary password from response for security
+    delete newStaff.loginCredentials.tempPassword;
+
+    const response: ApiResponse<{
+      _id: string;
+      loginCredentials: {
+        username: string;
+        password: string;
+        email: string;
+        role: string;
+      }
+    }> = {
       success: true,
-      data: { _id: result.insertedId.toString() },
+      data: {
+        _id: result.insertedId.toString(),
+        loginCredentials: {
+          username,
+          password, // Send password in response for admin to share
+          email,
+          role,
+        }
+      },
+      message: `Staff member created successfully! Login credentials: Username: ${username}, Password: ${password}`,
     };
 
     res.json(response);

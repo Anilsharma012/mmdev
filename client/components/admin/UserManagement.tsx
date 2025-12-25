@@ -54,6 +54,8 @@ export default function UserManagement() {
   const [error, setError] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUserType, setSelectedUserType] = useState("all");
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState<User | null>(null);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 20,
@@ -130,9 +132,10 @@ export default function UserManagement() {
   };
 
   const deleteUser = async (userId: string) => {
-    if (!token || !confirm("Are you sure you want to delete this user?")) return;
+    if (!token) return;
 
     try {
+      setDeletingUserId(userId);
       const response = await fetch(`/api/admin/users/${userId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
@@ -140,6 +143,7 @@ export default function UserManagement() {
 
       if (response.ok) {
         setUsers(users.filter(user => user._id !== userId));
+        setConfirmDeleteUser(null);
       } else {
         const data = await response.json();
         setError(data.error || "Failed to delete user");
@@ -147,6 +151,8 @@ export default function UserManagement() {
     } catch (error) {
       console.error("Error deleting user:", error);
       setError("Failed to delete user");
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
@@ -357,7 +363,7 @@ export default function UserManagement() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => deleteUser(user._id)}
+                        onClick={() => setConfirmDeleteUser(user)}
                         className="text-red-600 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -403,6 +409,82 @@ export default function UserManagement() {
             >
               Next
             </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {confirmDeleteUser && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Delete User</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmDeleteUser(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                ×
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-red-700 font-medium">Warning: This action cannot be undone!</p>
+                <p className="text-red-600 text-sm mt-1">
+                  Deleting this user will also remove all their properties and associated data.
+                </p>
+              </div>
+
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <p className="font-medium text-gray-900">User to be deleted:</p>
+                <div className="mt-2">
+                  <p className="font-semibold">{confirmDeleteUser.name}</p>
+                  <p className="text-sm text-gray-500">{confirmDeleteUser.email}</p>
+                  <p className="text-sm text-gray-500">{confirmDeleteUser.phone}</p>
+                  <div className="flex items-center space-x-2 mt-1">
+                    <span className="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-800 capitalize">
+                      {confirmDeleteUser.userType}
+                    </span>
+                    <span className={`text-xs px-2 py-1 rounded-full capitalize ${
+                      confirmDeleteUser.status === 'active'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {confirmDeleteUser.status}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex space-x-3 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmDeleteUser(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => deleteUser(confirmDeleteUser._id)}
+                  disabled={deletingUserId === confirmDeleteUser._id}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  {deletingUserId === confirmDeleteUser._id ? (
+                    <>
+                      <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete User
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       )}

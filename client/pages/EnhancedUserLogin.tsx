@@ -19,6 +19,7 @@ import {
   ArrowLeft
 } from "lucide-react";
 import OLXStyleHeader from "../components/OLXStyleHeader";
+import UnifiedLoginNotice from "../components/UnifiedLoginNotice";
 
 const EnhancedUserLogin = () => {
   const navigate = useNavigate();
@@ -270,6 +271,9 @@ const EnhancedUserLogin = () => {
                   </AlertDescription>
                 </Alert>
               )}
+
+              {/* Unified Login Notice */}
+              <UnifiedLoginNotice className="mb-4" />
 
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-3">
